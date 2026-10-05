@@ -12,6 +12,7 @@ Analyze a codebase to find violations of software architecture principles, anti-
 - Finds code-level smells (Long Method, Primitive Obsession, Magic Numbers)
 - Assesses testing health (missing tests, test-implementation coupling)
 - Outputs a structured markdown report with severity, evidence, confidence, verification, and refactoring roadmap
+- Applies MISRA C/C++-inspired safety rules: hard prohibitions on high-risk constructs (unbounded recursion, deep pointer chains, loop-nesting limits, undefined-behavior reliance) with a safety-criticality scope check
 
 ## Knowledge Base
 

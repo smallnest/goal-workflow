@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Code review closeout for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: local dirty changes, branch vs main, parallel tests."
+description: "Code review closeout and acceptance gate for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: dirty changes, branch vs main, parallel tests, bidirectional traceability, formal verification."
 ---
 
 # CC Review
@@ -35,6 +35,74 @@ Use when:
 - If rejecting a finding as intentional/not worth fixing, add a brief inline code comment only when it explains a real invariant or ownership decision that future reviewers should know.
 - Do not push just to review. Push only when the user requested push/ship/PR update.
 
+## 验收与交付门 (Acceptance & Delivery Gate)
+
+Model this review on the acceptance phase of the aviation standard DO-178C (借用航空适航标准 DO-178C 的验收交付阶段). DO-178C closes a software change with two disciplines. Apply both to every review:
+
+1. **双向追溯 (Bidirectional Traceability)** — every requirement traces to code and to verification. Every code change traces back to a requirement or an explicit rationale. Nothing is orphaned.
+2. **形式化验证 (Formal Verification)** — every verdict carries evidence. A finding must be reproducible or precisely argued. A clean verdict must be backed by tests or proofs, not by "it looks fine."
+
+A clean review means the acceptance criteria are met with evidence. It is not "no findings were reported."
+
+### Acceptance Criteria
+
+State the acceptance criteria before review. Defaults:
+
+| # | Criterion | Evidence |
+|---|-----------|----------|
+| 1 | Every requirement is implemented | Trace to code in the diff |
+| 2 | Every implemented behavior is verified | Test or proof per behavior |
+| 3 | No orphan changes | Every change traces to a requirement or rationale |
+| 4 | Every finding is dispositioned | Problem report log (corrected / deferred / rejected, with reason) |
+| 5 | Residual risk is documented | Risk register in the final report |
+
+A change fails the gate if any criterion is unmet. Do not ship past an unmet criterion without an explicit, user-approved waiver.
+
+## 双向追溯 (Bidirectional Traceability)
+
+Borrowed from DO-178C traceability objectives. Build a trace matrix for the change:
+
+`Requirement` (task, issue, or commit intent) ↔ `Code` (files / functions) ↔ `Verification` (test or proof)
+
+### Forward trace (前向追溯)
+
+For each requirement in scope:
+
+- Does code implement it? If not → finding **unimplemented requirement**.
+- Does a test or proof verify it? If not → finding **unverified requirement**.
+
+### Backward trace (后向追溯)
+
+For each changed file, function, or behavior:
+
+- Which requirement asked for it? If none → finding **orphan change** (speculative scope, dead code, accidental edit).
+- Does a test or proof cover it? If not → finding **untested behavior**.
+
+The change passes only when both directions are complete and correct. Report the matrix in the final report:
+
+| Requirement | Code | Verification | Status |
+|-------------|------|--------------|--------|
+| REQ-1: ... | `pkg/foo.go:12-40` | `TestFoo` | ✅ |
+| REQ-2: ... | — | — | ⚠️ no code |
+
+## 形式化验证 (Formal Verification)
+
+Borrowed from DO-178C verification objectives and formal-methods practice. Opinion is not evidence.
+
+For every suspected issue, supply one of these:
+
+1. **Executable proof (preferred)** — a minimal test or script that reproduces the issue, actually run. "This may break when X" is not a finding. "This breaks when X (see repro test)" is.
+2. **Precise argument** — where a repro is impractical (concurrency, cross-module state), give a step-by-step logical argument with exact inputs, states, and control flow.
+3. **Tool verdict** — run a deterministic verifier and treat its output as evidence: type checker, linter, static analyzer, property test, `go vet`, `tsc --noEmit`. Read the verdict in context before accepting it.
+
+Reject:
+
+- Speculative risks with no concrete input scenario.
+- Findings the reviewer cannot demonstrate or precisely argue.
+- Clean verdicts without verification evidence.
+
+The gate closes only when every behavior is verified and every finding is fixed with proof or rejected with a precise reason.
+
 ## Review Focus
 
 请 review 当前 diff。不要只看语法和明显 bug，请重点检查以下维度，最后按严重程度排序：
@@ -47,6 +115,8 @@ Use when:
 6. **命名误导 (Naming Misleading)** — 变量/函数/类型名称是否与实际行为不一致？是否存在名不副实或语义模糊的命名？
 7. **测试不足 (Insufficient Testing)** — 关键路径、边界条件、错误处理是否缺少测试覆盖？现有测试是否真正验证了期望行为？
 8. **未来维护成本 (Future Maintenance Cost)** — 是否引入了不必要的抽象、重复代码、隐式耦合、或难以追踪的控制流？后来者是否容易理解和修改？
+9. **追溯缺口 (Traceability Gaps)** — 是否存在"孤儿变更"（没有需求/意图支撑的改动）？是否有需求已实现但缺少对应测试或证明？测试是否真正验证了期望行为，还是空转？
+10. **验证证据不足 (Insufficient Verification Evidence)** — 每个可疑点是否有可复现的证据（失败用例、精确输入、工具输出）？还是仅凭"看起来有问题"？能复现的才算发现，不能复现的只能算猜测。
 
 ## Pick Target
 
@@ -122,8 +192,10 @@ codex review /tmp/review-it.diff
 Format first if formatting can change line locations. Then it's OK to run tests and review in parallel:
 
 ```bash
-scripts/review-it --parallel-tests "<focused test command>"
+scripts/review-it --parallel-tests "<focused test command>" --verify "<static verification command>"
 ```
+
+`--verify` runs a deterministic verifier (type checker, linter, static analyzer) in parallel with tests and captures its output as formal-verification evidence for the acceptance gate. Examples: `go vet ./...`, `golangci-lint run`, `tsc --noEmit`, `npx semgrep`.
 
 Tradeoff: tests may force code changes that stale the review. If tests or review lead to code edits, rerun the affected tests and rerun review until no accepted/actionable findings remain.
 
@@ -149,15 +221,20 @@ The helper:
 - Detects whether to use uncommitted review or branch diff review
 - For branch mode: generates diff against `origin/main` (or PR base), then triggers review
 - Supports `--parallel-tests` for concurrent test + review execution
+- Supports `--verify` for a concurrent deterministic static-verification command (acceptance evidence)
 - Supports `--dry-run` for checking what command would be used
 - Prints `review-it clean: no accepted/actionable findings reported` when review is clean
 
-## Final Report
+## Final Report (验收总结 / Acceptance Summary)
 
-Include:
+Model the final report on the DO-178C software accomplishment summary. Include:
+
 - review target (uncommitted / branch / PR base)
-- tests/proof run
-- findings accepted/rejected, briefly why
-- the clean review result, or why a remaining finding was consciously rejected
+- acceptance criteria and their status
+- **traceability matrix** (requirement ↔ code ↔ verification)
+- tests / proofs run, with output
+- **problem report log**: every finding and its disposition (corrected / deferred / rejected) with the reason
+- **residual risk register**: risks consciously accepted, with the reason
+- the conformity statement: "this change passes the acceptance gate", or the exact criterion that blocks it
 
-Do not run another review solely to improve the final report wording. If review exited clean with no actionable findings, report that as clean.
+Do not run another review solely to improve the final report wording. If the review exited clean and the gate criteria are met, report that as clean.

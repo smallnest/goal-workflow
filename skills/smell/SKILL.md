@@ -1,6 +1,6 @@
 ---
 name: smell
-description: "Detect software architecture bad smells, algorithmic complexity hotspots, and anti-patterns in a codebase. Produces a detailed markdown report identifying violations of architectural principles, design patterns, code quality, and performance complexity. Triggers on: smell, code smell, architecture smell, find anti-patterns, detect bad smells, complexity analysis, 代码坏味道, 架构坏味道, 反模式, 找出坏味道, 复杂度分析."
+description: "Detect software architecture bad smells, algorithmic complexity hotspots, anti-patterns, and MISRA-inspired safety-rule violations in a codebase. Produces a detailed markdown report identifying violations of architectural principles, design patterns, code quality, safety rules, and performance complexity. Triggers on: smell, code smell, architecture smell, find anti-patterns, detect bad smells, complexity analysis, safety rules, 代码坏味道, 架构坏味道, 反模式, 找出坏味道, 复杂度分析, 安全规则."
 user-invocable: true
 ---
 
@@ -57,6 +57,8 @@ Run these in parallel to gather evidence efficiently:
 ### Key Heuristics
 
 Heuristics are **candidate signals, not findings**. A line-count, nesting, naming, or Big-O match must be validated against the code's responsibility, callers, change history, workload, and intentional constraints. Do not assign severity from a threshold alone.
+
+**Exception — Safety Rules:** the MISRA C / C++-inspired Safety Rules at the end of this skill are hard prohibitions, not heuristics. A violation is a confirmed finding by default; only a safety-criticality scope check applies. See [Safety Rules (MISRA C / MISRA C++ Inspired)](#safety-rules-misra-c--misra-c-inspired).
 
 | Category | Smell | Detection Heuristic |
 |----------|-------|-------------------|
@@ -118,6 +120,13 @@ Heuristics are **candidate signals, not findings**. A line-count, nesting, namin
 | **Complexity** | Pairwise Comparison | Nested iteration comparing every element with every other; O(n^2) when sort+two-pointer would be O(n log n) |
 | **Complexity** | Unnecessary Recompute | Same expensive computation repeated without caching; missing `useMemo`/`memo`/lazy eval |
 | **Complexity** | Wrong Data Structure | Array used where Set/Map would give O(1) lookup; List where Queue/Heap/Stack is natural fit |
+| **Safety** | Unbounded Recursion | Recursive call with no depth bound; base case unreachable from some path |
+| **Safety** | Deep Pointer / Reference Chains | > 2 levels of dereference / optional chaining; raw pointer arithmetic on container storage |
+| **Safety** | Loop Nesting Limit | > 3 nested loop constructs in one function |
+| **Safety** | Unstructured Control Flow | goto, setjmp/longjmp, or many exit points in one function |
+| **Safety** | Ignored Error Codes | Return / error status discarded; exceptions swallowed in critical paths |
+| **Safety** | Undefined Behavior Reliance | Signed overflow, uninitialized read, evaluation-order dependence |
+| **Safety** | Implicit Conversions | Implicit narrowing/widening; mixed signed/unsigned comparison |
 
 ---
 
@@ -157,6 +166,7 @@ For each confirmed finding, record evidence strength (`Measured`, `Observed`, or
 - **Warning:** clear reach or repeated change/runtime cost with a concrete maintenance or runtime consequence.
 - **Suggestion:** local, low-frequency, or limited-impact improvement with evidence.
 - **Candidate requiring measurement:** static signal with unknown impact; exclude it from severity totals and put it in a separate report section.
+- **Safety (MISRA-style):** hard-prohibition violation in safety-critical scope; defaults to Critical or Warning. It does not pass through the candidate stage.
 
 Generate the report in this structure:
 
@@ -205,6 +215,14 @@ Generate the report in this structure:
 ### Candidates Requiring Measurement
 
 [Static candidates whose runtime impact, change frequency, or workload is not yet established. These do not count toward severity totals.]
+
+### Safety Rule Violations (MISRA C / MISRA C++ Inspired)
+
+[Hard-prohibition violations on safety-critical or deterministic paths. Each entry cites the rule (S1-S13), location, and evidence. No context-validation downgrade. If the project is not safety-critical, list these as advisory instead.]
+
+| Rule | Location | Violation | Severity | Evidence |
+|------|----------|-----------|----------|----------|
+| S1 | `file.go:12` | Unbounded recursion | 🔴 Critical | repro / analyzer output |
 
 ---
 
@@ -257,6 +275,7 @@ Count only deduplicated confirmed findings by their primary category. Related pr
 | Testing | [N] | [N] | [N] | [N] |
 | Naming | [N] | [N] | [N] | [N] |
 | Complexity | [N] | [N] | [N] | [N] |
+| Safety | [N] | [N] | [N] | [N] |
 
 ---
 
@@ -702,6 +721,44 @@ A third-party/library class lacks methods you need and can't be modified:
 > **Temporary Field**, **Parallel Inheritance Hierarchies**, **Inappropriate Intimacy**,
 > **Message Chains**, and **Middle Man**.
 
+### Safety Rules (MISRA C / MISRA C++ Inspired)
+
+Borrowed from the MISRA C / MISRA C++ coding standards for safety-critical automotive software. The MISRA philosophy is not about how to build business logic. It is a set of hard prohibitions on high-risk language features, so behavior stays deterministic and defensible — for example, certain pointer operations and loop nesting depth are banned outright.
+
+**These rules differ from every other smell in this skill.** Most smells are advisory heuristics: a static match is a candidate, and context validation decides. A MISRA-style rule violation is a confirmed finding by default. The code either violates the prohibition or it does not. There is no candidate stage.
+
+**Scope check (the only gate):** MISRA-style rules apply where the code is safety-critical or must be deterministic — embedded, aerospace, automotive, medical, industrial control, payments, real-time paths, or core infrastructure. When the code is clearly outside such a domain, report the same violations as advisory suggestions instead of warnings.
+
+| # | Rule | MISRA source | What it prohibits | Why |
+|---|------|--------------|-------------------|-----|
+| S1 | No unbounded recursion | MISRA C 17.2 | Recursive calls with no guaranteed depth bound | Termination cannot be proven; stack overflow |
+| S2 | No dynamic allocation in hot paths | MISRA C++ 18-4-1 | malloc/new/alloc in per-request or real-time paths | Non-determinism, fragmentation, OOM at runtime |
+| S3 | Limit pointer indirection depth | MISRA C 18.x | > 2 levels of pointer / optional / reference chains; raw pointer arithmetic on container storage | Memory safety not guaranteed by the type system |
+| S4 | No unstructured control flow | MISRA C 15.1 | goto, setjmp/longjmp, exit() in library code | Control flow cannot be reasoned about locally |
+| S5 | Limit loop nesting depth | MISRA-style | > 3 nested loop constructs in one function | Termination and readability both degrade; see also Deep Nesting and Nested Loops (advisory versions) |
+| S6 | No unbounded loops | MISRA-style | Loop with no bound, count, or provable exit condition | Non-termination; no bound can be proven |
+| S7 | No undefined / unspecified behavior reliance | MISRA C 1.3 | Signed overflow, uninitialized reads, evaluation-order dependence, shift UB | Behavior is not specified by the language |
+| S8 | No implicit conversions | MISRA C 10.x | Implicit narrowing/widening; mixed signed/unsigned comparison | Value semantics not guaranteed; silent truncation |
+| S9 | No type punning / unsafe aliasing | MISRA C 18.x, C++ 18-1-1 | union-based reinterpretation; unchecked reinterpret_cast | Aliasing rules make behavior undefined |
+| S10 | Do not ignore error / return codes | MISRA C 17.7, 22.x | Unchecked return values; swallowed exceptions in critical paths | Failure is silent; the caller cannot decide |
+| S11 | Limit exit points per function | MISRA C++ 8-4-2 | Many return / exit points in one function | Control flow is hard to reason about |
+| S12 | No unsafe variadic functions | MISRA C 17.1 | Varargs with no type safety | No compile-time type checking of arguments |
+| S13 | No global mutable state in critical paths | MISRA C++ 17-0-5 | Non-reentrant shared state; hidden cross-call dependencies | Execution depends on history, not just inputs |
+
+**Determinism rationale.** Each prohibition removes a class of non-deterministic or unprovable behavior:
+
+- Recursion and unbounded loops → termination cannot be proven.
+- Dynamic allocation and global state → execution depends on heap and history, not just inputs.
+- Pointer arithmetic, aliasing, unions, and implicit conversions → memory safety and value semantics are not guaranteed by the type system.
+- Ignored error codes → failure is silent and the caller cannot react.
+
+**Tooling.** Prefer a static analyzer that enforces these rules and treat its verdict as evidence (see the `review-it` skill's formal-verification discipline):
+
+- C/C++: clang-tidy, cppcheck, PC-lint, CodeQL, dedicated MISRA checkers
+- General: semgrep, CodeQL, golangci-lint, `go vet`, `tsc --noEmit`, strict eslint configs
+
+Record the analyzer verdict in the finding's Evidence field. A violation the analyzer misses can still be a finding if the pattern is visible by inspection. A violation is only a finding when the code is in safety-critical scope — do not inflate advisory scope.
+
 ---
 
 ## Edge Cases & Fallback
@@ -712,6 +769,7 @@ A third-party/library class lacks methods you need and can't be modified:
 | Project has no clear architecture | Report "Big Ball of Mud" with evidence, recommend incremental refactoring |
 | Empty/monorepo project | Report that architecture analysis requires code; ask user to specify module |
 | Language not supported | Report general structural observations; note language-specific checks are limited |
+| Project is not safety-critical | Report MISRA-style safety rules as advisory suggestions; do not block on them |
 | Report file path conflicts | Append `-2`, `-3`, etc. to filename |
 | User wants a quick check | Run only Critical-level scans, skip Code and Naming categories |
 | User wants only one category | Focus analysis on that category, skip others |

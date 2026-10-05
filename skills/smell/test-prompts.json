@@ -70,5 +70,9 @@
   {
     "prompt": "Invalid configuration is accepted at startup and only fails deep inside the first request.",
     "description": "Fail Fast — report the delayed failure and preserve error, retry, transaction, and cleanup semantics in the recommendation"
+  },
+  {
+    "prompt": "This embedded-style C module has a recursive walker, a 4-level nested loop, and a raw pointer into a buffer. Analyze it.",
+    "description": "MISRA-inspired Safety Rules — report hard-prohibition violations (S1, S5, S3) as confirmed findings without a candidate stage"
   }
 ]

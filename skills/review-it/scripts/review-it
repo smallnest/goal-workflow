@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# review-it — Code review closeout helper
-# Orchestrates /review with optional parallel test execution.
+# review-it — Code review closeout / acceptance gate helper
+# Orchestrates /review with optional parallel test + static verification execution.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,6 +9,7 @@ SKILL_DIR="$(dirname "$SCRIPT_DIR")"
 MODE="auto"
 BASE="origin/main"
 TESTS=""
+VERIFY=""
 DRY_RUN=false
 AGENT="auto"
 
@@ -25,6 +26,8 @@ Options:
                              Agent to target. Default: auto (detects running agent).
   --base REF                 Base ref for branch review. Default: origin/main.
   --parallel-tests CMD       Run tests in parallel with review.
+  --verify CMD               Run a static verification command in parallel with
+                             tests; output is captured as acceptance evidence.
   --dry-run                  Print what would be executed, don't run.
   --help                     Show this help.
 
@@ -39,7 +42,7 @@ Examples:
   review-it --agent antigravity       # use /code-review for Antigravity CLI
   review-it --mode local              # review uncommitted changes
   review-it --mode branch             # review branch vs origin/main
-  review-it --parallel-tests "go test ./..."  # review + test in parallel
+  review-it --parallel-tests "go test ./..." --verify "go vet ./..."  # review + test + verify
 EOF
     exit 0
 }
@@ -51,6 +54,7 @@ while [[ $# -gt 0 ]]; do
         --agent) AGENT="$2"; shift 2 ;;
         --base) BASE="$2"; shift 2 ;;
         --parallel-tests) TESTS="$2"; shift 2 ;;
+        --verify) VERIFY="$2"; shift 2 ;;
         --dry-run) DRY_RUN=true; shift ;;
         --help) usage ;;
         *) echo "Unknown option: $1"; usage ;;
@@ -178,6 +182,9 @@ if $DRY_RUN; then
     if [[ -n "$TESTS" ]]; then
         echo "tests:    $TESTS"
     fi
+    if [[ -n "$VERIFY" ]]; then
+        echo "verify:   $VERIFY"
+    fi
     exit 0
 fi
 
@@ -200,13 +207,21 @@ if [[ "$REVIEW_MODE" == "branch" ]]; then
     echo ""
 fi
 
-# Run tests in background if requested
+# Run tests and/or static verification in background if requested
 TEST_PID=""
+VERIFY_PID=""
 if [[ -n "$TESTS" ]]; then
     echo "review-it: running tests in background: $TESTS"
     eval "$TESTS" > /tmp/review-it-tests-$$.log 2>&1 &
     TEST_PID=$!
     echo "review-it: test PID=$TEST_PID"
+    echo ""
+fi
+if [[ -n "$VERIFY" ]]; then
+    echo "review-it: running verification in background: $VERIFY"
+    eval "$VERIFY" > /tmp/review-it-verify-$$.log 2>&1 &
+    VERIFY_PID=$!
+    echo "review-it: verify PID=$VERIFY_PID"
     echo ""
 fi
 
@@ -218,12 +233,17 @@ review-it: ready for review ($REVIEW_DESC)
 $REVIEW_CMD
 CCEOF
 
-# Wait for tests if running
+# Wait for tests and verification, capture exit status (the `if wait` form
+# keeps `set -e` from aborting before the status is read)
+FAIL=0
 if [[ -n "$TEST_PID" ]]; then
     echo ""
     echo "review-it: waiting for tests to complete (PID=$TEST_PID)..."
-    wait "$TEST_PID" 2>/dev/null || true
-    TEST_EXIT=$?
+    if wait "$TEST_PID" 2>/dev/null; then
+        TEST_EXIT=0
+    else
+        TEST_EXIT=$?
+    fi
     echo ""
     echo "--- test output ---"
     cat /tmp/review-it-tests-$$.log
@@ -232,11 +252,38 @@ if [[ -n "$TEST_PID" ]]; then
     if [[ $TEST_EXIT -ne 0 ]]; then
         echo ""
         echo "review-it: tests FAILED (exit=$TEST_EXIT)"
-        exit $TEST_EXIT
+        FAIL=1
     else
         echo ""
         echo "review-it: tests passed"
     fi
+fi
+
+if [[ -n "$VERIFY_PID" ]]; then
+    echo ""
+    echo "review-it: waiting for verification to complete (PID=$VERIFY_PID)..."
+    if wait "$VERIFY_PID" 2>/dev/null; then
+        VERIFY_EXIT=0
+    else
+        VERIFY_EXIT=$?
+    fi
+    echo ""
+    echo "--- verification output ---"
+    cat /tmp/review-it-verify-$$.log
+    echo "--- end verification output ---"
+    rm -f /tmp/review-it-verify-$$.log
+    if [[ $VERIFY_EXIT -ne 0 ]]; then
+        echo ""
+        echo "review-it: verification FAILED (exit=$VERIFY_EXIT)"
+        FAIL=1
+    else
+        echo ""
+        echo "review-it: verification passed"
+    fi
+fi
+
+if [[ $FAIL -ne 0 ]]; then
+    exit 1
 fi
 
 # Cleanup
