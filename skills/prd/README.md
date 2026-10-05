@@ -7,6 +7,8 @@ Generate structured Product Requirements Documents (PRD) for new features. Focus
 - Asks 3-5 clarifying questions with lettered options for quick iteration
 - Generates a well-structured PRD with user stories, numbered functional requirements, non-goals, success metrics, and more
 - Enforces verifiable acceptance criteria (observable / testable / verifiable)
+- Enforces EARS requirements syntax: every functional requirement follows one of five sentence patterns (ubiquitous / event-driven / state-driven / unwanted behavior / complex), never prose
+- Applies design-by-contract (DbC): every FR carries preconditions (Inputs), postconditions (Outputs), and invariants
 - Supports user review and adjustment before saving
 - Saves output to `tasks/prd-[feature-name].md`
 - Bilingual (Chinese & English) edge case handling
@@ -32,6 +34,11 @@ Trigger with prompts like:
 - "写PRD"
 - "需求文档"
 - "需求分析"
+
+## Influences
+
+- EARS (Easy Approach to Requirements Syntax) — automotive / aviation requirements notation
+- Design by Contract (Bertrand Meyer) — precondition / postcondition / invariant contracts, used in DO-178C environments
 
 ## Files
 

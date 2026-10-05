@@ -1,6 +1,6 @@
 ---
 name: prd
-description: "Generate a Product Requirements Document (PRD) for a new feature. Use when planning a feature, starting a new project, or when asked to create a PRD. After PRD is confirmed, use /prd-to-spec (optional) for technical design, then /to-issues to create implementable tickets. Triggers on: create a prd, write prd for, plan this feature, requirements for, spec out, 写PRD, 需求文档, 需求分析, 规格说明."
+description: "Generate a Product Requirements Document (PRD) for a new feature using EARS requirements syntax and design-by-contract (preconditions, postconditions, invariants). Use when planning a feature, starting a new project, or when asked to create a PRD. After PRD is confirmed, use /prd-to-spec (optional) for technical design, then /to-issues to create implementable tickets. Triggers on: create a prd, write prd for, plan this feature, requirements for, spec out, EARS, design by contract, 写PRD, 需求文档, 需求分析, 规格说明, 契约式设计, 形式化需求."
 user-invocable: true
 ---
 
@@ -61,6 +61,52 @@ If a dimension is already unambiguous from the user's input, skip it — don't a
 ```
 
 This lets users respond with "1A, 2C, 3B" for quick iteration. Remember to indent the options.
+
+---
+
+## 需求设计阶段：形式化规约 (Requirements Design: Formal Specification)
+
+Borrowed from aerospace and automotive requirements engineering (借鉴航空与汽车行业的"形式化规约"). In DO-178C and ISO 26262 environments, prose requirements are not allowed into development, because natural language is ambiguous. Apply two disciplines to every requirement in this PRD:
+
+1. **EARS 句式 (Easy Approach to Requirements Syntax)** — every requirement must be written in one fixed sentence pattern, never in prose.
+2. **契约式设计 (Design by Contract, DbC)** — every requirement must define its precondition (Inputs), postcondition (Outputs), and invariant.
+
+### EARS 五种句式
+
+| # | 句式类型 | 模板 | 适用场景 |
+|---|---------|------|----------|
+| 1 | 普遍型 (Ubiquitous) | 系统【应当】…… | 无触发条件、任何时刻都必须成立的功能 |
+| 2 | 事件型 (Event-driven) | 当【触发事件】时，系统【应当】…… | 由用户操作或外部信号触发的行为 |
+| 3 | 状态型 (State-driven) | 在【某状态】下，系统【应当】…… | 仅当系统处于特定状态时才成立 |
+| 4 | 不满足型 (Unwanted behavior) | 如果【某条件不成立 / 异常发生】，系统【应当】…… | 失败路径、异常输入、防御性行为 |
+| 5 | 复杂型 (Complex) | 当【事件】且【状态】时，系统【应当】…… | 用 AND / OR 组合上述句式 |
+
+English canonical forms (STE):
+
+- Ubiquitous: "The system shall [response]."
+- Event-driven: "WHEN [trigger], the system shall [response]."
+- State-driven: "WHILE [state], the system shall [response]."
+- Unwanted behavior: "IF [undesirable condition], the system shall [response]."
+- Complex: combine the above with AND / OR.
+
+### 契约式设计 (Design by Contract, DbC)
+
+Borrowed from DO-178C module contracts. Each functional requirement is a contract. Define exactly three clauses:
+
+| 契约 | 定义 | 反例（不合格写法） |
+|------|------|--------------------|
+| **前置条件 (Preconditions / Inputs)** | 操作开始前必须成立的条件：输入、状态、权限、依赖 | "用户输入合法时"（未定义何谓合法） |
+| **后置条件 (Postconditions / Outputs)** | 操作结束后必然成立的结果：输出值、状态变更、副作用 | "正确处理请求"（无具体结果） |
+| **不变式 (Invariants)** | 在整个生命周期内始终成立的约束，跨多个操作成立 | "数据是好的"（无法验证） |
+
+Rules:
+
+- Write the contract, not the implementation. No code, no UI detail, no algorithm.
+- A precondition that is not met means the behavior is out of contract. The requirement must state whether the system rejects it explicitly or leaves it unspecified.
+- A postcondition must be checkable after the operation, and an invariant must be checkable at any time. If you cannot write a check, the clause is vague and must be rewritten.
+- Every FR below must follow an EARS pattern and carry the DbC triple. See [Functional Requirements](#4-functional-requirements).
+
+**Effect:** structured requirements remove most of the ambiguity that makes AI agents misread or hallucinate business logic. The more structured the input, the smaller the hallucination space.
 
 ---
 
@@ -134,11 +180,30 @@ Each story needs:
 - **For any story with UI changes:** Always include "Verify in a browser" as acceptance criteria (e.g., via the `run` skill). This ensures visual verification of frontend work.
 
 ### 4. Functional Requirements
-Numbered list of specific functionalities:
-- "FR-1: The system must allow users to..."
-- "FR-2: When a user clicks X, the system must..."
 
-**FR specification:** Each FR starts with `FR-N:` (N increments from 1), uses "system must / system shall" phrasing, and describes **one** specific behavior. Avoid combining multiple "and"-linked behaviors in a single FR.
+Functional requirements are the core deliverable. Each FR is a **contract**: one EARS sentence pattern plus a DbC triple.
+
+**FR specification:**
+
+- Each FR starts with `FR-N:` (N increments from 1).
+- The requirement statement MUST follow one of the five [EARS patterns](#ears-五种句式). Prose requirements are not allowed.
+- Each FR MUST carry the DbC triple — **前置条件 / 后置条件 / 不变式** (see [契约式设计](#契约式设计-design-by-contract-dbc)).
+- Describe **one** specific behavior. Avoid combining multiple "and"-linked behaviors in a single FR.
+- If the sentence itself needs an explicit precondition, use the EARS optional clause: `WHERE [condition]`.
+
+**Format:**
+```markdown
+### FR-1: [一句话行为]
+
+- **句式类型:** [普遍型 / 事件型 / 状态型 / 不满足型 / 复杂型]
+- **需求陈述 (EARS):** [符合所选句式的单句陈述，中英文均可]
+- **前置条件 (Preconditions):**
+  - [操作开始前必须成立的条件]
+- **后置条件 (Postconditions):**
+  - [操作结束后必然成立的结果]
+- **不变式 (Invariants):**
+  - [始终成立的约束]
+```
 
 ### 5. Non-Goals (Out of Scope)
 What this feature will NOT include. Critical for managing scope.
@@ -257,11 +322,47 @@ Add priority levels to tasks so users can focus on what matters most. Tasks can 
 
 ## Functional Requirements
 
-- FR-1: Add `priority` field to tasks table ('high' | 'medium' | 'low', default 'medium')
-- FR-2: Display colored priority badge on each task card
-- FR-3: Include priority selector in task edit modal
-- FR-4: Add priority filter dropdown to task list header
-- FR-5: Sort by priority within each status column (high to medium to low)
+### FR-1: 新任务默认优先级
+- **句式类型:** 普遍型 (Ubiquitous)
+- **需求陈述:** 系统应当为新创建的任务赋予默认优先级 medium。
+- **前置条件:** 创建任务的请求已通过鉴权
+- **后置条件:** 新任务存在，且 priority = 'medium'
+- **不变式:** priority 取值只能为 'high' | 'medium' | 'low'
+
+### FR-2: 显示优先级徽标
+- **句式类型:** 普遍型 (Ubiquitous)
+- **需求陈述:** 系统应当在每个任务卡片上显示对应优先级的彩色徽标。
+- **前置条件:** 任务数据已加载
+- **后置条件:** 卡片显示徽标，颜色映射 high=红 / medium=黄 / low=灰
+- **不变式:** 徽标颜色与任务 priority 始终一致
+
+### FR-3: 修改任务优先级
+- **句式类型:** 事件型 (Event-driven)
+- **需求陈述:** 当用户在编辑弹窗中选择了新的优先级时，系统应当立即保存该修改。
+- **前置条件:** 任务存在；用户拥有该任务的编辑权限；新值 ∈ {high, medium, low}
+- **后置条件:** 任务 priority 更新为新值；徽标颜色随之更新
+- **不变式:** 任务始终有且仅有一个合法 priority
+
+### FR-4: 按优先级过滤任务列表
+- **句式类型:** 状态型 (State-driven)
+- **需求陈述:** 在列表处于"已选择过滤条件"的状态下，系统应当只显示与所选优先级匹配的任务。
+- **前置条件:** 过滤值 ∈ {All, High, Medium, Low}
+- **后置条件:** 列表仅显示匹配任务；过滤值写入 URL 参数
+- **不变式:** 过滤不改变任务集合本身
+
+### FR-5: 无匹配任务时的空状态
+- **句式类型:** 不满足型 (Unwanted behavior)
+- **需求陈述:** 如果当前过滤条件下没有匹配的任务，系统应当显示空状态提示。
+- **前置条件:** 过滤条件已生效
+- **后置条件:** 列表区域显示空状态消息，不显示任何任务卡片
+- **不变式:** 空状态与列表内容互斥
+
+### FR-6: 列内按优先级排序
+- **句式类型:** 复杂型 (Complex)
+- **需求陈述:** 当任务按状态列分组时，系统应当先按状态分组，再在每组内按优先级降序排序（high > medium > low）。
+- **前置条件:** 至少存在一个状态列
+- **后置条件:** 每个状态列内的任务按优先级降序排列
+- **不变式:** 排序不增删任务，仅改变顺序
 
 ## Non-Goals
 
@@ -297,7 +398,8 @@ Before saving the PRD:
 - [ ] Incorporated user's answers
 - [ ] User stories are small and specific
 - [ ] Included a mandatory end-to-end (E2E) test story as the last user story
-- [ ] Functional requirements are numbered and unambiguous
+- [ ] Functional requirements follow EARS sentence patterns (普遍型 / 事件型 / 状态型 / 不满足型 / 复杂型), not prose
+- [ ] Each FR carries a DbC contract: preconditions, postconditions, invariants
 - [ ] Non-goals section defines clear boundaries
 - [ ] Saved to `tasks/prd-[feature-name].md`
 - [ ] Suggested next steps: `/prd-to-spec` (optional) and `/to-issues`
