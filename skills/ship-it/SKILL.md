@@ -60,9 +60,17 @@ gh pr create \
   --title "{简要描述}" \
   --body "$(cat <<'EOF'
 ## Summary
-- 实现内容概述
+- 实现内容概述（复杂改动可附精简结构图、调用树、目录 diff 或 Mermaid 时序图，避免大段废话）
 
 Closes #{issue-number}
+
+## Evidence（行为变更 / Bug 修复推荐填写）
+- **Before:** {修改前的失败测试输出、报错或截图}
+- **After:** {修改后的通过测试输出或截图}
+
+## Merge Danger（非微小改动推荐填写）
+- **Door:** Two-way（可低成本回滚） / One-way（含不可逆数据迁移、破坏性 API/Schema 变更）
+- **Blast Radius:** {影响范围，如 Isolated / Module / Cross-service / Public API，及潜在风险点}
 
 ## Test plan
 - [ ] 测试项 1
@@ -74,6 +82,8 @@ EOF
 **关键规则：**
 - PR body 中写 `Closes #N` 或 `Fixes #N`，合入后 GitHub 自动关闭 Issue
 - title 简洁，不超过 70 字符
+- **`Summary` 用最小可视化说清重点：** 按改动类型选择最直观的表达（简单改动 2–3 条 bullet；流程变更用调用树；结构重整用精简文件树 diff；跨模块交互用 Mermaid），切忌堆砌空洞文字
+- **`Evidence` 与 `Merge Danger` 按需精简：** Bug 修复、UI 改动、数据迁移或公共接口变更务必写清 Before/After 实证与单向/双向门风险；纯文档或极小改动可省略这两个可选段落，避免形式主义
 
 ### Step 4: 合入 PR
 
@@ -95,7 +105,7 @@ gh pr merge --squash --delete-branch
 
 PR 合入 / Issue 关闭时，始终在 Issue 上添加实现总结评论，方便后续直接从 Issue 回溯设计决策与代码变更。
 
-参考 `note-it` 的四类结构组织总结内容：**Design Decisions（设计决策）**、**Deviations（偏离）**、**Tradeoffs（权衡）**、**Open Questions（待确认）**。某一类无内容时写 `None` 并简要说明。
+按以下四类结构组织总结内容：**Design Decisions（设计决策）**、**Deviations（偏离）**、**Tradeoffs（权衡）**、**Open Questions（待确认）**。某一类无内容时写 `None` 并简要说明。
 
 ```bash
 gh issue comment {issue-number} --body "$(cat <<'EOF'
@@ -128,11 +138,10 @@ EOF
 
 **关键规则：**
 - 无论是 auto-close 还是手动 close，都必须添加此评论
-- 参考 `note-it` 的四类结构（设计决策 / 偏离 / 权衡 / 待确认）；某类无内容写 `None`
+- 覆盖四类结构（设计决策 / 偏离 / 权衡 / 待确认）；某类无内容写 `None`
 - 「实现亮点」提炼本次实现最值得关注的技术点（性能、设计、复用、测试等），无则写 `None`
 - 核心变更从 PR body 的 Summary 部分提取，保持简洁（3-5 条 bullet）
 - 附加 PR 编号和 commit hash，方便直接跳转
-- 若已通过 `/note-it` 生成 `docs/issue#XXXX.html`，可直接复用其四类内容，并在末尾附上该文件链接
 
 ### Step 6: 手动关闭 Issue（仅当未自动关闭时）
 
@@ -179,6 +188,14 @@ gh pr create \
 
 Closes #42
 
+## Evidence
+- **Before:** No Case persistence layer (`go test ./cases/...` had 0 tests)
+- **After:** `go test -race ./cases/...` — 12/12 tests pass
+
+## Merge Danger
+- **Door:** Two-way (new additive package, no existing callers or schema mutated)
+- **Blast Radius:** Isolated (`cases/` package only)
+
 ## Test plan
 - [x] Unit tests pass
 - [x] go vet / lint clean
@@ -189,7 +206,7 @@ EOF
 gh pr checks
 gh pr merge --squash --delete-branch
 
-# 添加实现总结评论（参考 note-it 四类结构）
+# 添加实现总结评论
 gh issue comment 42 --body "$(cat <<'EOF'
 ## 实现总结
 

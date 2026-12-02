@@ -11,11 +11,13 @@ Analyze a codebase to find violations of software architecture principles, anti-
 - Deduplicates one root cause into one finding, with one primary principle and explanatory related principles
 - Finds code-level smells (Long Method, Primitive Obsession, Magic Numbers)
 - Assesses testing health (missing tests, test-implementation coupling)
-- Outputs a structured markdown report with severity, evidence, confidence, verification, and refactoring roadmap
+- Evaluates module depth (Deep vs. Shallow modules, Deletion Test, seam locality) with optional git-churn hotspot scoping
+- Outputs a structured markdown report with severity, evidence, confidence, verification, deepening opportunities, and refactoring roadmap
 
 ## Knowledge Base
 
 Built on architectural knowledge from:
+- *A Philosophy of Software Design* (John Ousterhout — Deep Modules, Complexity, Information Hiding)
 - [awesome-software-architecture](https://github.com/mehdihadeli/awesome-software-architecture)
 - Big Ball of Mud (Foote & Yoder, 1997)
 - Clean Architecture, Onion Architecture, Hexagonal Architecture

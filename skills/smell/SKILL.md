@@ -28,13 +28,16 @@ Ask the user:
 
 ```
 What scope should I analyze?
-  A. Entire project (thorough, may take time)
-  B. Specific module/directory: [please specify]
-  C. Only recently changed files (git diff)
-  D. Only architectural-level issues (skip low-level code smells)
+  A. Hotspot-first (Recommended for active repos — focus on recently churned modules via git log)
+  B. Entire project (thorough, may take time)
+  C. Specific module/directory: [please specify]
+  D. Only recently changed files (git diff)
+  E. Only architectural-level issues (skip low-level code smells)
 ```
 
-If the user doesn't specify, default to option A for small projects (< 100 files) or C for large projects.
+If the user doesn't specify, default to **B (Entire project)** for small projects (< 100 files) or **A (Hotspot-first)** for larger/active repos (`git log --name-only --pretty=format: -n 50 | sort | uniq -c | sort -rn | head -n 30`). YAGNI: deepening code that never changes rarely pays off.
+
+Before scanning, read `GLOSSARY.md` and `docs/adr/` if they exist so findings use the repo's real domain vocabulary and avoid re-litigating settled architectural decisions (only flag an ADR conflict when real maintenance friction justifies reopening it).
 
 ---
 
@@ -53,6 +56,7 @@ Run these in parallel to gather evidence efficiently:
 5. **Testing Scan:** Check test coverage patterns, test file locations, test-to-code ratios
 6. **Naming & Clarity Scan:** Flag misleading names, overly generic names (Manager, Helper, Util), inconsistent naming conventions
 7. **Complexity Scan:** Detect algorithmic complexity hotspots — nested loops, N+1 queries, repeated scans, sort-in-loop, expensive recomputation in render paths
+8. **Module Depth & Seam Scan:** Locate shallow pass-through wrappers, fragmented concepts forcing readers to bounce across many tiny files, pure helpers extracted solely for testability that lose locality, and single-adapter speculative seams
 
 ### Key Heuristics
 
@@ -118,6 +122,18 @@ Heuristics are **candidate signals, not findings**. A line-count, nesting, namin
 | **Complexity** | Pairwise Comparison | Nested iteration comparing every element with every other; O(n^2) when sort+two-pointer would be O(n log n) |
 | **Complexity** | Unnecessary Recompute | Same expensive computation repeated without caching; missing `useMemo`/`memo`/lazy eval |
 | **Complexity** | Wrong Data Structure | Array used where Set/Map would give O(1) lookup; List where Queue/Heap/Stack is natural fit |
+| **Module Depth** | Shallow Module / Pass-Through | Interface is nearly as complex as implementation; wrapper delegates without hiding real complexity |
+| **Module Depth** | Fragmented Locality | Understanding or changing one concept requires bouncing across many tiny, artificially split modules |
+| **Module Depth** | Hypothetical Seam | Interface/adapter abstraction added with only one concrete implementation and no real variation axis |
+
+### Deep Module Assessment & Deletion Test
+
+Evaluate deepening candidates using John Ousterhout's **Deep Module** lens rather than line-count ratios:
+
+- **Depth:** How much real behavior a caller (or test) exercises per unit of interface it must learn. Deep = small, simple interface + rich hidden implementation; Shallow = wide/complex interface + thin pass-through logic.
+- **The Deletion Test:** Ask *"If I deleted this wrapper/module and inlined it, would complexity concentrate awkwardly across N callers, or would accidental indirection simply vanish?"* If complexity vanishes or stops bouncing, the module is shallow.
+- **Interface = Test Surface:** Good modules let callers and tests cross the same seam. Needing to mock internals or reach past the interface signals a misplaced seam.
+- **Seam Rule:** *One adapter = hypothetical seam; two adapters = real seam.* Don't keep an abstraction layer unless something actually varies across it.
 
 ---
 
@@ -257,6 +273,16 @@ Count only deduplicated confirmed findings by their primary category. Related pr
 | Testing | [N] | [N] | [N] | [N] |
 | Naming | [N] | [N] | [N] | [N] |
 | Complexity | [N] | [N] | [N] | [N] |
+
+---
+
+## Deepening Opportunities (Shallow -> Deep Modules)
+
+List high-leverage consolidation candidates (especially in recently churned files):
+- **Files / Modules involved:** [paths]
+- **Friction & Deletion Test:** [why bouncing/pass-through hurts comprehension or testability]
+- **Deepened Shape & Benefit:** [smaller interface, improved locality and testability at the seam]
+- **Recommendation Strength:** `Strong` / `Worth exploring` / `Speculative` *(note any ADR conflict only if friction warrants reopening)*
 
 ---
 

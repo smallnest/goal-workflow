@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Code review closeout for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: local dirty changes, branch vs main, parallel tests."
+description: "Code review closeout for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: local dirty changes, branch vs main, parallel tests, two-axis review (Standards vs Spec), and optional adversarial proof-by-run mode."
 ---
 
 # CC Review
@@ -152,12 +152,36 @@ The helper:
 - Supports `--dry-run` for checking what command would be used
 - Prints `review-it clean: no accepted/actionable findings reported` when review is clean
 
+## Two-Axis Review (Standards vs. Spec)
+
+When reviewing a branch, PR, or non-trivial feature change (especially when a spec/issue exists), run two **independent parallel sub-agents** with fresh context windows so neither axis masks the other:
+
+- **Why two axes:** Code that follows every style convention but misses a requirement is **Standards pass / Spec fail**; code that fulfills the ticket while violating repo conventions is **Spec pass / Standards fail**. Report them separately rather than merging or reranking across axes.
+
+1. **Pin the diff target:** Verify the fixed point (`git rev-parse <base>`) and ensure `git diff <base>...HEAD` (or uncommitted diff) is non-empty before spawning sub-agents.
+2. **Locate sources:**
+   - **Standards sources:** `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, plus a fallback **Fowler Smell Baseline** (*Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*). Documented repo standards always override the baseline; baseline smells are judgment calls; skip anything linters/CI already enforce.
+   - **Spec source:** Linked Issue (`#N` in commits/branch), PR body, or `tasks/prd-*.md` / `tasks/spec-*.md`. If no spec exists, skip the Spec sub-agent and note `"no spec available"`.
+3. **Run in parallel & aggregate:**
+   - **Standards sub-agent:** Reports per-file/hunk (a) documented standard breaches (citing file + rule) and (b) baseline smells (naming smell + quoting hunk), distinguishing hard violations from judgment calls.
+   - **Spec sub-agent:** Reports (a) missing/partial requirements, (b) unasked scope creep, and (c) behavior that contradicts the spec (quoting spec lines).
+   - Output under separate `## Standards` and `## Spec` headings with a one-line count + worst item *within each axis*.
+
+## Adversarial Mode (Proof-by-Run)
+
+Activate when the user requests adversarial/stress review (`--adversarial`, *"try to break this"*, *"tear this apart"*, *"对抗审查"*, *"实证审查"*) or for high-risk changes:
+
+1. **Frame intent:** Restate the change's intended behavior concisely from the user request, commits, and spec/PR.
+2. **Adversarial brief (isolated/read-only or separate worktree):** Instruct reviewer(s) to **break the change and prove every finding with a real run** — a failing test, minimal repro script, or command output showing actual vs. intended behavior. Leave out unrun speculation, style preferences, naming nitpicks, and hypothetical future risks. `"No verified findings"` is a valid result.
+3. **Verify & filter:** Re-run each claimed repro command yourself. Keep **only** findings whose real output demonstrates a failure breaking the stated intent; merge findings sharing a root cause; drop everything unproven and briefly report how many unverified findings were dropped and why.
+
 ## Final Report
 
 Include:
 - review target (uncommitted / branch / PR base)
 - tests/proof run
-- findings accepted/rejected, briefly why
+- findings accepted/rejected, briefly why (and if Two-Axis or Adversarial mode ran, separate `Standards` vs `Spec` results and dropped unproven claims)
+- the clean review result, or why a remaining finding was consciously rejected
 - the clean review result, or why a remaining finding was consciously rejected
 
 Do not run another review solely to improve the final report wording. If review exited clean with no actionable findings, report that as clean.
