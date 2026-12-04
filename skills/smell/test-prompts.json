@@ -70,5 +70,21 @@
   {
     "prompt": "Invalid configuration is accepted at startup and only fails deep inside the first request.",
     "description": "Fail Fast — report the delayed failure and preserve error, retry, transaction, and cleanup semantics in the recommendation"
+  },
+  {
+    "prompt": "The refund flow calls the payment SDK and the message queue directly, with no logs around either call.",
+    "description": "Observability — flag critical-path and third-party calls missing before/after logs with key identifiers and parameters"
+  },
+  {
+    "prompt": "A third-party RPC helper logs only 'call failed' with no request ID, business key, or response code.",
+    "description": "Observability — parameter-free logs count as missing evidence; require identifiers, inputs, and error code, structured and searchable"
+  },
+  {
+    "prompt": "The service already emits structured access logs and an outbound HTTP interceptor with correlation ID, but the payment controller has no explicit log line.",
+    "description": "Observability false-positive control — do not flag missing explicit logs when access logs or tracing already record the same facts"
+  },
+  {
+    "prompt": "A helper logs the full request body including tokens and card numbers to make debugging easier.",
+    "description": "Observability boundary — flag sensitive data in logs; key parameters must be masked identifiers, not raw secrets or PII"
   }
 ]

@@ -57,6 +57,7 @@ Run these in parallel to gather evidence efficiently:
 6. **Naming & Clarity Scan:** Flag misleading names, overly generic names (Manager, Helper, Util), inconsistent naming conventions
 7. **Complexity Scan:** Detect algorithmic complexity hotspots — nested loops, N+1 queries, repeated scans, sort-in-loop, expensive recomputation in render paths
 8. **Module Depth & Seam Scan:** Locate shallow pass-through wrappers, fragmented concepts forcing readers to bounce across many tiny files, pure helpers extracted solely for testability that lose locality, and single-adapter speculative seams
+9. **Observability Scan:** Trace critical paths (entry point → state change → persistence → response) and every third-party boundary (HTTP/RPC client, DB, MQ, cache, storage, payment/SMS/push SDK); check that each has logs before and after the call, and that those logs carry the identifiers and parameters needed to reproduce the call
 
 ### Key Heuristics
 
@@ -125,6 +126,10 @@ Heuristics are **candidate signals, not findings**. A line-count, nesting, namin
 | **Module Depth** | Shallow Module / Pass-Through | Interface is nearly as complex as implementation; wrapper delegates without hiding real complexity |
 | **Module Depth** | Fragmented Locality | Understanding or changing one concept requires bouncing across many tiny, artificially split modules |
 | **Module Depth** | Hypothetical Seam | Interface/adapter abstraction added with only one concrete implementation and no real variation axis |
+| **Observability** | Missing Critical-Path Logging | Business-critical path (order/payment/state transition/job entry) has no log at entry, key branch, or exit; a failure leaves no trace in logs |
+| **Observability** | Unlogged Third-Party Call | Call to HTTP/RPC/DB/MQ/cache/storage/payment or other external SDK with no log immediately before and after it; no record that the call happened or how it ended |
+| **Observability** | Logs Without Key Parameters | Log text is `called X` / `failed` / `error` only — missing request ID, business key (order/user/task ID), input parameters, response code, or error detail, so it cannot be reproduced or investigated |
+| **Observability** | Silent Catch / Swallowed Failure | `catch` logs nothing or downgrades an exception to a default return; the caller cannot tell the third-party call failed |
 
 ### Deep Module Assessment & Deletion Test
 
@@ -149,7 +154,7 @@ Process every candidate in three stages:
 
 Count findings by independent root cause, never by the number of principles they implicate. Use one **Primary principle** and optional **Related principles**. `SOLID` is an umbrella label; use `SRP`, `OCP`, or `DIP` as the primary label when the evidence supports a specific lens, without also creating a separate SOLID finding.
 
-### Canonical 11-Principle Matrix
+### Canonical Principle Matrix
 
 | Principle | Confirming evidence | Common false positive / constraint |
 |-----------|---------------------|------------------------------------|
@@ -164,6 +169,7 @@ Count findings by independent root cause, never by the number of principles they
 | **Separation of Concerns** | Business policy, I/O, presentation, or persistence concerns leak across boundaries | A deliberately thin boundary adapter |
 | **Fail Fast** | Invalid input, state, or dependency propagates until a distant operation fails | Intentional aggregation, retry, or deferred validation semantics |
 | **Measure First** | A performance, scale, or optimization claim lacks a baseline or representative workload | Static complexity reported as a measured bottleneck |
+| **Observability** | A critical path or third-party call cannot be traced from logs: no before/after log, or the log omits the identifiers and parameters needed to reproduce it | An existing access log, SQL log, or trace already records the same facts; or logging secrets/PII instead of identifiers |
 
 For each confirmed finding, record evidence strength (`Measured`, `Observed`, or `Inferred`) separately from confidence (`High`, `Medium`, or `Low/Candidate`). Evidence strength does not imply severity.
 
@@ -586,6 +592,46 @@ An instance field that is only set/used in certain circumstances and empty other
 - Non-deterministic tests (flaky tests)
 - **Remedy:** Use test doubles, control environment, use DI
 
+### Observability Smells
+
+Logging here means operational evidence, not narrative comment. Two places must be observable:
+
+- **Critical path:** the entry point, each meaningful branch (decision, state transition, retry, rollback), persistence, and the exit/response of a business-critical flow.
+- **Third-party boundary:** every outbound call to HTTP/RPC, DB, MQ, cache, object storage, payment, SMS/push, or other external SDK — logged **both before and after** the call.
+
+A log line is only useful if it carries the **key parameters**: correlation/request ID, business key (order/user/task/tenant ID), the inputs that determine the call's outcome, the response code/status, and on failure the error code plus message. Identifiers and parameters are the requirement; secrets, tokens, full card numbers, and raw PII must be masked or omitted, never logged verbatim.
+
+#### Missing Critical-Path Logging
+A core flow can fail and leave nothing in the logs to explain it:
+- Payment/order/refund, state-machine transition, scheduled job entry and completion, message consumption
+- No log at entry (which request, which business key), no log at the decisive branch, no log at exit
+- **Remedy:** Add entry/exit logs with correlation ID and business key; log each branch that changes outcome; log the final status, not every intermediate variable
+
+#### Unlogged Third-Party Call
+An outbound call is made with no surrounding log:
+- `client.pay(...)`, `http.post(...)`, `rpc.stub()`, `producer.send(...)`, `cache.get/set(...)`, `s3.put(...)` with no log before and after
+- On timeout or partial failure there is no evidence the call was attempted, with what payload, or how it ended
+- **Remedy:** Log before the call (target + key params + idempotency key) and after it (success/failure, response code, latency); on failure include retry decision and original exception
+
+#### Logs Without Key Parameters
+Logs exist but cannot be used to reproduce or investigate:
+- `log.info("start")`, `log.error("call failed")`, `logger.warn("third party error")` with no ID, no input, no response code
+- Parameters interpolated as an opaque object dump that hides the fields that matter, or truncated so the key value is lost
+- **Remedy:** Log structured fields (key=value / JSON) with business key, request ID, the specific inputs that drove the branch, status, and error code — not a prose sentence that only says "failed"
+
+#### Silent Catch / Swallowed Failure
+Failure is absorbed without a trace:
+- Empty `catch`; `catch { return null }`; exception replaced by a default value; `ignore`-style suppression
+- Retry loops that never log an attempt or the final give-up
+- **Remedy:** Log at the point of suppression with original exception, key parameters, and why it was safe to continue; otherwise rethrow after adding context
+
+#### Sensitive Data in Logs (opposite over-correction)
+The rule is "key parameters", not "print everything":
+- Tokens, passwords, full card numbers, ID numbers, raw request bodies with PII written into logs
+- **Remedy:** Mask/truncate sensitive fields, keep identifiers and correlation IDs, reference payloads by ID instead of dumping them
+
+Judgment boundaries: do not flag missing logs where an existing access log, ORM SQL log, or tracing span already records the same facts — verify before reporting; do not demand logging inside tight loops or pure getters (log the aggregate result once); severity should follow business impact — missing logs on money/consistency paths are usually **Warning** or **Critical**, while missing logs on cold admin or debug-only paths are at most **Suggestion**.
+
 ### Complexity Smells (Algorithmic Anti-Patterns)
 
 A static complexity pattern is a candidate, not proof of a bottleneck. Apply **Measure First**:
@@ -698,6 +744,7 @@ Use the canonical matrix in Step 3 as the reporting contract. These design check
 - **Separation of Concerns:** Confirm policy, presentation, persistence, or I/O leakage across an intended boundary.
 - **Fail Fast:** Detect invalid state near its source while preserving established error, retry, transaction, and cleanup semantics.
 - **Measure First:** Lower unmeasured optimization claims to candidates instead of reporting a second "principle violation."
+- **Observability:** Confirm a critical path or third-party boundary actually lacks traceable evidence before flagging; a log without key parameters (correlation ID, business key, inputs, response/error code) counts as missing evidence, while logging secrets is a separate defect.
 
 #### Object-Orientation Abusers (from Fowler / refactoring.guru)
 

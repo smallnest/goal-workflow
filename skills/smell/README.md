@@ -6,7 +6,8 @@ Analyze a codebase to find violations of software architecture principles, anti-
 
 - Scans project structure for architectural anti-patterns (Big Ball of Mud, Distributed Monolith, etc.)
 - Detects coupling and cohesion issues (God Objects, circular dependencies, feature envy)
-- Evaluates confirmed issues through 11 principles: SOLID, DRY, KISS, YAGNI, SRP, Open/Closed, Dependency Inversion, Composition, Separation of Concerns, Fail Fast, and Measure First
+- Evaluates confirmed issues through 12 principles: SOLID, DRY, KISS, YAGNI, SRP, Open/Closed, Dependency Inversion, Composition, Separation of Concerns, Fail Fast, Measure First, and Observability
+- Checks observability: critical paths and third-party calls need before/after logs carrying the key identifiers and parameters
 - Treats static rules as candidates, then validates context, evidence, impact, and confidence before reporting
 - Deduplicates one root cause into one finding, with one primary principle and explanatory related principles
 - Finds code-level smells (Long Method, Primitive Obsession, Magic Numbers)
@@ -23,7 +24,7 @@ Built on architectural knowledge from:
 - Clean Architecture, Onion Architecture, Hexagonal Architecture
 - Domain-Driven Design, CQRS, Event-Driven Architecture
 - SOLID (with explicit SRP/OCP/DIP lenses), DRY, KISS, YAGNI
-- Composition, Separation of Concerns, Fail Fast, Measure First
+- Composition, Separation of Concerns, Fail Fast, Measure First, Observability
 - GRASP principles
 
 ## Usage
