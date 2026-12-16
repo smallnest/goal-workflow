@@ -22,7 +22,7 @@ Options:
       auto:   uncommitted if dirty, branch diff otherwise
       local:  force review on uncommitted changes
       branch: force diff review against base
-  --agent auto|claude|antigravity|codex
+  --agent auto|claude|opencode|antigravity|codex
                              Agent to target. Default: auto (detects running agent).
   --base REF                 Base ref for branch review. Default: origin/main.
   --parallel-tests CMD       Run tests in parallel with review.
@@ -40,6 +40,7 @@ Claude Code's /review to analyze it.
 Examples:
   review-it                           # auto-detect mode and agent
   review-it --agent antigravity       # use /code-review for Antigravity CLI
+  review-it --agent opencode          # use /review for OpenCode
   review-it --mode local              # review uncommitted changes
   review-it --mode branch             # review branch vs origin/main
   review-it --parallel-tests "go test ./..." --verify "go vet ./..."  # review + test + verify
@@ -79,6 +80,8 @@ detect_agent() {
         echo "antigravity"
     elif [[ -n "${CLAUDE_CODE:-}" ]] || [[ -n "${CLAUDE_CLI:-}" ]]; then
         echo "claude"
+    elif [[ -n "${OPENCODE:-}" ]] || [[ -n "${OPENCODE_CLI:-}" ]]; then
+        echo "opencode"
     elif command -v codex &>/dev/null && [[ -n "${CODEX_CLI:-}" ]]; then
         echo "codex"
     else
@@ -110,6 +113,13 @@ review_cmd_for() {
                 echo "codex review"
             else
                 echo "codex review $diff_file"
+            fi
+            ;;
+        opencode)
+            if [[ "$mode" == "local" ]]; then
+                echo "/review"
+            else
+                echo "/review the changes in $diff_file against $BASE"
             fi
             ;;
         claude|*)
