@@ -519,16 +519,18 @@
         <li><a href="#step-diagram">11. Bonus: /insight-diagram — UML and Architecture Diagrams</a></li>
         <li><a href="#step-refactor">12. Bonus: /refactor — Expert-Level Code Refactoring</a></li>
         <li><a href="#step-modern-go">13. Bonus: /modern-go — Go Code Modernization</a></li>
-        <li><a href="#step-note-it">14. Bonus: /note-it — Implementation Notes</a></li>
-        <li><a href="#step-code-to-spec">15. Bonus: /code-to-spec — Reverse-Generate SPEC</a></li>
-        <li><a href="#step-smell">16. Bonus: /smell — Architecture Smell Detection</a></li>
-        <li><a href="#step-loop-it">17. Bonus: /loop-it — Automated Issue Implementation Loop</a></li>
-        <li><a href="#step-to-design">18. Bonus: /to-design — PRD to Design Document</a></li>
-        <li><a href="#step-graph">19. Bonus: /graph — Parallel Task-Graph Execution</a></li>
-        <li><a href="#step-understand">20. Bonus: /understand — Interactive Change Review</a></li>
-        <li><a href="#step-walkthrough">21. Bonus: /walkthrough — Phase-2 Walkthrough Plan</a></li>
-        <li><a href="#platforms">22. Supported Platforms</a></li>
-        <li><a href="#faq">23. FAQ</a></li>
+        <li><a href="#step-code-to-spec">14. Bonus: /code-to-spec — Reverse-Generate SPEC</a></li>
+        <li><a href="#step-smell">15. Bonus: /smell — Architecture Smell Detection</a></li>
+        <li><a href="#step-loop-it">16. Bonus: /loop-it — Automated Issue Implementation Loop</a></li>
+        <li><a href="#step-to-design">17. Bonus: /to-design — PRD to Design Document</a></li>
+        <li><a href="#step-graph">18. Bonus: /graph — Parallel Task-Graph Execution</a></li>
+        <li><a href="#step-understand">19. Bonus: /understand — Interactive Change Review</a></li>
+        <li><a href="#step-walkthrough">20. Bonus: /walkthrough — Phase-2 Walkthrough Plan</a></li>
+        <li><a href="#step-debug-it">21. Bonus: /debug-it — Disciplined Bug Diagnosis</a></li>
+        <li><a href="#step-retro-it">22. Bonus: /retro-it — Retrospective &amp; Guardrails</a></li>
+        <li><a href="#step-verify-it">23. Bonus: /verify-it — Verification Skill Generator</a></li>
+        <li><a href="#platforms">24. Supported Platforms</a></li>
+        <li><a href="#faq">25. FAQ</a></li>
       </ul>
     </div>
 
@@ -691,18 +693,6 @@
         </div>
         <div class="card">
           <div class="card-header">
-            <div class="card-dot slate"></div>
-            <h4>/note-it</h4>
-          </div>
-          <p>Implementation notes</p>
-          <ul>
-            <li>Design decisions / deviations / tradeoffs</li>
-            <li>Tracking open questions</li>
-            <li>Saved as HTML in docs/</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
             <div class="card-dot sage"></div>
             <h4>/code-to-spec</h4>
           </div>
@@ -761,6 +751,42 @@
             <li>Each node runs /goal→/review-it→/ship-it in its own worktree</li>
           </ul>
         </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot coral"></div>
+            <h4>/debug-it</h4>
+          </div>
+          <p>Disciplined bug diagnosis &amp; root-cause fixing</p>
+          <ul>
+            <li>Build a tight red-capable feedback loop first, then minimise</li>
+            <li>Rank 3–5 falsifiable hypotheses to avoid anchoring</li>
+            <li>Two-strike premise attack + regression test at real seam</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot sage"></div>
+            <h4>/retro-it</h4>
+          </div>
+          <p>Session retrospective &amp; structural guardrails</p>
+          <ul>
+            <li>Mine recurring mistake classes from sessions &amp; history</li>
+            <li>Enforce via architecture → types → lint → tests → docs</li>
+            <li>Prove every new check fails on a real past mistake</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot teal"></div>
+            <h4>/verify-it</h4>
+          </div>
+          <p>Project-local E2E verification skill generator</p>
+          <ul>
+            <li>Interview repo to scaffold <code class="inline-code">verify-&lt;app&gt;</code> &amp; feature map</li>
+            <li>Doctor health checks, stable handles, isolated cleanup</li>
+            <li>Self-proves 1 live path and preserves proof artifacts</li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -781,12 +807,14 @@
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">review-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">understand</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">walkthrough</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">debug-it</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">retro-it</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">verify-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">ship-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">humanize-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">insight-diagram</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">refactor</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">modern-go</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">note-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">code-to-spec</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">smell</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">loop-it</span>
@@ -811,7 +839,7 @@
       </table>
 
       <div class="tip">
-        <strong>Tip:</strong> After installation, type <code class="inline-code">/prd</code>, <code class="inline-code">/prd-to-spec</code>, <code class="inline-code">/to-issues</code>, <code class="inline-code">/loop-it</code>, <code class="inline-code">/review-it</code>, <code class="inline-code">/ship-it</code>, <code class="inline-code">/refactor</code>, <code class="inline-code">/modern-go</code>, <code class="inline-code">/note-it</code>, <code class="inline-code">/code-to-spec</code>, <code class="inline-code">/humanize-it</code>, <code class="inline-code">/insight-diagram</code>, <code class="inline-code">/smell</code>, <code class="inline-code">/to-design</code>, <code class="inline-code">/graph</code>, <code class="inline-code">/understand</code>, <code class="inline-code">/walkthrough</code>, <code class="inline-code">/design-it</code>, <code class="inline-code">/article-icons</code>, <code class="inline-code">/listenhub-tts</code> in Claude Code to directly invoke the corresponding skill.
+        <strong>Tip:</strong> After installation, type <code class="inline-code">/prd</code>, <code class="inline-code">/prd-to-spec</code>, <code class="inline-code">/to-issues</code>, <code class="inline-code">/loop-it</code>, <code class="inline-code">/review-it</code>, <code class="inline-code">/ship-it</code>, <code class="inline-code">/refactor</code>, <code class="inline-code">/modern-go</code>, <code class="inline-code">/code-to-spec</code>, <code class="inline-code">/humanize-it</code>, <code class="inline-code">/insight-diagram</code>, <code class="inline-code">/smell</code>, <code class="inline-code">/to-design</code>, <code class="inline-code">/graph</code>, <code class="inline-code">/understand</code>, <code class="inline-code">/walkthrough</code>, <code class="inline-code">/debug-it</code>, <code class="inline-code">/retro-it</code>, <code class="inline-code">/verify-it</code>, <code class="inline-code">/design-it</code>, <code class="inline-code">/article-icons</code>, <code class="inline-code">/listenhub-tts</code> in Claude Code to directly invoke the corresponding skill.
       </div>
     </div>
 
@@ -1203,6 +1231,8 @@
         <tr><td>Advisory</td><td>Review results are suggestions, not blindly applied</td></tr>
         <tr><td>Verify</td><td>Every finding is verified by reading real code paths</td></tr>
         <tr><td>Reject noise</td><td>Reject impractical edge cases, speculative risks, excessive refactoring</td></tr>
+        <tr><td>Two-axis review</td><td>Parallel independent Standards (code quality) vs. Spec (requirement fidelity) sub-agents</td></tr>
+        <tr><td>Adversarial proof</td><td>Optional <code class="inline-code">--adversarial</code> mode: keep only findings proven by a real run</td></tr>
         <tr><td>Iterate</td><td>Re-review after fixes until no actionable findings remain</td></tr>
         <tr><td>Minimal</td><td>Prefer small fixes; avoid unnecessary large refactors</td></tr>
       </table>
@@ -1247,7 +1277,7 @@
 <span class="comment"># Step 2: Push branch</span>
 <span class="cmd">git push -u origin</span> <span class="value">feat/issue-42-priority-field</span>
 
-<span class="comment"># Step 3: Create PR (body includes Closes #42)</span>
+<span class="comment"># Step 3: Create PR (body includes Closes #42, optional Evidence &amp; Merge Danger)</span>
 <span class="cmd">gh pr create</span> <span class="flag">--title</span> <span class="value">"Add priority field"</span> \
   <span class="flag">--body</span> <span class="value">"Closes #42 ..."</span>
 
@@ -1530,56 +1560,11 @@
       </div>
     </div>
 
-    <!-- Section 14: Notes -->
-    <div class="section" id="step-note-it">
-      <div class="section-title">
-        <div class="section-dot slate"></div>
-        <h3>14. Bonus: /note-it — Implementation Notes</h3>
-      </div>
-      <p>
-        <code class="inline-code">/note-it</code> generates a structured implementation note for the current Issue after code implementation and review, recording design decisions, deviations, tradeoffs, and open questions. Output is saved as HTML in the <code class="inline-code">docs/</code> directory.
-      </p>
-
-      <h3>How to Invoke</h3>
-      <pre><code><span class="comment"># Type directly in Claude Code</span>
-<span class="cmd">/note-it</span>
-
-<span class="comment"># Or use trigger phrases</span>
-<span class="cmd">Record notes: </span><span class="value">Generate implementation notes for Issue #42</span>
-<span class="cmd">Implementation notes: </span><span class="value">Record decisions and deviations from this implementation</span></code></pre>
-
-      <h3>Note Contents</h3>
-      <table>
-        <tr><th>Category</th><th>Focus</th><th>Example</th></tr>
-        <tr><td>Design Decisions</td><td>Choices made where spec was ambiguous and rationale</td><td>Why interface polymorphism instead of switch</td></tr>
-        <tr><td>Deviations</td><td>Intentional deviations from spec and reasons</td><td>Rationale for simplifying error handling strategy</td></tr>
-        <tr><td>Tradeoffs</td><td>Alternatives considered and tradeoff analysis</td><td>Inline vs. extract function choice</td></tr>
-        <tr><td>Open Questions</td><td>Items needing confirmation or modification</td><td>Whether performance assumptions need benchmark validation</td></tr>
-      </table>
-
-      <h3>Output</h3>
-      <ul class="step-list">
-        <li>Auto-detect Issue number (from branch name or /goal context)</li>
-        <li>Generate HTML format note file</li>
-        <li>Save to <code class="inline-code">docs/issue#XXXX.html</code></li>
-        <li>If notes already exist for this Issue, prompt to append or overwrite</li>
-      </ul>
-
-      <h3>Positioning</h3>
-      <p>
-        <code class="inline-code">/note-it</code> sits between <code class="inline-code">/review-it</code> and <code class="inline-code">/ship-it</code> in the workflow, serving as the final checkpoint before submission — ensuring implementation intent is fully documented for future maintainers to understand the decision logic behind the code.
-      </p>
-
-      <div class="tip">
-        <strong>Tip:</strong> Even without deviations from spec, recording design decisions and tradeoffs is valuable — when revisiting the code 6 months later, these notes explain "why it was done this way" better than code comments alone.
-      </div>
-    </div>
-
-    <!-- Section 15: /code-to-spec -->
+    <!-- Section 14: /code-to-spec -->
     <div class="section" id="step-code-to-spec">
       <div class="section-title">
         <div class="section-dot sage"></div>
-        <h3>15. Bonus: /code-to-spec — Reverse-Generate SPEC</h3>
+        <h3>14. Bonus: /code-to-spec — Reverse-Generate SPEC</h3>
       </div>
       <p>
         <code class="inline-code">/code-to-spec</code> analyzes an existing project's code, configuration, tests, and structure, then reverse-generates a complete SPEC document. The output can be used for project reconstruction, onboarding new team members, or comparing actual implementation against intended design.
@@ -1638,7 +1623,7 @@
     <div class="section" id="step-smell">
       <div class="section-title">
         <div class="section-dot gold"></div>
-        <h3>16. Bonus: /smell — Architecture Smell Detection</h3>
+        <h3>15. Bonus: /smell — Architecture Smell Detection</h3>
       </div>
       <p>
         <code class="inline-code">/smell</code> analyzes a codebase for architectural anti-patterns, code smells, and algorithmic complexity hotspots. It produces a detailed markdown report with severity levels, evidence, and a refactoring roadmap.
@@ -1664,6 +1649,7 @@
         <tr><td>Testing</td><td>Zero Test Coverage, Test-Implementation Coupling, Flaky Tests</td></tr>
         <tr><td>Naming</td><td>Vague Names, Inconsistent Naming Conventions</td></tr>
         <tr><td>Complexity</td><td>Nested Loops (O(n^2)), N+1 Queries, Repeated Linear Scan, Sort-in-Loop, Render Recompute</td></tr>
+        <tr><td>Module Depth</td><td>Shallow Modules / Pass-Through Layers, Fragmented Locality, Hypothetical Single-Adapter Seams (with Deletion Test &amp; git-churn hotspots)</td></tr>
       </table>
 
       <h3>Report Structure</h3>
@@ -1685,10 +1671,10 @@
     <div class="section" id="step-loop-it">
       <div class="section-title">
         <div class="section-dot plum"></div>
-        <h3>17. Bonus: /loop-it — Automated Issue Implementation Loop</h3>
+        <h3>16. Bonus: /loop-it — Automated Issue Implementation Loop</h3>
       </div>
       <p>
-        <code class="inline-code">/loop-it</code> fetches all open GitHub issues, resolves dependency order, and implements each through the full pipeline (<code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/note-it</code> → <code class="inline-code">/ship-it</code>) in a single loop. It persists progress to <code class="inline-code">.loop-state.json</code> so you can resume from where you left off after a crash or interruption.
+        <code class="inline-code">/loop-it</code> fetches all open GitHub issues, resolves dependency order, and implements each through the full pipeline (<code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code>) in a single loop. It persists progress to <code class="inline-code">.loop-state.json</code> so you can resume from where you left off after a crash or interruption.
       </p>
 
       <h3>How to Invoke</h3>
@@ -1715,7 +1701,7 @@
       <pre><code><span class="comment"># Full pipeline from PRD to shipped code</span>
 <span class="cmd">/prd</span> → <span class="cmd">/prd-to-spec</span> → <span class="cmd">/to-issues</span> → <span class="cmd">/loop-it</span>
                                                │
-                                               └→ (<span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/note-it</span> → <span class="cmd">/ship-it</span>) × N issues</code></pre>
+                                               └→ (<span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/ship-it</span>) × N issues</code></pre>
 
       <div style="text-align: center; margin: 1rem 0;">
         <img src="images/loop-it.png" alt="Loop-it Pipeline" style="max-width: 100%; border-radius: 12px; border: 1px solid #E8E4DE; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
@@ -1730,7 +1716,7 @@
     <div class="section" id="step-to-design">
       <div class="section-title">
         <div class="section-dot terracotta"></div>
-        <h3>18. Bonus: /to-design — PRD to Design Document</h3>
+        <h3>17. Bonus: /to-design — PRD to Design Document</h3>
       </div>
       <p>
         <code class="inline-code">/to-design</code> turns a PRD (or a rough idea) into a <strong>design document</strong> written in the style of Go's official design proposals: plain language, concrete examples, and — above all — an honest account of <strong>why this approach and not the alternatives</strong>.
@@ -1788,7 +1774,7 @@
     <div class="section" id="step-graph">
       <div class="section-title">
         <div class="section-dot plum"></div>
-        <h3>19. Bonus: /graph — Parallel Task-Graph Execution</h3>
+        <h3>18. Bonus: /graph — Parallel Task-Graph Execution</h3>
       </div>
       <p>
         <code class="inline-code">/graph</code> turns a task (or PRD / SPEC / issue set) into a <strong>directed acyclic graph (DAG)</strong>, layers it by dependency into <strong>supersteps (waves)</strong>, then implements the independent nodes of each wave <strong>concurrently</strong>: one subagent per node runs the full <code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code> pipeline inside its <strong>own git worktree</strong>, with a <strong>fan-in barrier</strong> between waves that integrates results and dynamically re-plans the next wave.
@@ -1863,7 +1849,7 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
     <div class="section" id="step-understand">
       <div class="section-title">
         <div class="section-dot coral"></div>
-        <h3>20. Bonus: /understand — Interactive Change Review</h3>
+        <h3>19. Bonus: /understand — Interactive Change Review</h3>
       </div>
       <p>
         <code class="inline-code">/understand</code> turns the changes you just generated (usually AI-written) into a single-file interactive review webpage, so you can actually understand what changed before reviewing or shipping it. It scans the repo's uncommitted / branch changes and builds a Claude-style light-themed two-column page: a project file tree on the left, and the selected file's syntax-highlighted diff on the right, with a side rail that pairs each code segment with its unit requirement and a plain-language explanation.
@@ -1906,7 +1892,7 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
     <div class="section" id="step-walkthrough">
       <div class="section-title">
         <div class="section-dot rose"></div>
-        <h3>21. Bonus: /walkthrough — Phase-2 Walkthrough Plan</h3>
+        <h3>20. Bonus: /walkthrough — Phase-2 Walkthrough Plan</h3>
       </div>
       <p>
         <code class="inline-code">/walkthrough</code> produces the Phase-2 walkthrough artifact (modeled on Google Antigravity's walkthrough plan): once implementation and verification are complete, it writes a single Markdown file that lets you quickly catch up on what was changed and what is proven to work, and lets you do a staging-check with Git before merging. It is saved to <code class="inline-code">tasks/walkthrough-[feature].md</code> by default.
@@ -1947,20 +1933,113 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
       </div>
     </div>
 
-    <!-- Section 22: Platforms -->
+    <!-- Section 22: /debug-it -->
+    <div class="section" id="step-debug-it">
+      <div class="section-title">
+        <div class="section-dot coral"></div>
+        <h3>21. Bonus: /debug-it — Disciplined Bug Diagnosis &amp; Root-Cause Fixing</h3>
+      </div>
+      <p>
+        <code class="inline-code">/debug-it</code> enforces a gated 6-phase debugging loop for hard bugs, intermittent flakes, and performance regressions: build a <strong>fast, deterministic, red-capable</strong> feedback command before theorizing, and prove fixes with real output.
+      </p>
+
+      <h3>How to Invoke</h3>
+      <pre><code><span class="comment"># Type directly in Claude Code</span>
+<span class="cmd">/debug-it</span> <span class="value">Scroll drifts every 750ms when idle; repro first, then fix</span>
+
+<span class="comment"># Or use trigger phrases</span>
+<span class="cmd">debug this / diagnose bug / root cause / perf regression</span></code></pre>
+
+      <h3>The 6-Phase Loop</h3>
+      <table>
+        <tr><th>Phase</th><th>Core Action</th></tr>
+        <tr><td>1. Feedback Loop</td><td>Construct a red-capable signal via a 10-rung ladder (test → HTTP → CLI → browser → trace replay → <code class="inline-code">git bisect</code> → HITL script)</td></tr>
+        <tr><td>2. Reproduce &amp; Minimise</td><td>Verify the exact user symptom and cut inputs/steps until every remaining element is load-bearing</td></tr>
+        <tr><td>3. Rank Hypotheses</td><td>Generate 3–5 falsifiable predictions before probing to prevent premature anchoring</td></tr>
+        <tr><td>4. Instrument &amp; Measure</td><td>Probe one variable at a time using <code class="inline-code">[DEBUG-xxxx]</code> tags; baseline perf before optimizing</td></tr>
+        <tr><td>5. Fix &amp; Regression Test</td><td>Apply Two-Strike Premise Attack + Root-Cause discipline (no hiding illegal state); write failing test at real seam first</td></tr>
+        <tr><td>6. Prove &amp; Cleanup</td><td>Re-run un-minimised Phase 1 repro with redacted output and verify zero leftover debug probes</td></tr>
+      </table>
+
+      <div class="tip">
+        <strong>Tip:</strong> Secrets in commands/logs are always redacted as <code class="inline-code">&lt;REDACTED&gt;</code>; when two fixes sharing one premise fail the same gate, stop and test the premise itself directly.
+      </div>
+    </div>
+
+    <!-- Section 23: /retro-it -->
+    <div class="section" id="step-retro-it">
+      <div class="section-title">
+        <div class="section-dot sage"></div>
+        <h3>22. Bonus: /retro-it — Session Retrospective &amp; Structural Guardrails</h3>
+      </div>
+      <p>
+        <code class="inline-code">/retro-it</code> mines recent session corrections, commits, reverts, and review comments for recurring mistake classes and agent environment friction, encoding fixes at the highest leverage level that works.
+      </p>
+
+      <h3>How to Invoke</h3>
+      <pre><code><span class="comment"># Run after a long session or repeated agent corrections</span>
+<span class="cmd">/retro-it</span>
+
+<span class="comment"># Or use trigger phrases</span>
+<span class="cmd">retro / retrospective / correct recurring mistakes</span></code></pre>
+
+      <h3>5-Level Enforcement Ladder (Highest First)</h3>
+      <ul class="step-list">
+        <li><strong>Architecture:</strong> Single owner per state, hide internals, delete legacy paths agents copy</li>
+        <li><strong>Type System:</strong> Make illegal states unrepresentable at compile time</li>
+        <li><strong>Lint / Hook / CI:</strong> Deterministic checks whose errors name the exact replacement API</li>
+        <li><strong>Behavioral Tests:</strong> Assert observable behavior at public seams</li>
+        <li><strong>Docs / Rules (Last Resort):</strong> Judgment calls only, paired with a compact Rule ↔ Enforcement table in <code class="inline-code">CLAUDE.md</code></li>
+      </ul>
+
+      <div class="tip">
+        <strong>Tip:</strong> <code class="inline-code">/retro-it</code> presents its ranked proposal for your approval before editing files, and requires every new automated check to fail on a real past mistake before keeping it.
+      </div>
+    </div>
+
+    <!-- Section 24: /verify-it -->
+    <div class="section" id="step-verify-it">
+      <div class="section-title">
+        <div class="section-dot teal"></div>
+        <h3>23. Bonus: /verify-it — Project Verification Skill Generator &amp; Upkeep</h3>
+      </div>
+      <p>
+        <code class="inline-code">/verify-it</code> interviews the codebase to scaffold a project-local <code class="inline-code">verify-&lt;app&gt;</code> skill and user-POV feature map (<code class="inline-code">features/</code>), and keeps it aligned via source-wave + live-pass audits.
+      </p>
+
+      <h3>How to Invoke</h3>
+      <pre><code><span class="comment"># Generate verify-&lt;app&gt; on first run, or audit/maintain an existing one</span>
+<span class="cmd">/verify-it</span>
+
+<span class="comment"># Or use trigger phrases</span>
+<span class="cmd">create verification skill / maintain verification skill / audit verify skill</span></code></pre>
+
+      <h3>Two Modes</h3>
+      <table>
+        <tr><th>Mode</th><th>What It Does</th></tr>
+        <tr><td>Generate (Initial)</td><td>Detects launch, Doctor health check, stable UI/CLI/API handles, and isolated cleanup; runs 1 mapped feature live and proves evidence survives cleanup</td></tr>
+        <tr><td>Maintain (Audit)</td><td>Runs parallel read-only source checks per feature file plus a serial live pass, separating doc drift, harness gaps, and real product regressions</td></tr>
+      </table>
+
+      <div class="tip">
+        <strong>Tip:</strong> Pair <code class="inline-code">/verify-it</code> with <code class="inline-code">/walkthrough</code> so walkthrough proof capture always relies on maintained, repeatable recipes.
+      </div>
+    </div>
+
+    <!-- Section 24: Platforms -->
     <div class="section" id="platforms">
       <div class="section-title">
         <div class="section-dot slate"></div>
-        <h3>22. Supported Platforms</h3>
+        <h3>24. Supported Platforms</h3>
       </div>
       <p>Goal Workflow skills can be used across multiple AI Coding Agents:</p>
 
       <table>
-        <tr><th>Agent</th><th>/prd</th><th>/prd-to-spec</th><th>/to-issues</th><th>/goal</th><th>/review-it</th><th>/note-it</th><th>/ship-it</th><th>/loop-it</th><th>/refactor</th><th>/modern-go</th><th>/code-to-spec</th><th>/smell</th><th>/humanize-it</th><th>/insight-diagram</th><th>/to-design</th><th>/graph</th><th>/understand</th><th>/walkthrough</th></tr>
-        <tr><td>Claude Code</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (Built-in)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>Codex</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (--goal)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>OpenCode</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>DeepSeek TUI</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><th>Agent</th><th>/prd</th><th>/prd-to-spec</th><th>/to-issues</th><th>/goal</th><th>/review-it</th><th>/ship-it</th><th>/loop-it</th><th>/refactor</th><th>/modern-go</th><th>/code-to-spec</th><th>/smell</th><th>/humanize-it</th><th>/insight-diagram</th><th>/to-design</th><th>/graph</th><th>/understand</th><th>/walkthrough</th><th>/debug-it</th><th>/retro-it</th><th>/verify-it</th></tr>
+        <tr><td>Claude Code</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (Built-in)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>Codex</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (--goal)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>OpenCode</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>DeepSeek TUI</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
       </table>
 
       <h3>Issue Creation Platforms</h3>
@@ -1972,11 +2051,11 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
       </table>
     </div>
 
-    <!-- Section 23: FAQ -->
+    <!-- Section 25: FAQ -->
     <div class="section" id="faq">
       <div class="section-title">
         <div class="section-dot terracotta"></div>
-        <h3>23. FAQ</h3>
+        <h3>25. FAQ</h3>
       </div>
 
       <h3>Q: Do I have to use all steps in order?</h3>

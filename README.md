@@ -5,7 +5,7 @@ English | [简体中文](./README_CN.md)
 An AI-driven development workflow — from PRD to shipped code, all within Claude Code.
 
 ```
-/prd  →  /prd-to-spec (optional)  →  /to-issues  →  /loop-it (→ /goal → /review-it → /note-it → /walkthrough → /ship-it)×N
+/prd  →  /prd-to-spec (optional)  →  /to-issues  →  /loop-it (→ /goal → /review-it → /walkthrough → /ship-it)×N
 ```
 
 <p align="center">
@@ -29,11 +29,13 @@ npx skills add smallnest/goal-workflow
 | `/loop-it` | Batch-implement all open Issues with checkpoint/resume |
 | `/graph` | Turn a task/PRD into a dependency graph and implement nodes in parallel |
 | `/goal` | Implement an Issue end-to-end (Claude Code built-in) |
-| `/review-it` | Automated code review with iterative fixes |
+| `/review-it` | Automated code review with two-axis (Standards vs Spec) and adversarial proof-by-run modes |
 | `/understand` | Turn fresh (AI-generated) changes into an interactive review webpage |
-| `/ship-it` | Commit, PR, merge, and close the Issue |
-| `/note-it` | Capture implementation notes per Issue |
+| `/ship-it` | Commit, PR (with Before/After Evidence & Merge Danger), merge, and close the Issue |
 | `/walkthrough` | Phase-2 walkthrough: change summary, verification proof, visual evidence, review gate |
+| `/debug-it` | Disciplined bug diagnosis & root-cause fixing (tight feedback loop → minimise → hypotheses → proof) |
+| `/retro-it` | Post-session retrospective & structural mistake prevention (architecture/types/lint before docs) |
+| `/verify-it` | Generate & maintain a project-local `verify-<app>` skill with a live-tested feature map |
 | `/humanize-it` | Remove AI traces from documents |
 | `/article-icons` | Illustrate an article with inline SVG icons |
 | `/listenhub-tts` | Text-to-speech via ListenHub |
@@ -42,7 +44,7 @@ npx skills add smallnest/goal-workflow
 | `/code-to-spec` | Reverse-engineer SPEC from existing projects |
 | `/refactor` | Expert code refactoring (Fowler catalog) |
 | `/modern-go` | Modernize Go code (35+ gofix-style rules) |
-| `/smell` | Detect architecture anti-patterns, code smells, and complexity hotspots |
+| `/smell` | Detect architecture anti-patterns, shallow modules, code smells, and complexity hotspots |
 
 ## Documentation
 

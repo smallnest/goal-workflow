@@ -519,16 +519,18 @@
         <li><a href="#step-diagram">11. Bonus: /insight-diagram — UML 与架构图</a></li>
         <li><a href="#step-refactor">12. Bonus: /refactor — 专家级代码重构</a></li>
         <li><a href="#step-modern-go">13. Bonus: /modern-go — Go 代码现代化改造</a></li>
-        <li><a href="#step-note-it">14. Bonus: /note-it — 实现笔记记录</a></li>
-        <li><a href="#step-code-to-spec">15. Bonus: /code-to-spec — 逆向生成规格文档</a></li>
-        <li><a href="#step-smell">16. Bonus: /smell — 架构坏味道检测</a></li>
-        <li><a href="#step-loop-it">17. Bonus: /loop-it — 自动化 Issue 批量实现循环</a></li>
-        <li><a href="#step-to-design">18. Bonus: /to-design — PRD 转设计文档</a></li>
-        <li><a href="#step-graph">19. Bonus: /graph — 任务图并发实现</a></li>
-        <li><a href="#step-understand">20. Bonus: /understand — 交互式变更审阅</a></li>
-        <li><a href="#step-walkthrough">21. Bonus: /walkthrough — Phase-2 走查文档</a></li>
-        <li><a href="#platforms">22. 支持的平台</a></li>
-        <li><a href="#faq">23. FAQ</a></li>
+        <li><a href="#step-code-to-spec">14. Bonus: /code-to-spec — 逆向生成规格文档</a></li>
+        <li><a href="#step-smell">15. Bonus: /smell — 架构坏味道检测</a></li>
+        <li><a href="#step-loop-it">16. Bonus: /loop-it — 自动化 Issue 批量实现循环</a></li>
+        <li><a href="#step-to-design">17. Bonus: /to-design — PRD 转设计文档</a></li>
+        <li><a href="#step-graph">18. Bonus: /graph — 任务图并发实现</a></li>
+        <li><a href="#step-understand">19. Bonus: /understand — 交互式变更审阅</a></li>
+        <li><a href="#step-walkthrough">20. Bonus: /walkthrough — Phase-2 走查文档</a></li>
+        <li><a href="#step-debug-it">21. Bonus: /debug-it — 系统化 Bug 诊断</a></li>
+        <li><a href="#step-retro-it">22. Bonus: /retro-it — 复盘与防呆固化</a></li>
+        <li><a href="#step-verify-it">23. Bonus: /verify-it — 验证技能脚手架</a></li>
+        <li><a href="#platforms">24. 支持的平台</a></li>
+        <li><a href="#faq">25. FAQ</a></li>
       </ul>
     </div>
 
@@ -691,18 +693,6 @@
         </div>
         <div class="card">
           <div class="card-header">
-            <div class="card-dot slate"></div>
-            <h4>/note-it</h4>
-          </div>
-          <p>实现笔记记录</p>
-          <ul>
-            <li>设计决策 / 偏离 / 权衡</li>
-            <li>待确认问题追踪</li>
-            <li>HTML 格式保存到 docs/</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
             <div class="card-dot sage"></div>
             <h4>/code-to-spec</h4>
           </div>
@@ -761,6 +751,42 @@
             <li>每节点独立 worktree 跑 /goal→/review-it→/ship-it</li>
           </ul>
         </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot coral"></div>
+            <h4>/debug-it</h4>
+          </div>
+          <p>系统化 Bug 诊断与根因修复</p>
+          <ul>
+            <li>先建快速必红反馈闭环，再最小化复现</li>
+            <li>列 3-5 个可证伪假设，防过早锚定</li>
+            <li>两击推翻前提 + 回归测试锁定根因</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot sage"></div>
+            <h4>/retro-it</h4>
+          </div>
+          <p>会话复盘与结构化防呆固化</p>
+          <ul>
+            <li>从历史纠正与提交中提炼高频错误类</li>
+            <li>按架构 → 类型 → Lint → 测试 → 文档阶梯固化</li>
+            <li>用历史错例验证新护栏有效再合入</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-dot teal"></div>
+            <h4>/verify-it</h4>
+          </div>
+          <p>项目专属端到端验证技能生成器</p>
+          <ul>
+            <li>自动访谈代码库生成 <code class="inline-code">verify-&lt;app&gt;</code></li>
+            <li>维护用户视角特性地图与健康检查</li>
+            <li>现场端到端跑通一条路径并保留证据</li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -781,12 +807,14 @@
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">review-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">understand</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">walkthrough</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">debug-it</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">retro-it</span>
+<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">verify-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">ship-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">humanize-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">insight-diagram</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">refactor</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">modern-go</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">note-it</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">code-to-spec</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">smell</span>
 <span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">loop-it</span>
@@ -811,7 +839,7 @@
       </table>
 
       <div class="tip">
-        <strong>Tip：</strong>安装后在 Claude Code 中输入 <code class="inline-code">/prd</code>、<code class="inline-code">/prd-to-spec</code>、<code class="inline-code">/to-issues</code>、<code class="inline-code">/loop-it</code>、<code class="inline-code">/review-it</code>、<code class="inline-code">/ship-it</code>、<code class="inline-code">/refactor</code>、<code class="inline-code">/modern-go</code>、<code class="inline-code">/note-it</code>、<code class="inline-code">/code-to-spec</code>、<code class="inline-code">/humanize-it</code>、<code class="inline-code">/insight-diagram</code>、<code class="inline-code">/smell</code>、<code class="inline-code">/to-design</code>、<code class="inline-code">/graph</code>、<code class="inline-code">/understand</code>、<code class="inline-code">/walkthrough</code>、<code class="inline-code">/design-it</code>、<code class="inline-code">/article-icons</code>、<code class="inline-code">/listenhub-tts</code> 即可直接调用对应技能。
+        <strong>Tip：</strong>安装后在 Claude Code 中输入 <code class="inline-code">/prd</code>、<code class="inline-code">/prd-to-spec</code>、<code class="inline-code">/to-issues</code>、<code class="inline-code">/loop-it</code>、<code class="inline-code">/review-it</code>、<code class="inline-code">/ship-it</code>、<code class="inline-code">/refactor</code>、<code class="inline-code">/modern-go</code>、<code class="inline-code">/code-to-spec</code>、<code class="inline-code">/humanize-it</code>、<code class="inline-code">/insight-diagram</code>、<code class="inline-code">/smell</code>、<code class="inline-code">/to-design</code>、<code class="inline-code">/graph</code>、<code class="inline-code">/understand</code>、<code class="inline-code">/walkthrough</code>、<code class="inline-code">/debug-it</code>、<code class="inline-code">/retro-it</code>、<code class="inline-code">/verify-it</code>、<code class="inline-code">/design-it</code>、<code class="inline-code">/article-icons</code>、<code class="inline-code">/listenhub-tts</code> 即可直接调用对应技能。
       </div>
     </div>
 
@@ -1203,6 +1231,8 @@
         <tr><td>Advisory</td><td>审查结果视为建议，不盲目应用</td></tr>
         <tr><td>Verify</td><td>每个发现都通过读取真实代码路径验证</td></tr>
         <tr><td>Reject noise</td><td>拒绝不切实际的边界情况、投机性风险、过度重构</td></tr>
+        <tr><td>Two-axis review</td><td>支持 Standards（代码规范）与 Spec（需求忠实度）独立双轴并行审查，防止互相掩盖</td></tr>
+        <tr><td>Adversarial proof</td><td>可选开启对抗实证模式（<code class="inline-code">--adversarial</code>）：只保留能通过真实运行命令证明的发现</td></tr>
         <tr><td>Iterate</td><td>修复后重新审查，直到无可操作发现</td></tr>
         <tr><td>Minimal</td><td>优先小修复，不做不必要的大重构</td></tr>
       </table>
@@ -1247,7 +1277,7 @@
 <span class="comment"># Step 2: 推送分支</span>
 <span class="cmd">git push -u origin</span> <span class="value">feat/issue-42-priority-field</span>
 
-<span class="comment"># Step 3: 创建 PR（body 包含 Closes #42）</span>
+<span class="comment"># Step 3: 创建 PR（body 包含 Closes #42，推荐附带 Evidence 与 Merge Danger）</span>
 <span class="cmd">gh pr create</span> <span class="flag">--title</span> <span class="value">"Add priority field"</span> \
   <span class="flag">--body</span> <span class="value">"Closes #42 ..."</span>
 
@@ -1530,56 +1560,11 @@
       </div>
     </div>
 
-    <!-- Section 14: Notes -->
-    <div class="section" id="step-note-it">
-      <div class="section-title">
-        <div class="section-dot slate"></div>
-        <h3>14. Bonus: /note-it — 实现笔记记录</h3>
-      </div>
-      <p>
-        <code class="inline-code">/note-it</code> 在代码实现和审查完成后，为当前 Issue 生成一份结构化实现笔记，记录设计决策、偏离、权衡和待确认问题，输出为 HTML 格式保存到 <code class="inline-code">docs/</code> 目录。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/note-it</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">记录笔记：</span><span class="value">为 Issue #42 生成实现笔记</span>
-<span class="cmd">implementation notes：</span><span class="value">记录本次实现的决策和偏离</span></code></pre>
-
-      <h3>笔记内容</h3>
-      <table>
-        <tr><th>类别</th><th>关注点</th><th>示例</th></tr>
-        <tr><td>Design Decisions</td><td>规格模糊处的选择及理由</td><td>为什么选择接口多态而非 switch</td></tr>
-        <tr><td>Deviations</td><td>有意偏离规格的地方及原因</td><td>简化了错误处理策略的理由</td></tr>
-        <tr><td>Tradeoffs</td><td>考虑的替代方案及取舍分析</td><td>内联 vs 提取函数的选择</td></tr>
-        <tr><td>Open Questions</td><td>需要确认或修改的事项</td><td>性能假设是否需要基准测试验证</td></tr>
-      </table>
-
-      <h3>输出</h3>
-      <ul class="step-list">
-        <li>自动检测 Issue 编号（从分支名或 /goal 上下文）</li>
-        <li>生成 HTML 格式笔记文件</li>
-        <li>保存到 <code class="inline-code">docs/issue#XXXX.html</code></li>
-        <li>如已存在该 Issue 笔记，提示是否追加或覆盖</li>
-      </ul>
-
-      <h3>定位</h3>
-      <p>
-        <code class="inline-code">/note-it</code> 位于工作流中 <code class="inline-code">/review-it</code> 和 <code class="inline-code">/ship-it</code> 之间，作为提交前最终检查点——确保实现意图被完整记录，方便后续维护者理解代码背后的决策逻辑。
-      </p>
-
-      <div class="tip">
-        <strong>Tip：</strong>即使没有偏离规格，记录设计决策和权衡也是有价值的——6 个月后回看代码时，这些笔记比代码注释更能解释"当时为什么这么做"。
-      </div>
-    </div>
-
-    <!-- Section 15: /code-to-spec -->
+    <!-- Section 14: /code-to-spec -->
     <div class="section" id="step-code-to-spec">
       <div class="section-title">
         <div class="section-dot sage"></div>
-        <h3>15. Bonus: /code-to-spec — 逆向生成规格文档</h3>
+        <h3>14. Bonus: /code-to-spec — 逆向生成规格文档</h3>
       </div>
       <p>
         <code class="inline-code">/code-to-spec</code> 分析一个既有项目的代码、配置、测试和结构，反向生成一份完整的 SPEC（规格）文档。输出可用于重建项目、新人入职或对比实际实现与预期设计。
@@ -1638,7 +1623,7 @@
     <div class="section" id="step-smell">
       <div class="section-title">
         <div class="section-dot gold"></div>
-        <h3>16. Bonus: /smell — 架构坏味道检测</h3>
+        <h3>15. Bonus: /smell — 架构坏味道检测</h3>
       </div>
       <p>
         <code class="inline-code">/smell</code> 分析代码库中的架构反模式、代码坏味道和算法复杂度热点。输出详细的 Markdown 报告，包含严重级别、证据和重构路线图。
@@ -1664,6 +1649,7 @@
         <tr><td>测试</td><td>零测试覆盖、测试-实现耦合、不稳定测试</td></tr>
         <tr><td>命名</td><td>模糊命名、命名不一致</td></tr>
         <tr><td>复杂度</td><td>嵌套循环 (O(n²))、N+1 查询、重复线性扫描、循环内排序、渲染重复计算</td></tr>
+        <tr><td>模块深度</td><td>浅模块 / 透传包装层、碎片化局部性、单实现投机性接缝（支持 Deletion Test 与 git 热点优先扫描）</td></tr>
       </table>
 
       <h3>报告结构</h3>
@@ -1685,10 +1671,10 @@
     <div class="section" id="step-loop-it">
       <div class="section-title">
         <div class="section-dot plum"></div>
-        <h3>17. Bonus: /loop-it — 自动化 Issue 批量实现循环</h3>
+        <h3>16. Bonus: /loop-it — 自动化 Issue 批量实现循环</h3>
       </div>
       <p>
-        <code class="inline-code">/loop-it</code> 获取所有打开的 GitHub Issue，解析依赖顺序，并通过完整流水线（<code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/note-it</code> → <code class="inline-code">/ship-it</code>）逐个实现。进度持久化到 <code class="inline-code">.loop-state.json</code>，崩溃或中断后可从断点恢复。
+        <code class="inline-code">/loop-it</code> 获取所有打开的 GitHub Issue，解析依赖顺序，并通过完整流水线（<code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code>）逐个实现。进度持久化到 <code class="inline-code">.loop-state.json</code>，崩溃或中断后可从断点恢复。
       </p>
 
       <h3>如何调用</h3>
@@ -1715,7 +1701,7 @@
       <pre><code><span class="comment"># 从 PRD 到代码交付的完整流水线</span>
 <span class="cmd">/prd</span> → <span class="cmd">/prd-to-spec</span> → <span class="cmd">/to-issues</span> → <span class="cmd">/loop-it</span>
                                                │
-                                               └→ (<span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/note-it</span> → <span class="cmd">/ship-it</span>) × N 个 Issue</code></pre>
+                                               └→ (<span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/ship-it</span>) × N 个 Issue</code></pre>
 
       <div style="text-align: center; margin: 1rem 0;">
         <img src="images/loop-it.png" alt="Loop-it Pipeline" style="max-width: 100%; border-radius: 12px; border: 1px solid #E8E4DE; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
@@ -1730,7 +1716,7 @@
     <div class="section" id="step-to-design">
       <div class="section-title">
         <div class="section-dot terracotta"></div>
-        <h3>18. Bonus: /to-design — PRD 转设计文档</h3>
+        <h3>17. Bonus: /to-design — PRD 转设计文档</h3>
       </div>
       <p>
         <code class="inline-code">/to-design</code> 把一份 PRD（或一个粗略想法）转化为 <strong>设计文档（design doc）</strong>，文风借鉴 Go 官方提案：朴素的语言、具体的示例，以及最重要的——诚实地交代<strong>为什么选这个方案而不是别的</strong>。
@@ -1788,7 +1774,7 @@
     <div class="section" id="step-graph">
       <div class="section-title">
         <div class="section-dot plum"></div>
-        <h3>19. Bonus: /graph — 任务图并发实现</h3>
+        <h3>18. Bonus: /graph — 任务图并发实现</h3>
       </div>
       <p>
         <code class="inline-code">/graph</code> 把一个任务（或 PRD / SPEC / Issue 集合）转化为<strong>有向无环图（DAG）</strong>，按依赖关系分层为若干<strong>超步（wave）</strong>，然后对每一层中相互独立的节点<strong>并发实现</strong>：每个节点由一个 subagent 在<strong>独立的 git worktree</strong> 中完整跑一遍 <code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code> 流水线，层与层之间用<strong>栅栏（fan-in barrier）</strong>汇聚结果并动态重规划下一层。
@@ -1863,7 +1849,7 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
     <div class="section" id="step-understand">
       <div class="section-title">
         <div class="section-dot coral"></div>
-        <h3>20. Bonus: /understand — 交互式变更审阅</h3>
+        <h3>19. Bonus: /understand — 交互式变更审阅</h3>
       </div>
       <p>
         <code class="inline-code">/understand</code> 把你刚生成的改动（通常是 AI 写的）变成一个单文件、可交互的审阅网页，帮你在审查或交付前真正吃透这次改了什么。它扫描仓库里未提交 / 分支变更，生成一个 Claude 浅色主题的两栏页面：左侧是按真实项目布局排列的变更文件树，右侧是所选文件的语法高亮 diff，并在右侧边栏逐段给出<strong>相关单位需求</strong>与<strong>代码解释</strong>。
@@ -1906,7 +1892,7 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
     <div class="section" id="step-walkthrough">
       <div class="section-title">
         <div class="section-dot rose"></div>
-        <h3>21. Bonus: /walkthrough — Phase-2 走查文档</h3>
+        <h3>20. Bonus: /walkthrough — Phase-2 走查文档</h3>
       </div>
       <p>
         <code class="inline-code">/walkthrough</code> 产出 Phase-2 走查文档（借鉴 Google Antigravity 的 walkthrough plan）：当实现与验证都完成后，它生成一个 Markdown 文件，让你快速掌握<strong>改了什么</strong>、<strong>什么已被验证可用</strong>，并在合入前用 Git 做一次<strong>暂存检查（staging-check）</strong>。默认保存到 <code class="inline-code">tasks/walkthrough-[feature].md</code>。
@@ -1947,20 +1933,113 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
       </div>
     </div>
 
-    <!-- Section 22: Platforms -->
+    <!-- Section 22: /debug-it -->
+    <div class="section" id="step-debug-it">
+      <div class="section-title">
+        <div class="section-dot coral"></div>
+        <h3>21. Bonus: /debug-it — 系统化 Bug 诊断与根因修复</h3>
+      </div>
+      <p>
+        <code class="inline-code">/debug-it</code> 针对疑难 Bug、间歇性故障与性能退化提供 6 阶段门控排错纪律：在没有<strong>快速、确定性、必红</strong>的反馈命令前严禁直接读代码猜原因，并强制用真实运行输出证明修复。
+      </p>
+
+      <h3>如何调用</h3>
+      <pre><code><span class="comment"># 直接在 Claude Code 中输入</span>
+<span class="cmd">/debug-it</span> <span class="value">空闲时滚动条每隔 750ms 就会漂移，请先复现再修</span>
+
+<span class="comment"># 或使用触发短语</span>
+<span class="cmd">排查 bug / 根因定位 / 性能退化排查</span></code></pre>
+
+      <h3>六阶段闭环</h3>
+      <table>
+        <tr><th>阶段</th><th>核心动作</th></tr>
+        <tr><td>1. 反馈闭环</td><td>按 10 级梯队构造必红信号（单测 → HTTP → CLI → 浏览器 → Trace 回放 → 压测 / <code class="inline-code">git bisect</code> → HITL 脚本）</td></tr>
+        <tr><td>2. 复现最小化</td><td>确认命中用户真实症状，逐项削减无关条件直到每个元素都必不可少</td></tr>
+        <tr><td>3. 多假设排序</td><td>先列 3–5 个可证伪预测再动手测，避免单一假设锚定偏差</td></tr>
+        <tr><td>4. 插桩与测量</td><td>单变量验证，临时日志统一加 <code class="inline-code">[DEBUG-xxxx]</code> 前缀；性能问题先建基准再定位</td></tr>
+        <tr><td>5. 根因与回归测试</td><td>两击推翻前提铁律 + 禁止用防御性空判断掩盖非法状态；先写红灯测试再修</td></tr>
+        <tr><td>6. 实证与清理</td><td>重跑原始未裁剪复现命令并贴出脱敏输出，清理所有调试探针</td></tr>
+      </table>
+
+      <div class="tip">
+        <strong>Tip：</strong>所有命令输出与日志引用均会先将密钥替换为 <code class="inline-code">&lt;REDACTED&gt;</code>；当连续两次基于同一前提的修复失败时，必须停下直接验证该前提本身是否成立。
+      </div>
+    </div>
+
+    <!-- Section 23: /retro-it -->
+    <div class="section" id="step-retro-it">
+      <div class="section-title">
+        <div class="section-dot sage"></div>
+        <h3>22. Bonus: /retro-it — 会话复盘与防呆固化</h3>
+      </div>
+      <p>
+        <code class="inline-code">/retro-it</code> 从近期会话纠正、Git 提交/回滚与 Review 评论中挖掘重复错误类与 Agent 环境摩擦，并按杠杆由高到低将规则固化进工程结构，让下一个 Agent 想犯错也犯不了。
+      </p>
+
+      <h3>如何调用</h3>
+      <pre><code><span class="comment"># 在会话结束或反复纠正 AI 后调用</span>
+<span class="cmd">/retro-it</span>
+
+<span class="comment"># 或使用触发短语</span>
+<span class="cmd">复盘这次会话，把反复犯的错固化成护栏</span></code></pre>
+
+      <h3>五级固化阶梯（优先选最高层）</h3>
+      <ul class="step-list">
+        <li><strong>架构消除：</strong>单一状态所有者、隐藏内部实现、删除旧模式避免 Agent 误抄</li>
+        <li><strong>类型约束：</strong>用领域类型与穷举检查让非法状态无法通过编译</li>
+        <li><strong>确定性 Lint / Hook / CI：</strong>报错信息直接指出正确替代文件或函数</li>
+        <li><strong>行为测试：</strong>在公共接缝断言可观测行为</li>
+        <li><strong>文档与规则（兜底）：</strong>仅保留必须靠人工判断的准则，并在 <code class="inline-code">CLAUDE.md</code> 维护「规则 ↔ 强制手段」对照表</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Tip：</strong><code class="inline-code">/retro-it</code> 先呈报方案并等待你确认再改代码或配置文件，且每条新增自动检查都必须先在真实历史错例上验证能失败才保留。
+      </div>
+    </div>
+
+    <!-- Section 24: /verify-it -->
+    <div class="section" id="step-verify-it">
+      <div class="section-title">
+        <div class="section-dot teal"></div>
+        <h3>23. Bonus: /verify-it — 项目验证技能生成与维护</h3>
+      </div>
+      <p>
+        <code class="inline-code">/verify-it</code> 自动“访谈”当前代码库，在项目内生成专属的 <code class="inline-code">verify-&lt;app&gt;</code> 验证技能与用户视角特性地图（<code class="inline-code">features/</code>），并支持后续增量校准以防止验证脚本随代码演进失效。
+      </p>
+
+      <h3>如何调用</h3>
+      <pre><code><span class="comment"># 首次为项目生成验证技能，或后续校准现有验证技能</span>
+<span class="cmd">/verify-it</span>
+
+<span class="comment"># 或使用触发短语</span>
+<span class="cmd">生成验证技能 / 维护验证技能 / 端到端验证脚手架</span></code></pre>
+
+      <h3>两种工作模式</h3>
+      <table>
+        <tr><th>模式</th><th>核心能力</th></tr>
+        <tr><td>生成模式（首次）</td><td>自动识别 Web / CLI / API 启动、Doctor 健康检查、稳定驱动句柄与隔离清理，并现场跑通至少 1 条真实路径且确认证据在清理后仍保留</td></tr>
+        <tr><td>维护模式（校准）</td><td>并发派只读子 Agent 核对每个特性文件与源码的偏差，再串行实跑全部特性，区分文档漂移、驱动缺口与真实产品缺陷</td></tr>
+      </table>
+
+      <div class="tip">
+        <strong>Tip：</strong>生成的 <code class="inline-code">verify-&lt;app&gt;</code> 可直接作为 <code class="inline-code">/walkthrough</code> 的可重复证据采集底座，避免每次走查都从零摸索启动与测试命令。
+      </div>
+    </div>
+
+    <!-- Section 24: Platforms -->
     <div class="section" id="platforms">
       <div class="section-title">
         <div class="section-dot slate"></div>
-        <h3>22. 支持的平台</h3>
+        <h3>24. 支持的平台</h3>
       </div>
       <p>Goal Workflow 的技能可在多个 AI Coding Agent 中使用：</p>
 
       <table>
-        <tr><th>Agent</th><th>/prd</th><th>/prd-to-spec</th><th>/to-issues</th><th>/goal</th><th>/review-it</th><th>/note-it</th><th>/ship-it</th><th>/loop-it</th><th>/refactor</th><th>/modern-go</th><th>/code-to-spec</th><th>/smell</th><th>/humanize-it</th><th>/insight-diagram</th><th>/to-design</th><th>/graph</th><th>/understand</th><th>/walkthrough</th></tr>
-        <tr><td>Claude Code</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (内置)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>Codex</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (--goal)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>OpenCode</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>DeepSeek TUI</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><th>Agent</th><th>/prd</th><th>/prd-to-spec</th><th>/to-issues</th><th>/goal</th><th>/review-it</th><th>/ship-it</th><th>/loop-it</th><th>/refactor</th><th>/modern-go</th><th>/code-to-spec</th><th>/smell</th><th>/humanize-it</th><th>/insight-diagram</th><th>/to-design</th><th>/graph</th><th>/understand</th><th>/walkthrough</th><th>/debug-it</th><th>/retro-it</th><th>/verify-it</th></tr>
+        <tr><td>Claude Code</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (内置)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>Codex</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (--goal)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>OpenCode</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+        <tr><td>DeepSeek TUI</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
       </table>
 
       <h3>Issue 创建平台</h3>
@@ -1972,11 +2051,11 @@ inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> �
       </table>
     </div>
 
-    <!-- Section 23: FAQ -->
+    <!-- Section 25: FAQ -->
     <div class="section" id="faq">
       <div class="section-title">
         <div class="section-dot terracotta"></div>
-        <h3>23. FAQ</h3>
+        <h3>25. FAQ</h3>
       </div>
 
       <h3>Q: 必须按顺序使用所有步骤吗？</h3>

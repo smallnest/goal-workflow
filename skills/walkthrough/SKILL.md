@@ -341,14 +341,13 @@ git diff --name-status
 ## Relationship to other skills
 
 ```
-/goal → /review-it → /note-it → /walkthrough → /ship-it
-   │         │           │           │             │
- execute   find/fix   rationale   proven +      commit + PR
-                                  review gate
+/goal → /review-it → /walkthrough → /ship-it
+   │         │            │             │
+ execute   find/fix    proven +      commit + PR
+                      review gate
 ```
 
 - **/review-it** — fixes issues and confirms the change is sound; walkthrough assumes this (or equivalent) already ran
-- **/note-it** — captures design rationale per Issue; walkthrough captures proof + summary, complementary
 - **/understand** — explains what new code does; walkthrough is the formal artifact you hand to a reviewer
 - **/ship-it** — consumes the walkthrough: the Review Gate's draft PR and checklist feed straight into it
 
