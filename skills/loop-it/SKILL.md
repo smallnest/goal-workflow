@@ -1,6 +1,6 @@
 ---
 name: loop-it
-description: "Automated issue loop with checkpoint/resume: fetch open GitHub issues → dependency-aware topological sort → implement each issue end-to-end → review with /review-it → ship with /ship-it → repeat. Persists state to .loop-state.json for crash recovery. Triggers on: loop-it, loop issues, auto implement, 批量实现, 循环实现, 实现所有issue, 恢复循环, resume loop."
+description: "Automated issue loop with checkpoint/resume: fetch open GitHub issues → dependency-aware topological sort → implement each issue end-to-end → review with /review-it → optionally ship with /ship-it (only when the user explicitly asks to ship) → repeat. Persists state to .loop-state.json for crash recovery. Triggers on: loop-it, loop issues, auto implement, 批量实现, 循环实现, 实现所有issue, 恢复循环, resume loop."
 user-invocable: true
 allowed-tools:
   - Bash(gh:*)
@@ -10,7 +10,9 @@ allowed-tools:
 
 # loop-it — 带检查点恢复的自动化 Issue 实现循环
 
-Fetch all open GitHub issues, resolve dependency order, implement each through the full pipeline (内联实现 → `/review-it` → `/ship-it`), persist progress to state file, and resume from checkpoint on crash.
+Fetch all open GitHub issues, resolve dependency order, implement each through the pipeline (内联实现 → `/review-it` → 提交检查点，默认不 ship), persist progress to state file, and resume from checkpoint on crash.
+
+> **⚠️ ship-it 是可选的。** 默认情况下循环停在已审查的提交上：每个 issue 完成后用 `/ship-it` 的提交步骤收尾（提交到功能分支），**不推送、不建 PR、不合并、不关闭 issue**，状态记为 `done`。只有用户明确要求 ship（例如说“ship”“合入”“创建 PR”“关闭 issue”）时，才对每个 issue 执行完整的 `/ship-it`，状态记为 `shipped`。不确定时按默认处理，不要自行升级为 ship。
 
 > **⚠️ 关键前提：实现步骤由 agent 内联自主完成，不依赖任何外部 `/goal` 命令。**
 > 本环境中不存在可调用的 `goal` 命令或 skill。因此「实现 issue」这一步**必须由 agent 内联完成**：直接读取该 issue 的标题与正文（含其引用的 PRD/SPEC 与验收条件），自主完成"理解需求 → 写/改代码 → 跑测试与 lint → 满足全部验收条件"的闭环，持续工作直到该 issue 的验收条件全部满足且测试/构建通过。**不要**尝试用 Skill 工具调用 `goal`（会报 `goal is a UI command, not a skill`），也**不要**因为找不到 `/goal` 而中止循环。`/review-it`、`/ship-it` 仍是真实 skill，经 Skill 工具调用。
@@ -41,11 +43,13 @@ Fetch all open GitHub issues, resolve dependency order, implement each through t
 |        |                                      |
 |  /review-it → 有问题？→ 修复 → 重跑 review     |
 |        |                                      |
-|  /ship-it → 出错？→ 分类 → 恢复                |
+|  提交到功能分支 (commit, 不推送)               |
+|        |                                      |
+|  用户要求 ship？── 是 → /ship-it → 出错？→ 分类 → 恢复 |
 |        |                                      |
 |  分支清理 (checkout main, pull, delete branch) |
 |        |                                      |
-|  检查点 (标记 shipped)                         |
+|  检查点 (标记 done / shipped)                  |
 |        |                                      |
 └────────┴──────────────────────────────────────┘
          |
@@ -136,8 +140,9 @@ cat .loop-state.json
   "total_issues": 8,
   "issues": {
     "3": {
-      "status": "shipped",
+      "status": "done",
       "branch": "feat/issue-3-add-priority",
+      "commits": ["abc1234"],
       "started_at": "2025-06-09T10:00:00Z",
       "completed_at": "2025-06-09T10:15:00Z",
       "attempts": 1
@@ -161,11 +166,14 @@ cat .loop-state.json
 
 ### 状态值
 
-`pending` | `in_progress` | `skipped` | `shipped` | `failed` | `blocked`
+`pending` | `in_progress` | `done` | `shipped` | `skipped` | `failed` | `blocked`
+
+- `done`：已实现、已审查，并已提交到功能分支，但未推送、未合并（默认模式）
+- `shipped`：已通过 `/ship-it` 推送、创建 PR、合并并关闭 issue（仅当用户明确要求 ship）
 
 ### 写入规则
 
-- 每次状态转换后立即写入（`pending` → `in_progress`、`in_progress` → `shipped`/`failed`/`skipped` 等）
+- 每次状态转换后立即写入（`pending` → `in_progress`、`in_progress` → `done`/`shipped`/`failed`/`skipped` 等）
 - 写入使用 `cat > .loop-state.json << 'LOOPSTATE'\n{json}\nLOOPSTATE`
 - 如果状态文件已存在但内容损坏（非法 JSON），打印警告，提供从头开始或中止的选项。**绝不自动覆盖损坏文件**
 - 循环完成后保留状态文件（作为记录），用户可手动删除
@@ -189,7 +197,7 @@ Read each issue body, look for patterns:
 Build a dependency graph. Sort using topological order:
 
 1. Issues with no dependencies first (sorted by number ascending)
-2. Issues whose dependencies are all shipped/closed next
+2. Issues whose dependencies are all shipped/closed (or `done`, in the default non-ship mode) next
 3. Blocked issues (depend on other open issues) last
 4. Circular dependencies → print warning `⚠️ 循环依赖检测到: #A ↔ #B，按编号顺序处理`，break cycle by number order
 
@@ -218,7 +226,8 @@ If no open issues → print `✅ No open issues found. Nothing to do.` and exit.
 
 ```
 📊 从检查点恢复 (上次更新: {updated_at})
-   ✅ Shipped:  #1, #3
+   ✅ Done:     #1, #3
+   🚀 Shipped:  #5
    ⏭️  Skipped:   #2 (question)
    ❌ Failed:    #4 (build_failure — 3 attempts)
    📋 Remaining: #5, #7
@@ -226,7 +235,7 @@ If no open issues → print `✅ No open issues found. Nothing to do.` and exit.
 
 3. For each `failed` issue: ask user — retry or skip?
 4. For `in_progress` issues: check if branch exists, changes exist → decide resume from current state or restart
-5. Skip all `shipped`/`skipped` issues
+5. Skip all `done`/`shipped`/`skipped` issues
 6. Continue from first pending/retryable issue
 
 ### If no state file
@@ -275,7 +284,8 @@ Read the issue title and body. Decide if it needs code implementation:
 
 **Skip (blocked) if the issue has unresolved dependencies:**
 - Check the dependency graph from Step 1
-- If any dependency issue is not `shipped` (still `pending`, `failed`, `blocked`, or not in state file) → skip as blocked
+- A dependency is satisfied when it is `shipped`, or `done` in the default non-ship mode
+- If any dependency is still `pending`, `in_progress`, `failed`, `blocked`, or not in state file → mark as blocked
 - The dependency issue itself may have failed or been skipped — in either case, this issue cannot proceed safely
 
 When skipping:
@@ -349,15 +359,24 @@ Fix each accepted finding, re-run `/review-it`. Repeat until clean or max 2 revi
 
 Write checkpoint with `phase: "review_done"`.
 
-### 3e. Ship with /ship-it
+### 3e. Commit, then Ship only if requested
+
+**Commit (always).** Commit the issue's changes to the feature branch so the work is saved in the checkpoint. Do not push, create a PR, merge, or close the issue.
+
+```bash
+git add <files related to this issue>
+git commit -m "{brief description} (#{number})"
+```
+
+Record the commit SHA in the state file (`"commits": ["<sha>"]`).
+
+**Ship (optional — only when the user explicitly asked for ship).** Run `/ship-it` only if the original request asked to ship (for example "ship", "合入", "创建 PR", "关闭 issue"). This commits, pushes, creates PR, merges, and closes the issue.
 
 ```
 /ship-it
 ```
 
-This commits, pushes, creates PR, merges, and closes the issue.
-
-**On success:**
+**On ship success:**
 
 ```
 🚀 Issue #{number} shipped successfully!
@@ -373,24 +392,25 @@ Update state: `in_progress` → `failed`, `phase: "ship"`, write checkpoint, run
 
 ### 3f. Checkpoint
 
-After successful ship, update state: `in_progress` → `shipped`, set `completed_at`, write checkpoint.
+- Default (no ship): after the commit, update state: `in_progress` → `done`, set `completed_at`, write checkpoint.
+- Ship mode: after `/ship-it` succeeds, update state: `in_progress` → `shipped`, set `completed_at`, write checkpoint.
 
 Print progress (see 进度可观测性).
 
 ### 3g. Branch Cleanup
 
-After each issue (shipped, skipped, or failed):
+After each issue (done, shipped, skipped, or failed):
 
 ```bash
 # 切回 main
 git checkout main
 git pull
-
-# 删除本地功能分支（仅当 shipped 时）
-git branch -d feat/issue-{N}-{short-desc}
 ```
 
-**For failed issues**: do NOT delete the branch. Keep it for investigation.
+- Delete the local feature branch only when it was `shipped` (merged). `git branch -d feat/issue-{N}-{short-desc}`
+- **In the default non-ship mode (`done`)**: keep the branch; the commits stay there for the user to review, push, and ship later. Do not delete it.
+- **For failed issues**: do NOT delete the branch. Keep it for investigation.
+- Local branches from `done` issues are reused on resume if still present; never force-checkout over uncommitted work.
 
 ### Next Issue
 
@@ -402,7 +422,8 @@ When all issues processed, print final summary:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📊 Loop Complete — Summary
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ✅ Shipped:   N issues  (#1, #3, ...)
+  ✅ Done:      N issues  (#1, #3, ...)
+  🚀 Shipped:   N issues  (#5, ...)
   ⏭️  Skipped:   N issues  (#2 — reason, #5 — reason, ...)
   🔒 Blocked:   N issues  (#7 — depends on #4, ...)
   ❌ Failed:    N issues  (#4 — error, ...)
@@ -447,7 +468,8 @@ When all issues processed, print final summary:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📊 Progress: 3/8 issues (37%)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ✅ Shipped:  #1, #3
+  ✅ Done:     #1, #3
+  🚀 Shipped:  #5
   ⏭️  Skipped:   #2 (question), #6 (duplicate)
   🔒 Blocked:   #7 (depends on #4 — failed)
   ❌ Failed:    #4 (build_failure — 3 attempts)
@@ -479,17 +501,19 @@ Every key step MUST print a log line with emoji prefix:
 ## Safety Guards
 
 - **Never force-push to main/master** — always use feature branches
-- **Never skip review** — always run `/review-it` before `/ship-it`
+- **Never skip review** — always run `/review-it` before committing or shipping
+- **Ship only on explicit request** — do not push, create a PR, merge, or close issues unless the user explicitly asked to ship; in the default mode, commit to the feature branch and stop there
 - **Max retries per error class** — 参见错误分类与恢复表，不无限重试
 - **Max 2 review rounds** — don't over-polish
 - **Pause on CI failure** — log and continue, don't auto-override branch protection
 - **Preserve issue labels** — only close issues that were actually shipped
 - **Never auto-delete failed branches** — 保留供调查
+- **Keep `done` branches** — 未 ship 的分支保留给用户审查和后续 ship
 - **Checkpoint at every transition** — 每次状态变更写检查点，不仅仅在 ship 时
 - **State file integrity** — 损坏时警告用户，绝不自动覆盖
 - **State file in .gitignore** — 提醒用户添加 `.loop-state.json`
 - **Strictly sequential** — 一次只处理一个 issue（实现会修改工作树，不能并行）
-- **Skip dependency-blocked issues** — 依赖的 issue 未 shipped 时标记 `blocked`
+- **Skip dependency-blocked issues** — 依赖的 issue 未完成（`done`/`shipped`）时标记 `blocked`
 - **实现由 agent 内联完成** — 本环境无 `goal` 命令/skill 可调用；「实现 issue」必须由 agent 自己读 issue、写代码、跑测试完成。报 `goal is a UI command, not a skill` 时不要中止，直接内联实现
 
 ---
@@ -521,12 +545,13 @@ Every key step MUST print a log line with emoji prefix:
 ```
 /loop-it
   ├── 内联实现   ← implement each issue（agent 自主读 issue、写代码、测试；非外部命令）
-  ├── /review-it  ← review code before shipping（skill）
-  └── /ship-it    ← commit, PR, merge, close（skill）
+  ├── /review-it  ← review code before committing（skill）
+  ├── commit      ← commit to the feature branch (always)
+  └── /ship-it    ← optional: push, PR, merge, close（仅当用户明确要求 ship）
 ```
 
 Part of the goal-workflow pipeline:
 
 ```
-/prd → /prd-to-spec → /to-issues → /loop-it (→ 内联实现 → /review-it → /ship-it)×N
+/prd → /prd-to-spec → /to-issues → /loop-it (→ 内联实现 → /review-it → commit → 可选 /ship-it)×N
 ```
