@@ -29,7 +29,7 @@ npx skills add smallnest/goal-workflow
 | `/loop-it` | Batch-implement all open Issues with checkpoint/resume |
 | `/graph` | Turn a task/PRD into a dependency graph and implement nodes in parallel |
 | `/goal` | Implement an Issue end-to-end (Claude Code built-in) |
-| `/review-it` | Automated code review with two-axis (Standards vs Spec) and adversarial proof-by-run modes |
+| `/review-it` | Automated code review with two-axis (Standards vs Spec), adversarial proof-by-run, and author assessment modes |
 | `/understand` | Turn fresh (AI-generated) changes into an interactive review webpage |
 | `/ship-it` | Commit, PR (with Before/After Evidence & Merge Danger), merge, and close the Issue |
 | `/walkthrough` | Phase-2 walkthrough: change summary, verification proof, visual evidence, review gate |

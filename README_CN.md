@@ -29,7 +29,7 @@ npx skills add smallnest/goal-workflow
 | `/loop-it` | 批量实现所有 Issue，支持检查点恢复 |
 | `/graph` | 把任务/PRD 转成依赖图并并发实现各节点 |
 | `/goal` | 端到端实现 Issue（Claude Code 内置） |
-| `/review-it` | 自动化代码审查（双轴规范/需求审查 + 可选对抗实证模式） |
+| `/review-it` | 自动化代码审查（双轴规范/需求审查 + 可选对抗实证模式 + 可选作者评估） |
 | `/understand` | 将本次（AI）新生成的改动变成可交互的审阅网页 |
 | `/ship-it` | 提交、PR（含 Before/After 证据与 Merge Danger 评估）、合入、关闭 Issue |
 | `/walkthrough` | Phase-2 走查文档：变更摘要、验证证据、可视化证明、评审门禁 |

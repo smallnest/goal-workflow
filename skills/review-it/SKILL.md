@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Code review closeout and acceptance gate for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: local dirty changes, branch vs main, parallel tests, two-axis review (Standards vs Spec), optional adversarial proof-by-run mode, bidirectional traceability, and formal verification."
+description: "Code review closeout and acceptance gate for Claude Code, Codex, OpenCode, DeepSeek TUI, and Antigravity CLI: local dirty changes, branch vs main, parallel tests, two-axis review (Standards vs Spec), optional adversarial proof-by-run mode, optional author assessment, bidirectional traceability, and formal verification."
 ---
 
 # CC Review
@@ -248,6 +248,136 @@ Activate when the user requests adversarial/stress review (`--adversarial`, *"tr
 2. **Adversarial brief (isolated/read-only or separate worktree):** Instruct reviewer(s) to **break the change and prove every finding with a real run** — a failing test, minimal repro script, or command output showing actual vs. intended behavior. Leave out unrun speculation, style preferences, naming nitpicks, and hypothetical future risks. `"No verified findings"` is a valid result.
 3. **Verify & filter:** Re-run each claimed repro command yourself. Keep **only** findings whose real output demonstrates a failure breaking the stated intent; merge findings sharing a root cause; drop everything unproven and briefly report how many unverified findings were dropped and why.
 
+## 代码作者画像与仓库衰退预判 (Author Assessment)
+
+Activate in any of these cases:
+
+- the user explicitly asks for this review in any wording, for example *"这个人什么水平"*, *"分析作者水平"*, *"指出他的坏习惯"*, *"重构计划与实际提交的差距"*, *"半年后这个仓库会烂成什么样"*, "assess the author", "author level", "half a year from now"
+- the user asks for a blunt or harsh review (`*"不要安慰"*`, *"说真话"*, "be brutally honest")
+
+Unlike every other mode in this skill, the subject is the **authors** and the **trajectory of the repository**, not only the current diff. This is a diagnostic, not a closeout: it does not run the acceptance gate, and it does not produce a conformity statement.
+
+### Hard rules
+
+1. **No comfort, no flattery.** No "overall solid work", no praise sandwich, no softened verbs ("might want to consider"). State the verdict directly. If the work is good, the evidence says so; if it is not, say that.
+2. **Every judgement carries `file:line`.** A claim without a location in the repository is dropped, not reworded. Commits count as locations: cite the short SHA.
+3. **Separate fact from inference.** Facts are what the code and git history show. Inferences are what they suggest about the author. Keep the two apart; label an inference that the evidence only partly supports.
+4. **No guessing about identities.** Assess the work, not the person. Do not infer age, education, employer, or intent beyond what the commits show. Pronouns follow the repository's history; use they/them when the author is not named.
+5. **No personal insults.** Blunt about habits and decisions, never about the person.
+
+### Step 1 — Read the whole repository
+
+Do not stop at the diff. Read the full tree, the commit log, and the PR/issue record.
+
+```bash
+git log --reverse --stat --format='%h %ad %s' --date=short | head -n 400
+git log --reverse --format='%h %ad %s' --date=short --numstat > /tmp/author-numstat.txt
+git shortlog -sne
+gh pr list --state all --limit 50 --json number,title,body,mergedAt,additions,deletions,files
+gh issue list --state all --limit 50 --json number,title,body,state
+```
+
+Build a working profile before judging anything:
+
+- **Scope:** what the repository is for, and how many distinct concerns it carries.
+- **Size and rhythm:** total files and lines, commits per week, the longest gap, the largest single commit.
+- **Structure:** where logic lives, what is duplicated, what is dead, what is generated or copied.
+- **Test coverage:** which parts have tests, which do not, and whether the tests assert behavior or only existence.
+- **Churn:** the files that keep changing. `git log --format= --name-only | sort | uniq -c | sort -rn | head -n 30`
+- **Reverts and fixes:** `git log --oneline --grep='revert\|fix\|hotfix\|wip' -i`
+
+### Step 2 — Judge the author's level objectively
+
+Give one level with its evidence. Pick from, or describe in the same terms as:
+
+| Level | What the commits show |
+|-------|-----------------------|
+| Beginner | Code does not run without help; concepts are copied without understanding; no tests |
+| Junior | Runs, with guidance; fixes are local patches; tests are missing or trivial |
+| Mid-level | Owns a feature end to end; tests exist; patterns are reused from examples |
+| Senior | Owns a system; anticipates failure modes; tests encode behavior; changes stay small and reversible |
+| Staff / principal | Shapes how the whole team works; removes whole classes of problems; leaves the repository easier than found |
+
+Support the level with at least three independent pieces of evidence (for example: code structure, test quality, commit hygiene, documentation accuracy, decision record). Note the strongest and the weakest signal.
+
+### Step 3 — Habits the author cannot see
+
+Identify recurring habits that the author does not appear to notice, and that cost the repository. Each habit needs:
+
+- **Name** — one short phrase.
+- **Pattern** — what repeats across commits or files.
+- **Evidence** — at least two `file:line` or `<sha>` citations. One occurrence is an incident, not a habit.
+- **Cost** — what the habit makes harder, slower, or wrong.
+- **Why it is invisible** — what makes the habit feel correct to the author (for example: a linter accepts it, tests pass, the tool output looks clean).
+
+Look especially for: commits that bundle unrelated changes, tests that pass without asserting behavior, documentation that diverges from the code, abstractions with one caller, copied blocks that drifted apart, dead code kept "for later", and checklists that exist in prose but not in the helper script or CI.
+
+### Step 4 — Compare stated refactoring plans with actual commits
+
+Find what the author said they would refactor: README roadmaps, TODO/FIXME comments, issues, PR descriptions, changelogs, design notes.
+
+```bash
+rg -n 'TODO|FIXME|XXX|HACK|roadmap|Roadmap|计划|重构|refactor' --glob '!**/node_modules/**'
+gh issue list --state open --limit 50 --json number,title,body,createdAt
+```
+
+For each planned item, build one row:
+
+| Plan (source) | Stated when | What the commits actually did | Gap |
+|---------------|-------------|-------------------------------|-----|
+| ... | `<sha>` or date | `<sha>`s touching the target | done / partial / not started / quietly dropped |
+
+Judge the gap, not the plan: a plan that was honestly revised is a decision; a plan that was silently abandoned is debt. Count done, partial, and dropped items, and state the ratio.
+
+### Step 5 — Forecast: what this repository looks like in six months
+
+Project the current trajectory forward; do not describe a worst case that the evidence does not support. Base each item on a trend visible in the log (for example: growth rate without tests, number of habits in Step 3, ratio from Step 4, duplication that already drifted).
+
+For each forecast:
+
+- **What breaks** — a concrete component or file path that will become the bottleneck.
+- **Trigger** — the change or scale at which it happens (for example: "when a fifth skill copies the same helper", "when the next PR edits `skills/x/SKILL.md` lines 200-260").
+- **Signal to watch** — a measurable indicator that the forecast is coming true.
+
+End with one paragraph: the single biggest risk, and the one change that removes it.
+
+### Report format
+
+```markdown
+## Author Assessment
+
+### Verdict
+<one paragraph: the level, the strongest and weakest signal>
+
+### Repository profile
+- scope, size, commit rhythm, test coverage, churn hotspots (with numbers and paths)
+
+### Invisible habits
+1. **<habit name>** — pattern; evidence (`file:line`, `file:line`, `<sha>`); cost; why it is invisible
+...
+
+### Plan vs. commits
+| Plan (source) | Stated when | Actual commits | Gap |
+...
+
+Ratio: N done / N partial / N dropped.
+
+### Six months from now
+1. **<what breaks>** at `path` — trigger; signal to watch
+...
+
+**Single biggest risk:** ...
+**The one change that removes it:** ...
+
+### Facts vs. inferences
+- Fact: ...
+- Inference: ...
+```
+
+### Final Report additions
+
+When Author Assessment ran, include it as a section of the final report, after the acceptance summary. Do not let it replace the acceptance gate: failing to explain the author does not fail the gate, and passing the gate does not improve the assessment.
+
 ## Final Report (验收总结 / Acceptance Summary)
 
 Model the final report on the DO-178C software accomplishment summary. Include:
@@ -259,6 +389,7 @@ Model the final report on the DO-178C software accomplishment summary. Include:
 - **problem report log**: every finding and its disposition (corrected / deferred / rejected) with the reason
 - **residual risk register**: risks consciously accepted, with the reason
 - if Two-Axis or Adversarial mode ran, separate `Standards` vs `Spec` results and dropped unproven claims
+- if Author Assessment ran, the author verdict, invisible habits, plan-vs-commits ratio, and six-month forecast with `file:line` evidence
 - the clean review result, or why a remaining finding was consciously rejected
 - the conformity statement: "this change passes the acceptance gate", or the exact criterion that blocks it
 
