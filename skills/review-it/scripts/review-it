@@ -33,6 +33,7 @@ Options:
 
 Environment:
   CC_REVIEW_OUTPUT           File to write review output to (default: stdout only).
+  GITLAB_HOST                GitLab host for glab (default: gitlab.com or from origin).
 
 For branch mode, generates a git diff against the base and instructs
 Claude Code's /review to analyze it.
@@ -146,13 +147,21 @@ else
     REVIEW_MODE="$MODE"
 fi
 
-# --- Check for PR base ---
+# --- Check for PR/MR base ---
 if [[ "$REVIEW_MODE" == "branch" ]]; then
-    if command -v gh &>/dev/null; then
-        PR_BASE=$(gh pr view --json baseRefName --jq .baseRefName 2>/dev/null || echo "")
-        if [[ -n "$PR_BASE" ]]; then
-            BASE="origin/$PR_BASE"
+    ORIGIN_URL=$(git remote get-url origin 2>/dev/null || echo "")
+    IS_GITLAB=false
+    [[ "$ORIGIN_URL" == *gitlab* ]] && IS_GITLAB=true
+    PR_BASE=""
+    if $IS_GITLAB; then
+        if command -v glab &>/dev/null; then
+            PR_BASE=$(glab mr view --output json 2>/dev/null | sed -n 's/.*"target_branch"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
         fi
+    elif command -v gh &>/dev/null; then
+        PR_BASE=$(gh pr view --json baseRefName --jq .baseRefName 2>/dev/null || echo "")
+    fi
+    if [[ -n "$PR_BASE" ]]; then
+        BASE="origin/$PR_BASE"
     fi
     # Fetch the base to ensure we have it
     if ! $DRY_RUN; then

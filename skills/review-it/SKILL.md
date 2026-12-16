@@ -149,6 +149,13 @@ base=$(gh pr view --json baseRefName --jq .baseRefName)
 git diff "origin/$base"...HEAD > /tmp/review-it.diff
 ```
 
+On GitLab (including self-hosted), use `glab` for MR base detection:
+
+```bash
+glab auth status --hostname {host}   # self-hosted only
+glab mr view --output json           # target_branch of the current branch's MR
+```
+
 ### Antigravity CLI (`agy`)
 
 Dirty local work:
@@ -219,7 +226,7 @@ Bundled helper script for parallel test + review orchestration:
 The helper:
 - Detects which agent is running (Claude Code, Antigravity CLI, Codex) via `--agent auto`
 - Detects whether to use uncommitted review or branch diff review
-- For branch mode: generates diff against `origin/main` (or PR base), then triggers review
+- For branch mode: generates diff against `origin/main` (or PR/MR base; `gh` on GitHub, `glab` on GitLab, including self-hosted), then triggers review
 - Supports `--parallel-tests` for concurrent test + review execution
 - Supports `--verify` for a concurrent deterministic static-verification command (acceptance evidence)
 - Supports `--dry-run` for checking what command would be used

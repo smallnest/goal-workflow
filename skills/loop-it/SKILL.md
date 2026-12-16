@@ -1,6 +1,6 @@
 ---
 name: loop-it
-description: "Automated issue loop with checkpoint/resume: fetch open GitHub issues → dependency-aware topological sort → implement each issue end-to-end → review with /review-it → optionally ship with /ship-it (only when the user explicitly asks to ship) → repeat. Persists state to .loop-state.json for crash recovery. Triggers on: loop-it, loop issues, auto implement, 批量实现, 循环实现, 实现所有issue, 恢复循环, resume loop."
+description: "Automated issue loop with checkpoint/resume: fetch open GitHub or GitLab (including self-hosted) issues → dependency-aware topological sort → implement each issue end-to-end → review with /review-it → optionally ship with /ship-it (only when the user explicitly asks to ship) → repeat. Persists state to .loop-state.json for crash recovery. Triggers on: loop-it, loop issues, auto implement, 批量实现, 循环实现, 实现所有issue, 恢复循环, resume loop."
 user-invocable: true
 allowed-tools:
   - Bash(gh:*)
@@ -10,7 +10,7 @@ allowed-tools:
 
 # loop-it — 带检查点恢复的自动化 Issue 实现循环
 
-Fetch all open GitHub issues, resolve dependency order, implement each through the pipeline (内联实现 → `/review-it` → 提交检查点，默认不 ship), persist progress to state file, and resume from checkpoint on crash.
+Fetch all open GitHub or GitLab (including self-hosted GitLab) issues, resolve dependency order, implement each through the pipeline (内联实现 → `/review-it` → 提交检查点，默认不 ship), persist progress to state file, and resume from checkpoint on crash.
 
 > **⚠️ ship-it 是可选的。** 默认情况下循环停在已审查的提交上：每个 issue 完成后用 `/ship-it` 的提交步骤收尾（提交到功能分支），**不推送、不建 PR、不合并、不关闭 issue**，状态记为 `done`。只有用户明确要求 ship（例如说“ship”“合入”“创建 PR”“关闭 issue”）时，才对每个 issue 执行完整的 `/ship-it`，状态记为 `shipped`。不确定时按默认处理，不要自行升级为 ship。
 
@@ -63,13 +63,30 @@ Fetch all open GitHub issues, resolve dependency order, implement each through t
 
 开始循环前，按顺序验证所有前提条件。任何检查失败则停止并打印错误。
 
-### Check 1: gh CLI 认证
+### Check 1: 平台 CLI 认证（GitHub 或 GitLab，含自建实例）
+
+先探测仓库托管平台：
 
 ```bash
-gh auth status
+git remote get-url origin
 ```
 
-失败 → 打印 `❌ gh CLI 未认证。运行: gh auth login`，退出。
+- 主机名 `github.com` → GitHub，用 `gh`：`gh auth status`
+- 主机名 `gitlab.com` 或自建 GitLab 主机 → GitLab，用 `glab`：`glab auth status`；自建实例先 `glab auth login --hostname {host}`，或设环境变量 `GITLAB_HOST={host}`
+- 判断不了 → 询问用户，不要猜
+
+失败 → 打印 `❌ {gh|glab} CLI 未认证。运行: {gh|glab} auth login`（自建 GitLab 加 `--hostname {host}`），退出。
+
+后续所有 `gh ...` 命令，在 GitLab 上换成对应 `glab ...` 命令：
+
+| GitHub (`gh`) | GitLab (`glab`) |
+|---------------|-----------------|
+| `gh issue list --state open --json ...` | `glab issue list --state opened --per-page 100 --output json` |
+| `gh issue view/comment/close` | `glab issue view/note/close` |
+| `gh pr checks` | `glab mr view {mr} --web` 或 CI pipeline 状态 |
+| `gh pr create/merge` | `glab mr create/merge` |
+
+状态文件里记录平台（`"platform": "github"` 或 `"gitlab"`），自建 GitLab 再记录主机 `"host": "gitlab.example.com"`，恢复时用同一平台继续。
 
 ### Check 2: Git 仓库
 
@@ -136,6 +153,7 @@ cat .loop-state.json
   "version": 1,
   "started_at": "2025-06-09T10:00:00Z",
   "updated_at": "2025-06-09T10:30:00Z",
+  "platform": "github",
   "repo": "owner/repo-name",
   "total_issues": 8,
   "issues": {
@@ -185,7 +203,11 @@ cat .loop-state.json
 Fetch all open issues:
 
 ```bash
+# GitHub
 gh issue list --state open --json number,title,labels,body --limit 100
+
+# GitLab（含自建实例；opened 即 open）
+glab issue list --state opened --per-page 100 --output json
 ```
 
 ### Parse Dependencies
@@ -443,7 +465,7 @@ When all issues processed, print final summary:
 | test_failure | 断言失败、test failed | 读测试输出，修实现，重跑测试 | 3 |
 | lint_failure | lint 错误、格式问题 | 自动修复 (lint --fix)，重跑 | 2 |
 | merge_conflict | CONFLICT 标记 | rebase origin/main，解决冲突，push | 2 |
-| ci_failure | gh pr checks 失败 | 读 CI 日志，本地修复，push | 2 |
+| ci_failure | `gh pr checks` / GitLab pipeline 失败 | 读 CI 日志，本地修复，push | 2 |
 | auth_failure | 403、401、认证错误 | 停止，告知用户重新认证 | 0 |
 | rate_limit | rate limit、secondary abuse | 等待 60s，重试 | 3 |
 | issue_unclear | issue 无验收条件且无法推断需求 | 跳过，标记 failed | 0 |
@@ -524,7 +546,8 @@ Every key step MUST print a log line with emoji prefix:
 |----------|----------|
 | No open issues | Print "nothing to do" and exit |
 | All issues are questions | Skip all, report summary |
-| `gh` not authenticated | Print error, suggest `gh auth login`, exit |
+| `gh` / `glab` not authenticated | Print error, suggest `gh auth login` or `glab auth login`（自建 GitLab 加 `--hostname {host}`）, exit |
+| Self-hosted GitLab | Detect from `origin` host; use `glab --hostname {host}` or `GITLAB_HOST={host}` |
 | Issue has no body | Use title only to decide skip/implement |
 | Issue references PRD/SPEC | 读取被引用的 PRD/SPEC 作为上下文，agent 内联实现 |
 | Multiple issues depend on each other | Topological sort; dependencies already shipped first |
