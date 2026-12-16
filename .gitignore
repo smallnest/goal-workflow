@@ -1,1 +1,7 @@
 .claude
+.DS_Store
+.loop-state.json
+.graph_state
+graph.html
+.understand/
+__pycache__/

@@ -1,0 +1,1093 @@
+#!/usr/bin/env python3
+"""Single-source documentation generator for goal-workflow.
+
+Reads canonical skill order from .claude-plugin/plugin.json and frontmatter from
+each skills/<name>/SKILL.md, then updates README.md, README_CN.md,
+docs/index_en.html, and docs/index_cn.html. Supports --check for CI.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
+GITHUB_BLOB_BASE = "https://github.com/smallnest/goal-workflow/blob/master/skills"
+
+# Per-skill bilingual documentation specification.
+# Every canonical skill in .claude-plugin/plugin.json must appear here.
+SKILL_DOCS: dict[str, dict[str, object]] = {
+    "goal-workflow-setup": {
+        "cat": "core",
+        "en_short": "One-time repo setup: tracker, default branch, build/test/lint commands",
+        "cn_short": "仓库一次初始化：探测 Issue 平台、默认分支与构建/测试/Lint 命令",
+        "en_purpose": "Eliminates repeated setup questions across every downstream skill by creating one single-source repository contract (`docs/agents/workflow.md`) and a compact pointer inside `CLAUDE.md` or `AGENTS.md`.",
+        "cn_purpose": "消除下游技能每次重复询问平台、分支和测试命令的摩擦。一次探测仓库并生成唯一工作流契约（`docs/agents/workflow.md`），同时在 `CLAUDE.md` 或 `AGENTS.md` 写入紧凑指针。",
+        "triggers": "`/goal-workflow-setup`, `setup goal-workflow`, `初始化工作流`, `配置工作流`",
+        "en_io": "Reads git remote, default branch, build manifests, `GLOSSARY.md`, `docs/adr/` → writes `docs/agents/workflow.md` + `## Goal Workflow` pointer",
+        "cn_io": "读取 git remote、默认分支、构建配置、`GLOSSARY.md`、`docs/adr/` → 写入 `docs/agents/workflow.md` 与 `## Goal Workflow` 指针",
+        "en_rules": [
+            "Probes the repository first; asks only for genuinely unsettled choices (tracker, verification commands, monorepo layout).",
+            "Supports GitHub (`gh`), GitLab (`glab`, including self-hosted), and Local markdown (`.goal-workflow/issues/`).",
+            "Edits whichever of `CLAUDE.md` or `AGENTS.md` already exists — never creates both.",
+        ],
+        "cn_rules": [
+            "先探测代码库再提问，只确认无法自动推断的选择（Issue 平台、验证命令、是否 monorepo）。",
+            "原生支持 GitHub（`gh`）、GitLab（`glab`，含自建实例）和本地 Markdown（`.goal-workflow/issues/`）。",
+            "已有 `CLAUDE.md` 或 `AGENTS.md` 时就地更新，绝不重复创建另一份。",
+        ],
+        "example": "/goal-workflow-setup",
+    },
+    "prd": {
+        "cat": "core",
+        "en_short": "Decision-tree frontier grilling -> PRD + optional `--strict` EARS/DbC",
+        "cn_short": "决策树分轮追问生成 PRD（可选 `--strict` 启用 EARS + 契约式设计）",
+        "en_purpose": "Turns a raw feature idea into an unambiguous PRD with falsifiable acceptance criteria and a mandatory E2E test story, without jumping into implementation.",
+        "cn_purpose": "将模糊想法转化为清晰、可验证的 PRD，强制包含可证伪验收标准与端到端测试用户故事，且在确认前绝不擅自写代码。",
+        "triggers": "`/prd`, `create a prd`, `写PRD`, `需求文档`, `--strict`",
+        "en_io": "Feature idea + codebase exploration → `tasks/prd-<feature>.md`",
+        "cn_io": "需求描述 + 仓库探索 → `tasks/prd-<feature>.md`",
+        "en_rules": [
+            "Settles observable codebase facts itself instead of quizzing the user.",
+            "Grills unresolved decisions by dependency frontier in rounds, leading each question with a recommended default.",
+            "Opt-in `--strict` loads `references/formal-spec.md` for 5-pattern EARS syntax and Preconditions/Postconditions/Invariants contracts.",
+        ],
+        "cn_rules": [
+            "能从仓库看出来的事实由 Agent 自查，不拿现成事实反问用户。",
+            "按决策树 frontier 分轮追问真正需要人拍板的分叉，每题附带默认推荐项。",
+            "传入 `--strict` 或涉及高可靠场景时加载 `references/formal-spec.md`，启用 EARS 句式与契约式设计（前置/后置/不变式）。",
+        ],
+        "example": "/prd Add task priority filtering   # or: /prd --strict Payment idempotency",
+    },
+    "spec": {
+        "cat": "core",
+        "en_short": "Technical SPEC + test seams + rejected alternatives & compatibility",
+        "cn_short": "技术 SPEC 与设计取舍（含测试接缝、被放弃方案及兼容性代价）",
+        "en_purpose": "Consolidates technical specification and Go-proposal design docs: locks data shapes, API contracts, pre-agreed public test seams, rejected alternatives (`Rationale`), and `Compatibility` migration costs before coding.",
+        "cn_purpose": "合并原技术规格与 Go 风格设计提案：编码前一次锁定数据结构、接口契约、公共测试接缝（Test Seams）、被放弃的备选方案（Rationale）与兼容性迁移代价（Compatibility）。",
+        "triggers": "`/spec`, `prd-to-spec`, `to-design`, `技术方案`, `设计文档`",
+        "en_io": "`tasks/prd-*.md` or conversation + codebase → `tasks/spec-<feature>.md`",
+        "cn_io": "`tasks/prd-*.md` 或对话上下文 + 代码库扫描 → `tasks/spec-<feature>.md`",
+        "en_rules": [
+            "Proposes 1–2 highest public test seams (what each catches and misses) and waits for confirmation.",
+            "Keeps brittle file paths and line numbers out of long-lived contracts.",
+            "Lists at least one rejected alternative whenever real design tradeoffs exist; drops `TBD` items.",
+        ],
+        "cn_rules": [
+            "先对齐 1–2 个最高层公共测试接缝（说明捕获与盲区），确认后再落盘。",
+            "契约正文不写易腐烂的源码行号；仅在原型精确编码了状态机/Schema 时内联关键片段。",
+            "有真实取舍时必须列出至少一个被放弃的方案及理由，不允许遗留 `TBD`。",
+        ],
+        "example": "/spec tasks/prd-priority-system.md",
+    },
+    "to-issues": {
+        "cat": "core",
+        "en_short": "Vertically-sliced tracer-bullet Issues with blocking edges",
+        "cn_short": "按垂直追踪弹切片拆解 Issue 并显式声明依赖边（GitHub/GitLab/Local）",
+        "en_purpose": "Decomposes a PRD/SPEC into small, independently demoable vertical slices sized for one fresh context window, ordered by blocking edges.",
+        "cn_purpose": "把 PRD/SPEC 拆解为可独立演示的垂直切片（Tracer Bullets），每张卡片适配单个新鲜上下文窗口，并建立真实依赖边。",
+        "triggers": "`/to-issues`, `create issues`, `拆解issue`, `生成卡片`",
+        "en_io": "`tasks/prd-*.md` / `tasks/spec-*.md` → GitHub (`--blocked-by`), GitLab, or `.goal-workflow/issues/`",
+        "cn_io": "`tasks/prd-*.md` / `tasks/spec-*.md` → GitHub（原生 `--blocked-by`）、GitLab 或 `.goal-workflow/issues/`",
+        "en_rules": [
+            "Rejects horizontal layer slices (all DB / all API / all UI); every Issue must pass the demo test.",
+            "Surfaces prefactoring groundwork first; uses expand → migrate → contract for wide mechanical refactors.",
+            "Quizzes the user on granularity, demo paths, and blocking edges before publishing blockers-first.",
+        ],
+        "cn_rules": [
+            "禁止按技术层水平切分（全建表/全写接口）；每个 Issue 必须能回答「合入后能演示什么用户行为」。",
+            "前置重构（Prefactoring）排在最前；全仓机械重构走 expand → migrate → contract。",
+            "创建前强制让用户核对粒度、演示路径和 `Blocked by` 依赖边，按拓扑序先创建前置任务。",
+        ],
+        "example": "/to-issues tasks/spec-priority-system.md",
+    },
+    "implement-it": {
+        "cat": "core",
+        "en_short": "Single-issue seam-first vertical TDD implementation + review handoff",
+        "cn_short": "单 Issue 接缝优先垂直 TDD 实现，完成后交由独立上下文评审",
+        "en_purpose": "Executes one Issue or focused SPEC cleanly: settles data shapes and test seams first, builds in red→green vertical TDD slices, verifies full checks, and hands off to an independent `/review-it` context.",
+        "cn_purpose": "端到端高质量交付单个 Issue 或小型需求：先定数据结构与测试接缝，再以红→绿垂直 TDD 切片推进，跑通构建/Lint/全量测试后移交独立上下文 `/review-it`。",
+        "triggers": "`/implement-it`, `implement-it`, `implement issue`, `实现issue`",
+        "en_io": "Issue ID/file or SPEC + `docs/agents/workflow.md` → tested commits on feature branch",
+        "cn_io": "Issue 编号/文件或 SPEC + `docs/agents/workflow.md` → 经过验证与独立评审的功能分支提交",
+        "en_rules": [
+            "Rejects internal-mocking tests and tautological assertions that mirror implementation logic.",
+            "Never self-approves: requires a fresh review subagent (reports `BLOCKED: independent review` if spawning is unavailable).",
+            "Commits scoped files only; never pushes or closes Issues unless `/ship-it` is requested.",
+        ],
+        "cn_rules": [
+            "禁止用内部 mock 或照抄实现逻辑的自证断言敷衍测试。",
+            "严禁在实现上下文自审放行；若当前宿主无法拉起独立评审子 Agent，明确报告 `BLOCKED: independent review`。",
+            "只提交本任务相关文件，默认不推送不合并。",
+        ],
+        "example": "/implement-it 42   # or: /implement-it .goal-workflow/issues/priority/01-schema.md",
+    },
+    "loop-it": {
+        "cat": "core",
+        "en_short": "Checkpointed sequential runner delegating each issue to fresh subagents",
+        "cn_short": "带检查点恢复的串行批处理循环（实现与评审均在独立新鲜上下文运行）",
+        "en_purpose": "Drives an entire backlog of open Issues sequentially in topological order with `.loop-state.json` crash recovery, isolating implementation and review in separate fresh subagents per Issue.",
+        "cn_purpose": "按依赖拓扑序依次批量完成多个 Issue，每步状态落盘 `.loop-state.json` 支持断点恢复；每个 Issue 的实现与评审分别在全新子 Agent 上下文执行。",
+        "triggers": "`/loop-it`, `loop issues`, `批量实现`, `恢复循环`",
+        "en_io": "Open Issues (GitHub / GitLab / Local) → feature branches + `.loop-state.json`",
+        "cn_io": "未关闭 Issue（GitHub / GitLab / Local）→ 功能分支提交 + `.loop-state.json` 检查点",
+        "en_rules": [
+            "Parses both native GitHub `blockedBy` links and `Blocked by:` / `Depends on:` / `Dependencies:` text.",
+            "Implementer subagent and reviewer subagent are always distinct fresh contexts.",
+            "Ship is opt-in: defaults to `done` on feature branches unless the user explicitly asked to ship.",
+        ],
+        "cn_rules": [
+            "同时兼容 GitHub 原生 `blockedBy` 与正文 `Blocked by:` / `Depends on:` / `Dependencies:` 语法。",
+            "实现子 Agent 与 `/review-it` 评审子 Agent 严格隔离，最多 2 轮修复。",
+            "默认停在已审查的功能分支提交（`done`），仅当用户明确要求交付时才执行 `/ship-it`。",
+        ],
+        "example": "/loop-it   # or: /loop-it --ship (if user explicitly asks to ship)",
+    },
+    "graph": {
+        "cat": "core",
+        "en_short": "Parallel DAG wave runner merging into one integration branch",
+        "cn_short": "基于依赖图并发执行各波次并合入单条集成支路，最后统一独立评审",
+        "en_purpose": "Turns independent tasks/Issues into a layered DAG, executes each wave concurrently in isolated `git worktree`s, merges passing nodes sequentially into ONE integration branch at each wave barrier, and runs one unified independent `/review-it`.",
+        "cn_purpose": "将任务/PRD/Issue 拆解成无环依赖图（DAG），按波次在独立 `git worktree` 中并发实现，在波次屏障处依次合入**同一条集成支路**并做集成测试，全波次结束后统一过独立评审。",
+        "triggers": "`/graph`, `task graph`, `parallel implement`, `并发实现`, `任务图`",
+        "en_io": "PRD / SPEC / Issues → `.graph_state` + live `graph.html` + unified `feat/<task-slug>` branch",
+        "cn_io": "PRD / SPEC / Issues → `.graph_state` + 实时看板 `graph.html` + 集成支路 `feat/<task-slug>`",
+        "en_rules": [
+            "Serializes nodes that touch the same non-wiring logic (`scope_hint` collision check) before fan-out.",
+            "Eliminates multi-PR merge races by merging into one integration branch instead of having N workers ship straight to `main`.",
+            "Supports dynamic re-planning when a node emits `NEW_WORK:`, and blocks dependents of failed nodes.",
+        ],
+        "cn_rules": [
+            "扇出前根据 `scope_hint` 自动识别同文件同逻辑冲突并插入软依赖边，避免并发相互覆盖。",
+            "不再让多个并发子 Agent 各自向 `main` 提 PR 撞车，统一合入单一集成支路并在波次屏障跑全量测试。",
+            "支持子 Agent 上报 `NEW_WORK:` 动态重排剩余波次；节点失败时自动阻塞其下游依赖。",
+        ],
+        "example": "/graph tasks/spec-auth.md",
+    },
+    "review-it": {
+        "cat": "core",
+        "en_short": "Independent Two-Axis review (Standards vs Spec) + optional Adversarial / `--strict`",
+        "cn_short": "独立评审门禁：并行双轴审查（规范 vs 需求）+ 可选对抗实证 / `--strict`",
+        "en_purpose": "Acts as the non-bypassable quality gate: dispatches parallel fresh subagents for Standards and Spec review alongside tests/linters, plus optional Adversarial Proof-by-Run (`--adversarial`) and strict formal traceability (`--strict`).",
+        "cn_purpose": "独立质量门禁：默认并行拉起「规范审查（Standards）」与「需求核对（Spec）」两个新鲜子 Agent，并可按需切换 `--adversarial`（必须跑出真实复现才算发现）或 `--strict` 形式化追溯矩阵。",
+        "triggers": "`/review-it`, `code review`, `autoreview`, `--adversarial`, `--strict`",
+        "en_io": "Dirty tree or `<base>...HEAD` diff + Standards + Spec → `## Standards` & `## Spec` + `CLEAN` / `BLOCKED`",
+        "cn_io": "工作区变更或 `<base>...HEAD` diff + 仓库规范 + 需求来源 → 分轴报告与 `CLEAN` / `BLOCKED` 结论",
+        "en_rules": [
+            "Never lets the code-writing context self-approve (`BLOCKED: independent review` if subagents are unavailable).",
+            "Never merges or reranks Standards vs Spec so clean style cannot mask missing functionality.",
+            "`--adversarial` re-runs every claimed repro and drops all unproven speculation.",
+        ],
+        "cn_rules": [
+            "严禁自写自审放行；若无法拉起独立评审上下文则明确返回 `BLOCKED: independent review`。",
+            "`## Standards` 与 `## Spec` 分开汇报、绝不混排打分，避免代码风格遮盖漏做需求。",
+            "`--adversarial` 模式只保留经命令/失败测试实证的缺陷，其余猜测全部丢弃。",
+        ],
+        "example": "/review-it   # or: /review-it --adversarial   /review-it --strict",
+    },
+    "ship-it": {
+        "cat": "core",
+        "en_short": "Commit, push, PR/MR (Evidence & Merge Danger), merge, and close Issue",
+        "cn_short": "提交、创建 PR/MR（含实证与风险评估）、合入并回写 Issue 总结",
+        "en_purpose": "Completes delivery after `/review-it` passes: stages scoped files, pushes branch, opens PR/MR with Before/After Evidence and Merge Danger, verifies CI, squash-merges, and posts a structured summary on the Issue.",
+        "cn_purpose": "在 `/review-it` 通过后执行规范交付：仅暂存本任务文件、推送分支、创建带实证（Evidence）和门禁风险（Merge Danger）的 PR/MR、确认检查通过后合入，并在 Issue 回写结构化总结。",
+        "triggers": "`/ship-it`, `commit and merge`, `创建PR`, `合入`, `关闭issue`",
+        "en_io": "Reviewed feature branch + Issue `#N` → merged PR/MR + Issue summary + clean default branch",
+        "cn_io": "已评审功能分支 + Issue `#N` → 已合入 PR/MR + Issue 总结评论 + 切回干净默认分支",
+        "en_rules": [
+            "Adapts automatically to GitHub (`gh`), GitLab / self-hosted (`glab`), or Local markdown via `docs/agents/workflow.md`.",
+            "Omits empty optional sections instead of padding boilerplate on trivial/doc PRs.",
+            "Always posts Design Decisions / Deviations / Tradeoffs / Open Questions on the Issue before closing.",
+        ],
+        "cn_rules": [
+            "依据 `docs/agents/workflow.md` 自动适配 GitHub（`gh`）、GitLab 含自建（`glab`）与本地任务。",
+            "微小/纯文档改动自动省略空段落，拒绝形式主义模板。",
+            "合入后必在 Issue 回写核心变更、设计决策、偏离、权衡与待确认事项。",
+        ],
+        "example": "/ship-it #42",
+    },
+    "debug-it": {
+        "cat": "companion",
+        "en_short": "Red-capable loop -> minimise -> falsifiable hypotheses -> root-cause fix",
+        "cn_short": "系统化 Bug 与性能退化诊断：红灯闭环 → 最小化 → 多假设 → 根因回归",
+        "en_purpose": "Enforces disciplined forensics before touching code: build a fast deterministic red loop, minimise the repro, rank 3–5 falsifiable hypotheses, invoke the Two-Strike Premise Attack if 2 fixes fail, fix root causes, and lock down with a regression test.",
+        "cn_purpose": "先建快速确定性红灯闭环并最小化复现，再提出 3–5 个可证伪假设逐一测量验证；同一前提连续两次修复失败立即推翻前提；只修根因不打掩耳盗铃补丁，最后锁定回归测试。",
+        "triggers": "`/debug-it`, `debug this`, `root cause`, `perf regression`, `排查 bug`, `根因定位`",
+        "en_io": "Bug symptom / perf regression → minimal repro + confirmed root-cause fix + regression test",
+        "cn_io": "故障现象或性能退化 → 最小复现 + 根因修复 + 回归测试",
+        "en_rules": [
+            "No code edits or theory-chasing before a deterministic red-capable command runs.",
+            "Tags all temporary probes `[DEBUG-<4hex>]` and verifies zero remain before closing; redacts all secrets first.",
+            "Performance branch isolates the actual limiter (CPU/I/O/lock/harness) before optimizing.",
+        ],
+        "cn_rules": [
+            "未跑出稳定红灯复现命令前禁止盲目读源码猜修复。",
+            "临时探针统一打 `[DEBUG-<4hex>]` 标签并在收尾清理；所有引用输出先脱敏。",
+            "性能退化分支要求先定位真实瓶颈（CPU/I/O/锁/外部依赖/测试自身）再动代码。",
+        ],
+        "example": "/debug-it Checkout returns 500 when discount equals subtotal",
+    },
+    "verify-it": {
+        "cat": "companion",
+        "en_short": "Generate & maintain project-local `verify-<app>` end-to-end verification skill",
+        "cn_short": "生成并持续维护项目级 `verify-<app>` 端到端验证技能与特性地图",
+        "en_purpose": "Interviews the codebase to build (Mode A) and continuously audit live (Mode B) a project-local `verify-<app>` skill with isolated launch, doctor health check, real user-POV feature map, and artifact-preserving cleanup.",
+        "cn_purpose": "扫描项目生成（Mode A）并长期实跑维护（Mode B）项目本地 `verify-<app>` 端到端验证技能，涵盖隔离启动、健康探针（Doctor）、用户视角特性地图与不删证据的清理流程。",
+        "triggers": "`/verify-it`, `create verification skill`, `audit verify skill`, `生成验证技能`, `维护验证技能`",
+        "en_io": "Repo inspection + live app run → `.claude/skills/verify-<app>/` (registered in `docs/agents/workflow.md`)",
+        "cn_io": "代码库探测 + 真实拉起实测 → `.claude/skills/verify-<app>/`（并登记到 `docs/agents/workflow.md`）",
+        "en_rules": [
+            "Self-Proof Gate: never finishes without actually running Launch → Doctor → Drive → Cleanup on at least one feature.",
+            "Mode B separates doc drift, harness gap, and product gap — never edits product code during maintenance.",
+            "Never weakens a test journey to fake a pass when prerequisites are missing.",
+        ],
+        "cn_rules": [
+            "强制自证门禁：生成后必须实跑至少一条特征完整闭环并确认产物在清理后仍保留。",
+            "维护模式严禁修改业务代码，明确区分文档漂移、脚本故障与真实产品缺陷。",
+            "缺少前置条件时如实记录阻塞，绝不降格用例伪造通过。",
+        ],
+        "example": "/verify-it   # generate or audit verify-<app>",
+    },
+    "retro-it": {
+        "cat": "companion",
+        "en_short": "Post-session retrospective encoding guardrails at highest leverage level",
+        "cn_short": "会话复盘与结构化防呆固化（架构/类型/Lint/测试优先于文档）",
+        "en_purpose": "Mines recurring AI/engineering mistakes from transcripts and git history, then proposes durable fixes at the highest leverage level (Architecture → Types → Lint/CI → Behavioral Tests → Docs/Skills) while pruning stale prose.",
+        "cn_purpose": "从对话记录与 git 历史中挖掘重复出现的工程失误与环境摩擦，按「架构边界 → 类型系统 → Lint/CI → 行为测试 → 文档」的最高杠杆层级提出固化方案，并清理失效冗余规则。",
+        "triggers": "`/retro-it`, `retrospective`, `复盘`, `沉淀规范`, `防呆固化`",
+        "en_io": "Session logs + git history + configs → approved structural guardrails + pruned `workflow.md`/rules",
+        "cn_io": "会话记录 + git 历史 + 工程配置 → 经确认的防呆规则/CI 检查 + 瘦身后的规则表",
+        "en_rules": [
+            "Requires a mistake to recur twice (or be a high-cost failure mode) before promoting it.",
+            "Proves every new lint/CI check against a real reproduction of the past mistake.",
+            "Prunes stale caches and no-op rules before adding new ones; keeps `docs/agents/workflow.md` synced.",
+        ],
+        "cn_rules": [
+            "同一错误出现两次以上（或高代价故障）才归类固化，拒绝为一次性意外堆砌规则。",
+            "新增每条 Lint/CI 检查都必须用历史错误样本先失败、修复后通过来验证。",
+            "先删除失效缓存与空操作规则再做加法，新增检查命令同步更新 `docs/agents/workflow.md`。",
+        ],
+        "example": "/retro-it",
+    },
+    "walkthrough": {
+        "cat": "companion",
+        "en_short": "Phase-2 walkthrough (plain opening, provenance-labeled proof, HTML)",
+        "cn_short": "Phase-2 走查报告（先说人话、验证证据溯源标注、含目录侧栏 HTML）",
+        "en_purpose": "Generates a reviewer-ready closeout document (`tasks/walkthrough-<feature>.md` + `.html`) with a jargon-free opening, provenance-labeled verification (`已实测` / `代码推断` / `未验证`), visual proof, and deploy-order prerequisites.",
+        "cn_purpose": "产出面向评审者的走查交付物（`.md` + 零依赖生成的带目录侧栏 `.html`）：先说人话讲清改动前后的变化，每条验证结论标注证据来源（`已实测` / `代码推断` / `未验证`），附部署前置顺序与影响半径。",
+        "triggers": "`/walkthrough`, `Phase 2 walkthrough`, `生成走查文档`",
+        "en_io": "Branch diff + executed checks → `tasks/walkthrough-<feature>.md` & `.html`",
+        "cn_io": "分支变更 + 实测命令输出 → `tasks/walkthrough-<feature>.md` 与 `.html`",
+        "en_rules": [
+            "Plain-language opening forbids code identifiers — explains user-visible before/after first.",
+            "Traces any pre-existing test failures by commit hash rather than waving them off as 'unrelated'.",
+            "Bundled `scripts/md2html.py` renders with zero third-party dependencies (and enhances via Python `markdown` if installed).",
+        ],
+        "cn_rules": [
+            "「先说人话」段落严禁出现代码标识符，必须先用大白话讲清调用方/用户视角的改前与改后。",
+            "遇到基准测试集原本就红的用例，必须追溯到具体提交哈希，不得敷衍写「无关失败」。",
+            "内置 `scripts/md2html.py` 无需第三方库即可生成完整 HTML（若已装 `markdown` 包则自动增强）。",
+        ],
+        "example": "/walkthrough priority-system",
+    },
+    "understand": {
+        "cat": "companion",
+        "en_short": "Turn fresh changes into an interactive diff + explanation webpage",
+        "cn_short": "将新生成的代码变更渲染为交互式双栏审阅网页（含伪代码/调用树视图）",
+        "en_purpose": "Scans uncommitted/branch diffs via stdlib `understand.py`, annotates each hunk with its requirement and plain-language explanation (plus optional pseudocode & call-tree panels), validates line anchors, and opens `.understand/report.html`.",
+        "cn_purpose": "用纯标准库 `understand.py` 扫描工作区或分支改动，为关键代码段补充对应需求与人话解释（可选展开伪代码与调用树），校验行号锚点后打开交互式审阅网页 `.understand/report.html`。",
+        "triggers": "`/understand`, `explain changes`, `解释一下新生成的代码`, `看看这次变更`",
+        "en_io": "Git diff → `.understand/data.json` + `annotations.json` → `.understand/report.html`",
+        "cn_io": "Git diff → `.understand/data.json` + `annotations.json` → `.understand/report.html`",
+        "en_rules": [
+            "Excludes `.understand/` from untracked diffs automatically and merges annotations cleanly on re-scan (`--reset` to clear).",
+            "Validates `side`/`start`/`end` against real hunk line numbers during `render` and reports mismatches as `warnings`.",
+            "Marks inferred requirements explicitly (`inferred: true`) when no PRD/Issue reference exists.",
+        ],
+        "cn_rules": [
+            "扫描时自动排除 `.understand/` 自身，二次 `scan` 智能保留已有注释并合入新增文件（支持 `--reset` 清空）。",
+            "`render` 自动校验每条注释的 `side`/`start`/`end` 是否命中真实 hunk 行号并输出 `warnings`。",
+            "找不到真实需求出处时标为 `inferred: true`（前端显示「推测意图」），不伪造需求。",
+        ],
+        "example": "/understand   # or narrow scope: python3 understand.py scan --base HEAD~1",
+    },
+    "code-to-spec": {
+        "cat": "companion",
+        "en_short": "Reverse-engineer a grounded SPEC from an existing codebase",
+        "cn_short": "从现有项目代码逆向提炼贴合实际的规格文档",
+        "en_purpose": "Reads entry points, schemas, routes, configs, and test assertions to reverse-engineer an honest SPEC (`docs/SPEC.md`) for undocumented or legacy projects without trusting stale READMEs.",
+        "cn_purpose": "从入口文件、路由、Schema、配置与测试断言出发，客观逆向提炼现有项目的规格文档（`docs/SPEC.md`），不轻信过期 README，不凭空编造意图。",
+        "triggers": "`/code-to-spec`, `reverse spec`, `逆向规格`, `生成规格文档`",
+        "en_io": "Existing repository (Overview / Standard / Deep) → `docs/SPEC.md`",
+        "cn_io": "已有代码仓库（Overview / Standard / Deep 三档深度）→ `docs/SPEC.md`",
+        "en_rules": [
+            "Verifies every claim against actual implementation; lists ambiguities under `Known Gaps & Assumptions`.",
+            "Describes contracts and boundaries rather than pasting source implementations.",
+            "Adapts scan strategy for >1,000-file repos by tracing from entry points.",
+        ],
+        "cn_rules": [
+            "所有结论以实际代码为准，无法从源码/提交判断原因的内容统一收入 `Known Gaps & Assumptions`。",
+            "描述接口契约与模块边界，不在规格文档中堆砌源码实现。",
+            "面对千文件以上大仓时从入口顺藤摸瓜，避免无意义全盘遍历。",
+        ],
+        "example": "/code-to-spec",
+    },
+    "smell": {
+        "cat": "companion",
+        "en_short": "Context-validated architecture smells, shallow modules, complexity & observability",
+        "cn_short": "上下文校验的架构坏味道、浅模块、复杂度热点与可观测性审计",
+        "en_purpose": "Audits hotspots (or full repos) for architectural anti-patterns, Ousterhout shallow modules, complexity hotspots, critical-path observability gaps, and opt-in MISRA safety rules — validating every candidate against real callers and workload.",
+        "cn_purpose": "围绕高频变更热点或指定范围审计架构反模式、Ousterhout 浅模块、算法复杂度、关键链路可观测性缺口以及可选 MISRA 安全禁令；所有启发式信号必须经调用方与负载上下文校验后才升级为正式发现。",
+        "triggers": "`/smell`, `architecture smell`, `架构坏味道`, `代码坏味道`, `复杂度分析`",
+        "en_io": "Codebase / `git diff` → `tasks/smell-report-<timestamp>.md`",
+        "cn_io": "代码库 / `git diff` → `tasks/smell-report-<timestamp>.md`",
+        "en_rules": [
+            "Applies the Deletion Test for shallow pass-through wrappers and deduplicates overlapping principles into one primary finding.",
+            "Separates unmeasured Big-O heuristics under `Candidates Requiring Measurement` (excluded from severity totals).",
+            "MISRA safety prohibitions apply strictly on safety-critical/deterministic paths (advisory elsewhere).",
+        ],
+        "cn_rules": [
+            "用「删除测试」识别无价值浅层透传封装；同一根因只记一条发现并归因到单个主原则，绝不重复刷数。",
+            "未经过实测/Profile 的静态复杂度信号单列为「待测量候选项」，不计入严重级别总数。",
+            "MISRA 安全规则仅在安全关键/确定性路径作为硬禁令，普通业务代码仅作建议。",
+        ],
+        "example": "/smell   # defaults to Hotspot-first on active repos",
+    },
+    "refactor": {
+        "cat": "companion",
+        "en_short": "Small-step Fowler refactoring with characterization tests & counter-pressures",
+        "cn_short": "特征测试护航的小步手术式重构（含反过度抽象检查）",
+        "en_purpose": "Guides surgical, behavior-preserving refactoring: writes characterization tests first if absent, checks counter-pressures against speculative OCP/DIP layers, and steps one small verified commit at a time.",
+        "cn_purpose": "指导保持外部行为不变的手术式重构：无测试先补特征测试，动刀前用反过度抽象清单排查伪 DRY 与单实现接口，随后按「单步改动 → 编译 → 测试 → 提交」小步推进。",
+        "triggers": "`/refactor`, `重构`, `clean up`, `simplify`",
+        "en_io": "Target module + characterization tests → small verified `refactor:` commits",
+        "cn_io": "目标模块 + 特征测试基线 → 逐步验证的小粒度 `refactor:` 提交",
+        "en_rules": [
+            "Refuses mixing behavior changes with refactoring in the same commit.",
+            "Records one Decision Card (primary smell, evidence, lens, counter-pressures, baseline) before editing.",
+            "Deletes stale comments and single-use speculative seams once structure is clear.",
+        ],
+        "cn_rules": [
+            "严禁把功能改动和结构重构混在同一批操作里（先重构再改行为，或分开提交）。",
+            "动工前填写一张重构决策卡（主坏味道、证据、反过度抽象自检、基线验证方式）。",
+            "收尾清理因清晰命名而变得多余的注释以及无实际变体的单实现接口。",
+        ],
+        "example": "/refactor src/orders/pricing.ts",
+    },
+}
+
+
+def load_canonical_skills() -> list[str]:
+    data = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
+    skills = []
+    for entry in data.get("skills", []):
+        if not entry.startswith("./skills/"):
+            raise ValueError(f"Unexpected plugin.json skill entry: {entry}")
+        skills.append(entry[len("./skills/") :])
+    if set(skills) != set(SKILL_DOCS):
+        missing = sorted(set(skills) - set(SKILL_DOCS))
+        extra = sorted(set(SKILL_DOCS) - set(skills))
+        raise ValueError(f"SKILL_DOCS mismatch: missing={missing}, extra={extra}")
+    return skills
+
+
+def parse_frontmatter(path: Path) -> dict[str, str]:
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+    if not m:
+        raise ValueError(f"Missing YAML frontmatter in {path}")
+    fields: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        km = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if km:
+            val = km.group(2).strip()
+            if (val.startswith('"') and val.endswith('"')) or (
+                val.startswith("'") and val.endswith("'")
+            ):
+                val = val[1:-1]
+            fields[km.group(1)] = val
+    return fields
+
+
+def render_inline_md(text: str) -> str:
+    """Escape HTML, then render `code` and **bold** spans cleanly."""
+    escaped = html.escape(text)
+    escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    return escaped
+
+
+def render_readme_tables(skills: list[str], lang: str) -> str:
+    core = [s for s in skills if SKILL_DOCS[s]["cat"] == "core"]
+    comp = [s for s in skills if SKILL_DOCS[s]["cat"] == "companion"]
+    key = "en_short" if lang == "en" else "cn_short"
+    if lang == "en":
+        lines = [
+            "### Core Delivery Spine",
+            "",
+            "| Command | Description |",
+            "|---------|-------------|",
+        ]
+        for s in core:
+            lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+        lines += [
+            "",
+            "### Engineering Companions",
+            "",
+            "| Command | Description |",
+            "|---------|-------------|",
+        ]
+        for s in comp:
+            lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+    else:
+        lines = [
+            "### 核心交付主链",
+            "",
+            "| 命令 | 说明 |",
+            "|------|------|",
+        ]
+        for s in core:
+            lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+        lines += [
+            "",
+            "### 工程配套技能",
+            "",
+            "| 命令 | 说明 |",
+            "|------|------|",
+        ]
+        for s in comp:
+            lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+    return "\n".join(lines)
+
+
+def replace_marker_block(path: Path, body: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    pattern = re.compile(r"<!-- SKILLS:START -->.*?<!-- SKILLS:END -->", re.DOTALL)
+    if not pattern.search(text):
+        raise ValueError(f"Missing SKILLS markers in {path}")
+    replacement = f"<!-- SKILLS:START -->\n{body}\n<!-- SKILLS:END -->"
+    return pattern.sub(lambda _: replacement, text, count=1)
+
+
+def _workflow_svg(is_cn: bool) -> str:
+    if is_cn:
+        labels = {
+            "setup": "一次初始化",
+            "prd": "决策树深挖",
+            "spec": "契约 + 取舍 (可选)",
+            "issues": "垂直切片 Issue",
+            "impl": "单任务 TDD",
+            "loop": "串行检查点",
+            "graph": "并发波次 → 集成支路",
+            "rev": "独立双轴 / 对抗实证",
+            "ship": "PR/MR + 总结",
+            "comp": "工程配套工具箱（按需调用，不绑死主链）",
+        }
+    else:
+        labels = {
+            "setup": "One-time contract",
+            "prd": "Frontier grilling",
+            "spec": "Seams + Rationale (opt)",
+            "issues": "Vertical slices",
+            "impl": "Single seam-first TDD",
+            "loop": "Serial checkpointed",
+            "graph": "Parallel -> integration",
+            "rev": "Independent Two-Axis",
+            "ship": "PR/MR + Issue summary",
+            "comp": "Engineering Companions (on-demand across any stage)",
+        }
+    return f"""      <figure class="diagram">
+        <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow v2 Architecture">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A847C"/>
+            </marker>
+          </defs>
+          <!-- Row 1: Setup & Planning -->
+          <rect x="20" y="20" width="195" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
+          <text x="117" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+          <text x="117" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['setup'])}</text>
+
+          <line x1="215" y1="52" x2="250" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="255" y="20" width="175" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
+          <text x="342" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/prd</text>
+          <text x="342" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['prd'])}</text>
+
+          <line x1="430" y1="52" x2="465" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="470" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <text x="567" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/spec</text>
+          <text x="567" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['spec'])}</text>
+
+          <line x1="665" y1="52" x2="700" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="705" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
+          <text x="802" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/to-issues</text>
+          <text x="802" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['issues'])}</text>
+
+          <!-- Connector down to Execution -->
+          <path d="M 802 84 L 802 108 L 310 108 L 310 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 310 108 L 117 108 L 117 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 310 108 L 515 108 L 515 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Row 2: Execution -> Review -> Ship -->
+          <rect x="20" y="135" width="195" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="117" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/implement-it</text>
+          <text x="117" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['impl'])}</text>
+
+          <rect x="228" y="135" width="165" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="310" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/loop-it</text>
+          <text x="310" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['loop'])}</text>
+
+          <rect x="406" y="135" width="218" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="515" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/graph</text>
+          <text x="515" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['graph'])}</text>
+
+          <line x1="624" y1="167" x2="652" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="657" y="135" width="130" height="64" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
+          <text x="722" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/review-it</text>
+          <text x="722" y="181" text-anchor="middle" font-size="11" fill="#3D7A5A">{html.escape(labels['rev'])}</text>
+
+          <line x1="787" y1="167" x2="808" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="812" y="135" width="88" height="64" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
+          <text x="856" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/ship-it</text>
+          <text x="856" y="181" text-anchor="middle" font-size="10.5" fill="#2B6CB0">{html.escape(labels['ship'])}</text>
+
+          <!-- Row 3: Companion bar -->
+          <rect x="20" y="226" width="880" height="84" rx="10" fill="#F6F4EE" stroke="#E0DBD3" stroke-width="1.2"/>
+          <text x="460" y="251" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6A64">{html.escape(labels['comp'])}</text>
+          <text x="460" y="282" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1F1E1D">/debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough  ·  /understand  ·  /code-to-spec  ·  /smell  ·  /refactor</text>
+        </svg>
+      </figure>"""
+
+
+def _render_skill_block(name: str, is_cn: bool) -> str:
+    d = SKILL_DOCS[name]
+    short = d["cn_short"] if is_cn else d["en_short"]
+    purpose = d["cn_purpose"] if is_cn else d["en_purpose"]
+    io = d["cn_io"] if is_cn else d["en_io"]
+    rules = d["cn_rules"] if is_cn else d["en_rules"]
+    triggers = str(d["triggers"])
+    example = str(d["example"])
+
+    lbl_triggers = "触发方式：" if is_cn else "Triggers:"
+    lbl_io = "输入与产出：" if is_cn else "Inputs & Output:"
+    lbl_rules = "关键约束" if is_cn else "Key Rules"
+    lbl_src = "查看源码" if is_cn else "View SKILL.md"
+    rules_li = "\n".join(f"          <li>{render_inline_md(str(r))}</li>" for r in rules)
+
+    return f"""      <article class="skill-doc" id="skill-{html.escape(name)}">
+        <div class="skill-head">
+          <div>
+            <h3><code>/{html.escape(name)}</code> — {render_inline_md(str(short))}</h3>
+          </div>
+          <a class="src-link" href="{GITHUB_BLOB_BASE}/{html.escape(name)}/SKILL.md" target="_blank" rel="noopener">{lbl_src} ↗</a>
+        </div>
+        <p>{render_inline_md(str(purpose))}</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">{lbl_triggers}</span> {render_inline_md(triggers)}</div>
+          <div><span class="meta-k">{lbl_io}</span> {render_inline_md(str(io))}</div>
+        </div>
+        <h4>{lbl_rules}</h4>
+        <ul>
+{rules_li}
+        </ul>
+        <pre><code>{html.escape(example)}</code></pre>
+      </article>"""
+
+
+def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: str) -> str:
+    is_cn = lang == "cn"
+    core = [s for s in skills if SKILL_DOCS[s]["cat"] == "core"]
+    comp = [s for s in skills if SKILL_DOCS[s]["cat"] == "companion"]
+
+    title = (
+        "Goal Workflow 使用指南 — AI 研发工作流"
+        if is_cn
+        else "Goal Workflow Guide — AI Software Engineering Workflow"
+    )
+    subtitle = (
+        "17 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。"
+        if is_cn
+        else "17 lean, high-signal skills grounded in a single repo contract — connecting discovery, design rationale, vertical slicing, TDD, independent review, and shipping."
+    )
+    switch_href = "index_en.html" if is_cn else "index_cn.html"
+    switch_label = "English" if is_cn else "简体中文"
+
+    toc_core_links = "\n".join(
+        f'          <li><a href="#skill-{html.escape(s)}">/{html.escape(s)}</a></li>'
+        for s in core
+    )
+    toc_comp_links = "\n".join(
+        f'          <li><a href="#skill-{html.escape(s)}">/{html.escape(s)}</a></li>'
+        for s in comp
+    )
+
+    core_blocks = "\n".join(_render_skill_block(s, is_cn) for s in core)
+    comp_blocks = "\n".join(_render_skill_block(s, is_cn) for s in comp)
+
+    if is_cn:
+        toc_sections = f"""        <li class="toc-group"><a href="#overview">1. 设计理念与核心原则</a></li>
+        <li class="toc-group"><a href="#install">2. 安装与仓库初始化</a></li>
+        <li class="toc-group"><a href="#workflow">3. 端到端工作流与路径选择</a></li>
+        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 (9)</a>
+          <ol>
+{toc_core_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#companions">5. 工程配套技能 (8)</a>
+          <ol>
+{toc_comp_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">6. 典型实战场景</a></li>
+        <li class="toc-group"><a href="#faq">7. 常见问题 (FAQ)</a></li>"""
+
+        body_sections = f"""    <section id="overview">
+      <h2>1. 设计理念与核心原则</h2>
+      <p><strong>Goal Workflow</strong> 是一套可直接装进 Claude Code、Codex、OpenCode、Antigravity CLI 等 AI 编码工具的研发技能集。整个仓库严格遵守四条工程原则：</p>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>单文件不超过 160 行</h4>
+          <p>所有 <code>SKILL.md</code> 主体均控制在 160 行以内；重型参考模板、状态机或目录全部下沉到 <code>references/</code> 按需加载，避免稀释模型注意力。</p>
+        </div>
+        <div class="pillar">
+          <h4>单一仓库契约</h4>
+          <p><code>/goal-workflow-setup</code> 一次生成 <code>docs/agents/workflow.md</code>，统一托管平台、默认分支与测试命令，下游所有技能直接复用。</p>
+        </div>
+        <div class="pillar">
+          <h4>强制独立评审</h4>
+          <p>实现上下文禁止自审放行；<code>/review-it</code> 在新鲜独立上下文中并行运行规范检查与需求核对，可选开启实证对抗审查。</p>
+        </div>
+        <div class="pillar">
+          <h4>证据先于口号</h4>
+          <p>每个 Issue 必须能独立演示；每条 <code>/walkthrough</code> 结论标明「已实测 / 代码推断 / 未验证」；仓库自带 <code>scripts/validate.py</code> 与 CI 门禁。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>2. 安装与仓库初始化</h2>
+      <p>通过 <code>skills</code> CLI 一键安装到本机 Agent：</p>
+      <pre><code>npx skills add smallnest/goal-workflow</code></pre>
+      <p>前置环境：<code>git</code>、Python 3（纯标准库，无需额外 pip 依赖），以及按需使用的 <code>gh</code>（GitHub）或 <code>glab</code>（GitLab 含自建实例）。</p>
+      <p>首次进入业务仓库时运行一次初始化，生成的 <code>docs/agents/workflow.md</code> 示例如下：</p>
+      <pre><code># Goal Workflow Contract (GitHub)
+- **Tracker:** github (gh CLI)
+- **Default branch:** main
+- **Build:** go build ./...
+- **Lint:** golangci-lint run
+- **Test:** go test ./...
+- **Domain docs:** GLOSSARY.md, docs/adr/</code></pre>
+    </section>
+
+    <section id="workflow">
+      <h2>3. 端到端工作流与路径选择</h2>
+{_workflow_svg(True)}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>任务规模</th><th>推荐路径</th><th>隔离与合并方式</th></tr></thead>
+          <tbody>
+            <tr><td>单个小功能 / 单张 Issue（1 个上下文可完成）</td><td><code>/prd</code>（可选）→ <code>/implement-it</code> → <code>/ship-it</code></td><td>单功能分支，垂直 TDD + 独立 <code>/review-it</code></td></tr>
+            <tr><td>多个强耦合 Issue 需顺序推进</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/loop-it</code></td><td>串行逐单切换分支，<code>.loop-state.json</code> 断点续跑</td></tr>
+            <tr><td>多模块可并行开发的大型特性</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/graph</code></td><td>波次内多 worktree 并发，屏障处依次合入<strong>单条集成支路</strong>，最后统一评审</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="core-spine">
+      <h2>4. 核心交付主链 (9)</h2>
+      <p>从项目初始化到代码合入的主干流程。若任务很小，可直接跳过中间环节从 <code>/implement-it</code> 起步。</p>
+{core_blocks}
+    </section>
+
+    <section id="companions">
+      <h2>5. 工程配套技能 (8)</h2>
+      <p>围绕排障、端到端验证、复盘防呆、走查审阅与坏味道重构的独立工具，按需随时调用。</p>
+{comp_blocks}
+    </section>
+
+    <section id="scenarios">
+      <h2>6. 典型实战场景</h2>
+      <div class="scenarios">
+        <div class="pillar">
+          <h4>场景 A：从零做一个中等复杂新功能</h4>
+          <p><code>/goal-workflow-setup</code> → <code>/prd</code>（澄清核心分叉）→ <code>/spec</code>（对齐测试接缝与取舍）→ <code>/to-issues</code> → <code>/loop-it</code> 或 <code>/graph</code> → <code>/walkthrough</code> → <code>/ship-it</code>。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 B：定位疑难 Bug 或性能退化</h4>
+          <p>直接运行 <code>/debug-it</code>（先造红灯复现与最小化样本，再列 3–5 个假设定位根因与真实瓶颈）→ <code>/review-it</code> → 若属同类反复踩坑，跑一次 <code>/retro-it</code> 固化进 CI/类型。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 C：接手陌生或历史遗留项目</h4>
+          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> 找出热点坏味道与浅模块 → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 D：快速审阅 AI 刚写完的一批改动</h4>
+          <p>运行 <code>/understand</code> 生成左侧文件树 + 右侧逐段需求/人话解释网页，重点确认标注为「推测意图」的改动，再决定是否运行 <code>/review-it --adversarial</code>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>7. 常见问题 (FAQ)</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>为什么 <code>/graph</code> 不让并发子 Agent 各自直接跑 <code>/ship-it</code>？</summary>
+          <p>多个并发分支同时向 <code>main</code> 发起 <code>gh pr merge</code> 会立刻撞上 branch out-of-date、CI 排队和半成品状态污染。v2.0 改为先在本地波次屏障处依次合入<strong>同一条集成支路</strong>并跑全量测试，全部波次完成后再统一做一次独立 <code>/review-it</code> 与交付。</p>
+        </details>
+        <details>
+          <summary>仓库没有联网或不能装 Python <code>markdown</code> 包时，<code>/walkthrough</code> 还能出 HTML 吗？</summary>
+          <p>可以。<code>skills/walkthrough/scripts/md2html.py</code> 内置纯标准库 Markdown + 目录渲染器，零外部依赖即可生成带左侧目录栏的完整 HTML；若环境已安装 <code>markdown</code> 库则自动切换使用。</p>
+        </details>
+        <details>
+          <summary>如何支持私有 GitLab 或无远程仓库的本地项目？</summary>
+          <p>在 <code>/goal-workflow-setup</code> 中选择 GitLab（记录自建域名到 <code>docs/agents/workflow.md</code>，配合 <code>glab</code> / <code>GITLAB_HOST</code>）或 Local 模式（将卡片存放在 <code>.goal-workflow/issues/&lt;feature&gt;/</code>）。</p>
+        </details>
+        <details>
+          <summary>为什么单文件严格限制在 160 行以内？</summary>
+          <p>过长的提示词会稀释关键约束、升高执行方差。仓库通过 <code>scripts/validate.py</code> 与 GitHub Actions CI 自动校验行数上限、引用链接有效性、禁用词及文档同步状态。</p>
+        </details>
+      </div>
+    </section>"""
+    else:
+        toc_sections = f"""        <li class="toc-group"><a href="#overview">1. Overview &amp; Principles</a></li>
+        <li class="toc-group"><a href="#install">2. Installation &amp; Setup</a></li>
+        <li class="toc-group"><a href="#workflow">3. End-to-End Pipeline</a></li>
+        <li class="toc-group"><a href="#core-spine">4. Core Delivery Spine (9)</a>
+          <ol>
+{toc_core_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#companions">5. Engineering Companions (8)</a>
+          <ol>
+{toc_comp_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">6. Common Scenarios</a></li>
+        <li class="toc-group"><a href="#faq">7. FAQ</a></li>"""
+
+        body_sections = f"""    <section id="overview">
+      <h2>1. Overview &amp; Principles</h2>
+      <p><strong>Goal Workflow</strong> is a cohesive engineering skill suite for Claude Code, Codex, OpenCode, and Antigravity CLI, designed around four strict rules:</p>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>Lean ≤160-Line Skills</h4>
+          <p>Every <code>SKILL.md</code> stays under 160 lines. Heavy templates and formal specs are disclosed into <code>references/</code> only when needed, keeping model attention sharp.</p>
+        </div>
+        <div class="pillar">
+          <h4>Single Repo Contract</h4>
+          <p><code>/goal-workflow-setup</code> writes <code>docs/agents/workflow.md</code> once (tracker, default branch, build/test/lint commands) so every skill operates without guessing.</p>
+        </div>
+        <div class="pillar">
+          <h4>Independent Review Gate</h4>
+          <p>Implementers never self-approve. <code>/review-it</code> dispatches fresh parallel subagents for Standards and Spec review, with optional Proof-by-Run adversarial testing.</p>
+        </div>
+        <div class="pillar">
+          <h4>Proof Over Prose</h4>
+          <p>Every Issue must be demoable; every <code>/walkthrough</code> claim carries provenance; CI enforces skill hygiene, links, scripts, and doc sync via <code>scripts/validate.py</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>2. Installation &amp; Setup</h2>
+      <p>Install the skill suite with one command:</p>
+      <pre><code>npx skills add smallnest/goal-workflow</code></pre>
+      <p>Prerequisites: <code>git</code>, Python 3 (stdlib only), and <code>gh</code> (GitHub) or <code>glab</code> (GitLab, including self-hosted) if using a remote tracker.</p>
+      <p>Run <code>/goal-workflow-setup</code> once per project to generate <code>docs/agents/workflow.md</code>:</p>
+      <pre><code># Goal Workflow Contract (GitHub)
+- **Tracker:** github (gh CLI)
+- **Default branch:** main
+- **Build:** go build ./...
+- **Lint:** golangci-lint run
+- **Test:** go test ./...
+- **Domain docs:** GLOSSARY.md, docs/adr/</code></pre>
+    </section>
+
+    <section id="workflow">
+      <h2>3. End-to-End Pipeline</h2>
+{_workflow_svg(False)}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task Size</th><th>Recommended Path</th><th>Isolation &amp; Merge Model</th></tr></thead>
+          <tbody>
+            <tr><td>Single focused feature / ticket</td><td><code>/prd</code> (optional) → <code>/implement-it</code> → <code>/ship-it</code></td><td>Single feature branch, vertical TDD + independent <code>/review-it</code></td></tr>
+            <tr><td>Coupled multi-issue backlog</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/loop-it</code></td><td>Sequential fresh subagents with <code>.loop-state.json</code> resume</td></tr>
+            <tr><td>Parallelizable multi-module work</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/graph</code></td><td>Parallel worktrees per wave → sequential barrier merge into <strong>one integration branch</strong> → unified review</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="core-spine">
+      <h2>4. Core Delivery Spine (9)</h2>
+      <p>The primary delivery path from setup through merge. Skip optional steps whenever a task fits cleanly in one context window.</p>
+{core_blocks}
+    </section>
+
+    <section id="companions">
+      <h2>5. Engineering Companions (8)</h2>
+      <p>On-demand skills for root-cause debugging, end-to-end verification harnesses, retrospectives, code walkthroughs, and structural cleanup.</p>
+{comp_blocks}
+    </section>
+
+    <section id="scenarios">
+      <h2>6. Common Scenarios</h2>
+      <div class="scenarios">
+        <div class="pillar">
+          <h4>Scenario A: Non-trivial new feature</h4>
+          <p><code>/goal-workflow-setup</code> → <code>/prd</code> → <code>/spec</code> (agree seams &amp; tradeoffs) → <code>/to-issues</code> → <code>/loop-it</code> or <code>/graph</code> → <code>/walkthrough</code> → <code>/ship-it</code>.</p>
+        </div>
+        <div class="pillar">
+          <h4>Scenario B: Hard bug or perf regression</h4>
+          <p>Run <code>/debug-it</code> (build red loop, minimise, rank 3–5 hypotheses, fix root cause + regression test) → <code>/review-it</code> → <code>/retro-it</code> if recurring.</p>
+        </div>
+        <div class="pillar">
+          <h4>Scenario C: Onboarding onto an undocumented repo</h4>
+          <p><code>/code-to-spec</code> to map ground truth → <code>/smell</code> for hotspot diagnosis → <code>/verify-it</code> for live user-POV verification → <code>/refactor</code> in small steps.</p>
+        </div>
+        <div class="pillar">
+          <h4>Scenario D: Reviewing fresh AI-generated changes</h4>
+          <p>Run <code>/understand</code> to inspect the diff tree alongside requirement annotations, then run <code>/review-it --adversarial</code> before committing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>7. FAQ</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>Why doesn't <code>/graph</code> let parallel subagents run <code>/ship-it</code> directly to <code>main</code>?</summary>
+          <p>Concurrent PR merges race on branch updates, queue CI needlessly, and leave half-integrated states on <code>main</code>. Merging passing wave branches sequentially into one shared integration branch keeps CI deterministic and runs a single unified <code>/review-it</code> before shipping.</p>
+        </details>
+        <details>
+          <summary>Does <code>/walkthrough</code> HTML rendering work offline without third-party pip packages?</summary>
+          <p>Yes. <code>skills/walkthrough/scripts/md2html.py</code> includes a built-in Python stdlib Markdown + TOC renderer and automatically upgrades to the <code>markdown</code> package when present.</p>
+        </details>
+        <details>
+          <summary>How do self-hosted GitLab and offline/local projects work?</summary>
+          <p>Run <code>/goal-workflow-setup</code> once and pick GitLab (recording your host for <code>glab</code>) or Local markdown (storing per-feature tickets under <code>.goal-workflow/issues/</code>).</p>
+        </details>
+        <details>
+          <summary>How does the repo keep its own skills and docs from drifting?</summary>
+          <p><code>scripts/validate.py</code> runs in CI on every push/PR to enforce the 160-line cap, valid links, zero banned/ghost references, valid scripts, and doc sync via <code>scripts/generate_docs.py --check</code>.</p>
+        </details>
+      </div>
+    </section>"""
+
+    footer_text = (
+        "由 <code>scripts/generate_docs.py</code> 从 <code>skills/*/SKILL.md</code> 与 <code>.claude-plugin/plugin.json</code> 自动生成 · "
+        f'<a href="https://github.com/smallnest/goal-workflow">GitHub 仓库</a>'
+        if is_cn
+        else "Generated from <code>skills/*/SKILL.md</code> and <code>.claude-plugin/plugin.json</code> via <code>scripts/generate_docs.py</code> · "
+        '<a href="https://github.com/smallnest/goal-workflow">GitHub</a>'
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="{'zh-CN' if is_cn else 'en'}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(title)}</title>
+  <style>
+    :root {{
+      --bg: #FAF9F6; --surface: #FFFFFF; --rail: #F3F1EA; --ink: #1F1E1D;
+      --ink-soft: #5C5A56; --muted: #7C7770; --border: #E8E4DE;
+      --accent: #D97757; --accent-soft: #F7EAE4; --code-bg: #F3F1EA;
+      --rail-w: 268px;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    html {{ scroll-behavior: smooth; }}
+    body {{
+      background: var(--bg); color: var(--ink);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }}
+    nav.toc {{
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail-w);
+      background: var(--rail); border-right: 1px solid var(--border);
+      padding: 28px 18px 36px; overflow-y: auto;
+    }}
+    .brand {{ font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }}
+    .brand-sub {{ font-size: 12px; color: var(--muted); margin-bottom: 14px; }}
+    .rail-actions {{ display: flex; gap: 8px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }}
+    .pill-btn {{
+      display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none;
+    }}
+    .pill-btn:hover {{ border-color: var(--accent); color: var(--accent); }}
+    nav.toc ol {{ list-style: none; }}
+    nav.toc li.toc-group > a {{
+      display: block; padding: 5px 10px; font-size: 13px; font-weight: 600;
+      color: var(--ink); text-decoration: none; border-radius: 6px; margin-top: 4px;
+    }}
+    nav.toc li.toc-group ol a {{
+      display: block; padding: 3px 10px 3px 20px; font-size: 12.5px;
+      color: var(--ink-soft); text-decoration: none; border-left: 2px solid transparent; border-radius: 0 5px 5px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }}
+    nav.toc a:hover {{ color: var(--accent); }}
+    nav.toc a.active {{ color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); }}
+    .page {{ margin-left: var(--rail-w); padding: 40px 44px 80px; }}
+    .wrap {{ max-width: 920px; margin: 0 auto; }}
+    header.hero {{ border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 34px; }}
+    header.hero h1 {{ font-size: 32px; letter-spacing: -0.02em; margin-bottom: 8px; }}
+    header.hero p {{ color: var(--ink-soft); font-size: 15.5px; max-width: 780px; }}
+    section {{ margin-bottom: 46px; scroll-margin-top: 24px; }}
+    h2 {{
+      font-size: 21px; margin-bottom: 16px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+    }}
+    h2::before {{ content: ""; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }}
+    p {{ margin-bottom: 12px; }}
+    code {{
+      background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #8A3D23;
+    }}
+    pre {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; margin: 12px 0;
+    }}
+    pre code {{ background: none; padding: 0; color: var(--ink); font-size: 13px; line-height: 1.55; }}
+    .pillars, .scenarios {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }}
+    .pillar {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }}
+    .pillar h4 {{ font-size: 15px; margin-bottom: 6px; color: var(--ink); }}
+    .pillar p {{ font-size: 13.5px; color: var(--ink-soft); margin: 0; }}
+    .diagram {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 14px 0 18px; }}
+    .diagram svg {{ width: 100%; height: auto; display: block; }}
+    .table-wrap {{ overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
+    th, td {{ text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }}
+    th {{ background: var(--rail); font-weight: 600; color: var(--ink-soft); font-size: 13px; }}
+    tr:last-child td {{ border-bottom: 0; }}
+    .skill-doc {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 16px; scroll-margin-top: 20px;
+    }}
+    .skill-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }}
+    .skill-head h3 {{ font-size: 16.5px; line-height: 1.4; }}
+    .skill-head h3 code {{ font-size: 15px; color: var(--accent); background: var(--accent-soft); }}
+    .src-link {{ font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; }}
+    .src-link:hover {{ color: var(--accent); }}
+    .meta-grid {{
+      display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 13.5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px;
+    }}
+    .meta-k {{ font-weight: 600; color: var(--ink-soft); }}
+    .skill-doc h4 {{ font-size: 13.5px; color: var(--ink-soft); margin-bottom: 6px; }}
+    .skill-doc ul {{ padding-left: 20px; margin-bottom: 10px; font-size: 14px; }}
+    .skill-doc li {{ margin: 4px 0; }}
+    .faq-list details {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 10px;
+    }}
+    .faq-list summary {{ font-weight: 600; cursor: pointer; }}
+    .faq-list details p {{ margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }}
+    footer {{ margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }}
+    footer a {{ color: var(--accent); text-decoration: none; }}
+    @media (max-width: 960px) {{
+      nav.toc {{ position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--border); }}
+      .page {{ margin-left: 0; padding: 24px 18px 60px; }}
+    }}
+  </style>
+</head>
+<body>
+  <nav class="toc">
+    <div class="brand">Goal Workflow</div>
+    <div class="brand-sub">{'v2.0 · 17 个工程技能' if is_cn else 'v2.0 · 17 Engineering Skills'}</div>
+    <div class="rail-actions">
+      <a class="pill-btn" href="{switch_href}">{switch_label}</a>
+      <a class="pill-btn" href="https://github.com/smallnest/goal-workflow" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <ol>
+{toc_sections}
+    </ol>
+  </nav>
+  <main class="page">
+    <div class="wrap">
+      <header class="hero">
+        <h1>Goal Workflow</h1>
+        <p>{html.escape(subtitle)}</p>
+      </header>
+{body_sections}
+      <footer>{footer_text}</footer>
+    </div>
+  </main>
+  <script>
+    (function () {{
+      var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+      var map = {{}};
+      links.forEach(function (a) {{ map[a.getAttribute('href').slice(1)] = a; }});
+      var targets = Object.keys(map).map(function (id) {{ return document.getElementById(id); }}).filter(Boolean);
+      var active = null;
+      function update() {{
+        var y = window.scrollY + window.innerHeight * 0.22;
+        var best = targets[0] || null;
+        for (var i = 0; i < targets.length; i++) {{
+          if (targets[i].offsetTop <= y) best = targets[i];
+          else break;
+        }}
+        if (active) active.classList.remove('active');
+        active = best ? map[best.id] : null;
+        if (active) active.classList.add('active');
+      }}
+      window.addEventListener('scroll', update, {{ passive: true }});
+      update();
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if docs are stale")
+    args = parser.parse_args()
+
+    skills = load_canonical_skills()
+    fm_map = {s: parse_frontmatter(ROOT / "skills" / s / "SKILL.md") for s in skills}
+
+    targets: dict[Path, str] = {
+        ROOT / "README.md": replace_marker_block(
+            ROOT / "README.md", render_readme_tables(skills, "en")
+        ),
+        ROOT / "README_CN.md": replace_marker_block(
+            ROOT / "README_CN.md", render_readme_tables(skills, "cn")
+        ),
+        ROOT / "docs" / "index_en.html": render_html_doc(skills, fm_map, "en"),
+        ROOT / "docs" / "index_cn.html": render_html_doc(skills, fm_map, "cn"),
+    }
+
+    stale: list[Path] = []
+    for path, content in targets.items():
+        current = path.read_text(encoding="utf-8") if path.exists() else None
+        if current != content:
+            stale.append(path)
+            if not args.check:
+                path.write_text(content, encoding="utf-8")
+                print(f"updated {path.relative_to(ROOT)}")
+
+    if args.check:
+        if stale:
+            for p in stale:
+                print(f"STALE: {p.relative_to(ROOT)} (run python3 scripts/generate_docs.py)")
+            return 1
+        print(f"docs in sync ({len(targets)} files)")
+    elif not stale:
+        print(f"docs already up to date ({len(targets)} files)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

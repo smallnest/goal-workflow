@@ -79,7 +79,7 @@ def lang_for(path):
     return LANG_MAP.get(ext, "none")
 
 
-def collect_diff(root, base, pathspecs=None):
+def collect_diff(root, base, pathspecs=None, exclude_dir=None):
     """收集三部分变更并合并：已提交(base..HEAD) + 已暂存 + 未暂存 + 未跟踪。
 
     返回统一 diff 文本列表；对未跟踪文件用 --no-index 生成新增 diff。
@@ -89,9 +89,16 @@ def collect_diff(root, base, pathspecs=None):
     diffs = []
     # 已跟踪：base 到工作区（含已/未暂存），一次 diff 覆盖
     diffs.append(sh(["git", "diff", "--no-color", "-M", base, "--"] + pathspecs, cwd=root))
-    # 未跟踪文件：逐个 --no-index 生成「全新增」diff
+    # 未跟踪文件：逐个 --no-index 生成「全新增」diff（跳过输出目录自身）
+    excl_prefix = None
+    if exclude_dir:
+        rel_out = os.path.relpath(os.path.abspath(exclude_dir), os.path.abspath(root)).replace("\\", "/").strip("/")
+        if rel_out and not rel_out.startswith(".."):
+            excl_prefix = rel_out + "/"
     untracked = sh(["git", "ls-files", "--others", "--exclude-standard", "--"] + pathspecs, cwd=root)
     for rel in filter(None, (l.strip() for l in untracked.splitlines())):
+        if excl_prefix and (rel == excl_prefix[:-1] or rel.startswith(excl_prefix)):
+            continue
         d = sh(["git", "diff", "--no-color", "--no-index", "--", os.devnull, rel], cwd=root)
         if d:
             diffs.append(d)
@@ -196,7 +203,7 @@ def cmd_scan(args):
     out = args.out
     os.makedirs(out, exist_ok=True)
 
-    diff_text = collect_diff(root, base, args.path)
+    diff_text = collect_diff(root, base, args.path, exclude_dir=out)
     files = parse_diff(diff_text)
 
     base_short = sh(["git", "rev-parse", "--short", base], cwd=root).strip() or base
@@ -225,22 +232,49 @@ def cmd_scan(args):
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as fp:
         json.dump(data, fp, ensure_ascii=False, indent=2)
 
-    # annotations 骨架：仅在不存在时创建，避免覆盖 Claude 已写内容
+    # annotations 骨架：不存在或 --reset 时新建；否则智能合并（保留旧注释、补新文件、去已删文件）
     ann_path = os.path.join(out, "annotations.json")
-    if not os.path.exists(ann_path):
+    current_paths = [f["path"] for f in data["files"]]
+    current_set = set(current_paths)
+    added_paths = []
+    removed_paths = []
+    if args.reset or not os.path.exists(ann_path):
         skeleton = {
             "title": data["title"],
             "summary": "",
             "files": [
-                {"path": f["path"], "summary": "", "annotations": []}
-                for f in data["files"]
+                {"path": p, "summary": "", "annotations": []}
+                for p in current_paths
             ],
         }
         with open(ann_path, "w", encoding="utf-8") as fp:
             json.dump(skeleton, fp, ensure_ascii=False, indent=2)
         ann_created = True
+        ann_merged = False
+        added_paths = list(current_paths)
     else:
+        with open(ann_path, encoding="utf-8") as fp:
+            existing = json.load(fp)
+        by_path = {
+            f.get("path"): f for f in existing.get("files", []) if f.get("path")
+        }
+        merged_files = []
+        for p in current_paths:
+            if p in by_path:
+                merged_files.append(by_path[p])
+            else:
+                merged_files.append({"path": p, "summary": "", "annotations": []})
+                added_paths.append(p)
+        removed_paths = [p for p in by_path if p not in current_set]
+        merged = {
+            "title": existing.get("title") or data["title"],
+            "summary": existing.get("summary", ""),
+            "files": merged_files,
+        }
+        with open(ann_path, "w", encoding="utf-8") as fp:
+            json.dump(merged, fp, ensure_ascii=False, indent=2)
         ann_created = False
+        ann_merged = True
 
     print(json.dumps({
         "ok": True,
@@ -252,8 +286,45 @@ def cmd_scan(args):
         "data": os.path.join(out, "data.json"),
         "annotations": ann_path,
         "annotationsCreated": ann_created,
-        "paths": [f["path"] for f in data["files"]],
+        "annotationsMerged": ann_merged,
+        "addedPaths": added_paths,
+        "removedPaths": removed_paths,
+        "paths": current_paths,
     }, ensure_ascii=False, indent=2))
+
+
+def _validate_file_annotations(file_entry):
+    warnings = []
+    path = file_entry.get("path", "<unknown>")
+    valid_new = set()
+    valid_old = set()
+    for h in file_entry.get("hunks", []):
+        for ln in h.get("lines", []):
+            if ln.get("newNo") is not None:
+                valid_new.add(ln["newNo"])
+            if ln.get("oldNo") is not None:
+                valid_old.add(ln["oldNo"])
+
+    for idx, item in enumerate(file_entry.get("annotations", [])):
+        side = item.get("side", "new")
+        start = item.get("start")
+        end = item.get("end", start)
+        if side not in ("new", "old"):
+            warnings.append(f"{path} annotation[{idx}]: invalid side {side!r} (expected 'new' or 'old')")
+            continue
+        if not isinstance(start, int) or not isinstance(end, int) or end < start:
+            warnings.append(f"{path} annotation[{idx}]: invalid line range start={start!r}, end={end!r}")
+            continue
+        valid_lines = valid_new if side == "new" else valid_old
+        if start not in valid_lines:
+            warnings.append(
+                f"{path} annotation[{idx}]: {side} line {start} is not in diff hunks (anchor click will miss)"
+            )
+        elif end not in valid_lines:
+            warnings.append(
+                f"{path} annotation[{idx}]: {side} end line {end} is not in diff hunks"
+            )
+    return warnings
 
 
 def cmd_render(args):
@@ -266,6 +337,7 @@ def cmd_render(args):
         data = json.load(fp)
 
     ann_path = os.path.join(out, "annotations.json")
+    warnings = []
     if os.path.exists(ann_path):
         with open(ann_path, encoding="utf-8") as fp:
             ann = json.load(fp)
@@ -280,6 +352,7 @@ def cmd_render(args):
                 continue
             f["summary"] = a.get("summary", "")
             f["annotations"] = a.get("annotations", [])
+            warnings.extend(_validate_file_annotations(f))
 
     with open(TEMPLATE, encoding="utf-8") as fp:
         template = fp.read()
@@ -291,8 +364,12 @@ def cmd_render(args):
     report = os.path.join(out, "report.html")
     with open(report, "w", encoding="utf-8") as fp:
         fp.write(html)
-    print(json.dumps({"ok": True, "report": os.path.abspath(report),
-                      "files": len(data["files"])}, ensure_ascii=False))
+    print(json.dumps({
+        "ok": True,
+        "report": os.path.abspath(report),
+        "files": len(data["files"]),
+        "warnings": warnings,
+    }, ensure_ascii=False))
 
 
 def main():
@@ -304,7 +381,9 @@ def main():
     sp.add_argument("--out", default=".understand", help="输出目录（默认 .understand）")
     sp.add_argument("--now", default="", help="固定生成时间戳（可选）")
     sp.add_argument("--path", action="append", default=[],
-                    help="仅限定这些 git pathspec（可多次），如 ':(glob)**/pwa/**'")
+                    help="仅限定这些 git pathspec（可多次），如 ':(glob)**/orders/**'")
+    sp.add_argument("--reset", action="store_true",
+                    help="重新生成空的 annotations.json（默认保留已有文件注释并合并新文件）")
     sp.set_defaults(func=cmd_scan)
 
     rp = sub.add_parser("render", help="合并注释并渲染 report.html")

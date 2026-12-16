@@ -2,53 +2,70 @@
 
 English | [简体中文](./README_CN.md)
 
-An AI-driven development workflow — from PRD to shipped code, all within Claude Code.
+A lean, cohesive AI software engineering workflow — from repo setup and PRD to vertical Issues, TDD implementation, independent review, and shipping.
 
+```text
+/goal-workflow-setup (once)
+  ↓
+/prd → /spec (optional) → /to-issues
+  ↓
+/implement-it (single) | /loop-it (serial) | /graph (parallel → integration branch)
+  ↓
+/review-it (independent two-axis + optional adversarial) → /ship-it
 ```
-/prd  →  /prd-to-spec (optional)  →  /to-issues  →  /loop-it (→ /goal → /review-it → /walkthrough → /ship-it)×N
-```
 
-<p align="center">
-  <img src="docs/workflow.png" alt="Goal Workflow Infographic" width="800">
-</p>
-
-## Installation
+## Quick Start
 
 ```bash
 npx skills add smallnest/goal-workflow
 ```
 
+1. Run `/goal-workflow-setup` once inside your repo to detect its default branch, issue tracker (`github`, `gitlab`, or `local`), and verification commands into `docs/agents/workflow.md`.
+2. Pick the path that matches the task size:
+   - **Single session:** `/prd` (optional) → `/implement-it` → `/ship-it`
+   - **Coupled backlog:** `/prd` → `/spec` → `/to-issues` → `/loop-it`
+   - **Parallel modules:** `/prd` → `/spec` → `/to-issues` → `/graph` (merges into one integration branch)
+   - **Bug / perf forensics:** `/debug-it` → `/review-it` → `/retro-it`
+
 ## Skills
+
+<!-- SKILLS:START -->
+### Core Delivery Spine
 
 | Command | Description |
 |---------|-------------|
-| `/prd` | Generate PRD (requirements document) |
-| `/prd-to-spec` | Transform PRD into technical SPEC (optional) |
-| `/to-design` | Generate a design proposal from a PRD (Go-proposal style) |
-| `/to-issues` | Decompose PRD/SPEC into Issues and create tickets |
-| `/loop-it` | Batch-implement all open Issues with checkpoint/resume |
-| `/graph` | Turn a task/PRD into a dependency graph and implement nodes in parallel |
-| `/goal` | Implement an Issue end-to-end (Claude Code built-in) |
-| `/review-it` | Automated code review with two-axis (Standards vs Spec), adversarial proof-by-run, and author assessment modes |
-| `/understand` | Turn fresh (AI-generated) changes into an interactive review webpage |
-| `/ship-it` | Commit, PR (with Before/After Evidence & Merge Danger), merge, and close the Issue |
-| `/walkthrough` | Phase-2 walkthrough: change summary, verification proof, visual evidence, review gate |
-| `/debug-it` | Disciplined bug diagnosis & root-cause fixing (tight feedback loop → minimise → hypotheses → proof) |
-| `/retro-it` | Post-session retrospective & structural mistake prevention (architecture/types/lint before docs) |
-| `/verify-it` | Generate & maintain a project-local `verify-<app>` skill with a live-tested feature map |
-| `/humanize-it` | Remove AI traces from documents |
-| `/article-icons` | Illustrate an article with inline SVG icons |
-| `/listenhub-tts` | Text-to-speech via ListenHub |
-| `/insight-diagram` | Generate UML and architecture diagrams |
-| `/design-it` | Turn a requirement into a self-contained HTML design document |
-| `/code-to-spec` | Reverse-engineer SPEC from existing projects |
-| `/refactor` | Expert code refactoring (Fowler catalog) |
-| `/modern-go` | Modernize Go code (35+ gofix-style rules) |
-| `/smell` | Detect architecture anti-patterns, shallow modules, code smells, and complexity hotspots |
+| [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | One-time repo setup: tracker, default branch, build/test/lint commands |
+| [`/prd`](./skills/prd/SKILL.md) | Decision-tree frontier grilling -> PRD + optional `--strict` EARS/DbC |
+| [`/spec`](./skills/spec/SKILL.md) | Technical SPEC + test seams + rejected alternatives & compatibility |
+| [`/to-issues`](./skills/to-issues/SKILL.md) | Vertically-sliced tracer-bullet Issues with blocking edges |
+| [`/implement-it`](./skills/implement-it/SKILL.md) | Single-issue seam-first vertical TDD implementation + review handoff |
+| [`/loop-it`](./skills/loop-it/SKILL.md) | Checkpointed sequential runner delegating each issue to fresh subagents |
+| [`/graph`](./skills/graph/SKILL.md) | Parallel DAG wave runner merging into one integration branch |
+| [`/review-it`](./skills/review-it/SKILL.md) | Independent Two-Axis review (Standards vs Spec) + optional Adversarial / `--strict` |
+| [`/ship-it`](./skills/ship-it/SKILL.md) | Commit, push, PR/MR (Evidence & Merge Danger), merge, and close Issue |
+
+### Engineering Companions
+
+| Command | Description |
+|---------|-------------|
+| [`/debug-it`](./skills/debug-it/SKILL.md) | Red-capable loop -> minimise -> falsifiable hypotheses -> root-cause fix |
+| [`/verify-it`](./skills/verify-it/SKILL.md) | Generate & maintain project-local `verify-<app>` end-to-end verification skill |
+| [`/retro-it`](./skills/retro-it/SKILL.md) | Post-session retrospective encoding guardrails at highest leverage level |
+| [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 walkthrough (plain opening, provenance-labeled proof, HTML) |
+| [`/understand`](./skills/understand/SKILL.md) | Turn fresh changes into an interactive diff + explanation webpage |
+| [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Reverse-engineer a grounded SPEC from an existing codebase |
+| [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, shallow modules, complexity & observability |
+| [`/refactor`](./skills/refactor/SKILL.md) | Small-step Fowler refactoring with characterization tests & counter-pressures |
+<!-- SKILLS:END -->
+
+## Engineering Guardrails
+
+- Regenerate README skill tables and bilingual HTML site from `SKILL.md` frontmatter: `python3 scripts/generate_docs.py`
+- Validate frontmatter, line budgets (`<= 160` lines per `SKILL.md`), reference links, scripts, and doc sync: `python3 scripts/validate.py`
 
 ## Documentation
 
-Full usage guide: [docs/index.html](docs/index.html)
+Full bilingual guide: [docs/index.html](docs/index.html) ([English](docs/index_en.html) · [简体中文](docs/index_cn.html))
 
 ## License
 

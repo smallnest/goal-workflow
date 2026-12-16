@@ -1,7 +1,7 @@
 {
   "name": "goal-workflow-skills",
-  "version": "1.0.0",
-  "description": "An AI-driven development workflow — from PRD to shipped code, all within Claude Code.",
+  "version": "2.0.0",
+  "description": "An AI-driven software engineering workflow — setup, PRD, SPEC, vertical tracer-bullet issues, TDD implementation, sequential/parallel execution, independent review, and shipping.",
   "author": {
     "name": "smallnest",
     "url": "https://github.com/smallnest"
@@ -14,32 +14,29 @@
     "prd",
     "spec",
     "issues",
+    "tdd",
     "code-review",
-    "refactor",
-    "go"
+    "debugging",
+    "verification",
+    "refactor"
   ],
   "skills": [
+    "./skills/goal-workflow-setup",
     "./skills/prd",
-    "./skills/prd-to-spec",
+    "./skills/spec",
     "./skills/to-issues",
+    "./skills/implement-it",
     "./skills/loop-it",
     "./skills/graph",
     "./skills/review-it",
-    "./skills/understand",
     "./skills/ship-it",
-    "./skills/walkthrough",
     "./skills/debug-it",
-    "./skills/retro-it",
     "./skills/verify-it",
-    "./skills/design-it",
+    "./skills/retro-it",
+    "./skills/walkthrough",
+    "./skills/understand",
     "./skills/code-to-spec",
-    "./skills/to-design",
-    "./skills/refactor",
-    "./skills/modern-go",
     "./skills/smell",
-    "./skills/insight-diagram",
-    "./skills/humanize-it",
-    "./skills/listenhub-tts",
-    "./skills/article-icons"
+    "./skills/refactor"
   ]
 }

@@ -17,6 +17,7 @@ from datetime import datetime
 STATUS = {
     "pending":     ("Pending",     "#8C8579", "#EFECE3"),
     "in_progress": ("In Progress", "#CC785C", "#F7E9E2"),
+    "merged":      ("Merged",      "#2B6CB0", "#E6F0FA"),
     "shipped":     ("Shipped",     "#3D7A5A", "#DFEEE4"),
     "failed":      ("Failed",      "#B54A3E", "#F6DEDA"),
     "blocked":     ("Blocked",     "#9A6C3A", "#F2E6D4"),
@@ -79,8 +80,8 @@ def render(state):
     counts = {k: 0 for k in STATUS}
     for n in nodes.values():
         counts[n.get("status", "pending")] = counts.get(n.get("status", "pending"), 0) + 1
-    shipped = counts.get("shipped", 0)
-    pct = int(shipped / total * 100) if total else 0
+    completed = counts.get("merged", 0) + counts.get("shipped", 0)
+    pct = int(completed / total * 100) if total else 0
     waves = state.get("waves", [])
     cur = state.get("current_wave", 0)
 
@@ -101,7 +102,7 @@ def render(state):
       </section>"""
 
     stat = lambda k: f'<b style="color:{STATUS[k][1]}">{counts.get(k,0)}</b> {STATUS[k][0].lower()}'
-    stats = " · ".join(stat(k) for k in ["shipped", "in_progress", "failed", "blocked", "skipped", "pending"])
+    stats = " · ".join(stat(k) for k in ["merged", "shipped", "in_progress", "failed", "blocked", "skipped", "pending"])
 
     return f"""<!doctype html>
 <html lang="en">
@@ -152,7 +153,7 @@ def render(state):
       <h1>{esc(state.get('task','Task Graph Execution'))}</h1>
       <div class="sub">{esc(state.get('repo',''))} · wave {cur} of {max(len(waves)-1,0)} · updated {esc(state.get('updated_at',''))}</div>
       <div class="bar"><i></i></div>
-      <div class="stats">{shipped}/{total} shipped ({pct}%) &nbsp;—&nbsp; {stats}</div>
+      <div class="stats">{completed}/{total} completed ({pct}%) &nbsp;—&nbsp; {stats}</div>
       <div class="legend">{legend}</div>
     </header>
     <div class="diagram"><pre class="mermaid">{esc(mermaid(state))}</pre></div>

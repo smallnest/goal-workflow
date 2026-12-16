@@ -2,8 +2,6 @@
 name: verify-it
 description: "Generate and maintain a project-local verification skill (verify-<app>) with a user-POV feature map to launch, health-check, drive, capture proof, and clean up real apps (Web, CLI/TUI, API, desktop). Triggers on: /verify-it, create verification skill, maintain verification skill, audit verify skill, 生成验证技能, 维护验证技能, 端到端验证脚手架."
 user-invocable: true
-allowed-tools:
-  - Bash
 ---
 
 # Verify It — Project Verification Skill Generator & Upkeep Loop
@@ -31,7 +29,7 @@ Write the generated skill for a future agent reading it cold mid-task, not for a
 
 ### Step 1: Interview the Repo, Not the User
 
-Answer these from the codebase first; ask the user *only* for facts you cannot observe (e.g., staging credentials):
+Answer these from `docs/agents/workflow.md` and the codebase first; ask the user *only* for facts you cannot observe (e.g., staging credentials):
 - **Surface:** Web UI, CLI/TUI, HTTP/gRPC API, desktop app, mobile app, or library? Pick the primary user surface and note secondary ones.
 - **Run:** Exact local build/start command (prefer `package.json`, `Makefile`, `go.mod`, `pyproject.toml`, `README` quickstart), ports, env vars, migrations, and seed data.
 - **Drive:** Existing test harnesses first (Playwright, Cypress, expect/PTY scripts, curl collections, debug endpoints); otherwise choose the cleanest generic recipe (browser/CDP for Web/Electron, isolated PTY/tmux for CLI/TUI, HTTP client for services).
@@ -74,6 +72,7 @@ A generated verification skill that was never executed is a draft, not a deliver
 2. Verify proof artifacts **still exist** at the named output path after cleanup.
 3. Clean up on failed iterations too so broken attempts never strand processes or ports.
 4. If verified in a stand-in environment (e.g., local container vs. remote VM), explicitly list every setup step the stand-in covered that remains unverified on the real target.
+5. **Register in contract:** if `docs/agents/workflow.md` exists, record the generated `<skill-dir>/SKILL.md` path under `Verify:` so `/prd`, `/implement-it`, and `/walkthrough` discover it automatically.
 
 ---
 

@@ -8,7 +8,7 @@ user-invocable: true
 
 A phased debugging discipline for hard bugs, intermittent failures, and performance regressions. Skip a phase only when explicitly justified by the user or environment.
 
-Before exploring, read `GLOSSARY.md` and relevant `docs/adr/` entries if they exist so hypotheses use the codebase's real domain model.
+Before exploring, read `docs/agents/workflow.md`, `GLOSSARY.md`, and relevant `docs/adr/` entries if they exist so hypotheses use the codebase's real domain model and verification commands.
 
 ---
 
@@ -38,7 +38,7 @@ If redacted output strips the signal needed to diagnose, tell the user explicitl
 7. **Property / fuzz loop** running N randomized inputs when failures happen "sometimes."
 8. **Bisection harness** for `git bisect run` when a bug appeared between two known commits/versions.
 9. **Differential loop** comparing old vs. new versions or two configs on identical inputs.
-10. **HITL bash script** (last resort when a human must click/authenticate): copy `scripts/hitl-loop.template.sh`, customize steps, and parse its `KEY=VALUE` output.
+10. **HITL bash script** (last resort when a human must click/authenticate): copy `"$SKILL_DIR/scripts/hitl-loop.template.sh"` (`SKILL_DIR` = directory of this `SKILL.md`), customize steps, and parse its `KEY=VALUE` output.
 
 ### Tighten the Loop
 
@@ -94,7 +94,7 @@ Test one hypothesis and change one variable at a time:
 1. **Debugger / REPL / inspector** first when available — one breakpoint beats ten log statements.
 2. **Targeted probes** at the boundary separating competing hypotheses — never "log everything and grep."
 3. **Unique debug tag:** prefix every temporary log or probe with `[DEBUG-<4hex>]` (e.g., `[DEBUG-a4f2]`) so Phase 6 cleanup is a single `grep`.
-4. **Performance regression branch:** do not guess perf fixes from reading code. Establish a baseline (`performance.now()`, benchmark, CPU/heap profile, `EXPLAIN` query plan), then bisect or measure before/after under the same workload.
+4. **Performance regression branch:** do not guess perf fixes from reading code. Establish a baseline (`performance.now()`, benchmark, CPU/heap profile, `EXPLAIN` query plan), identify what actually limits the number (CPU, I/O, lock contention, external dependency, or the test harness itself) to rule out measuring the wrong work, then bisect or measure before/after under the same workload.
 
 ---
 
@@ -140,3 +140,4 @@ Before reporting done, verify every item from real command output (never "it com
 - [ ] Zero leftover `[DEBUG-...]` probes (`git grep '\[DEBUG-'` returns nothing).
 - [ ] Throwaway harnesses/files deleted (or moved to a clearly marked scratch/debug location if requested).
 - [ ] Commit/PR summary states the confirmed root cause (the hypothesis that proved true) so future debuggers learn.
+- [ ] **Closeout:** for non-trivial code fixes, run `/review-it`; if this belongs to a recurring bug class, run `/retro-it` to lock in structural prevention.

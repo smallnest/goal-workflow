@@ -13,6 +13,7 @@ screenshots keep working.
 """
 from __future__ import annotations
 
+import argparse
 import html as _html
 import re
 import sys
@@ -21,11 +22,9 @@ from pathlib import Path
 try:
     import markdown
     from markdown.extensions.toc import slugify_unicode
-except ImportError:  # pragma: no cover - environment guard
-    sys.exit(
-        "error: the 'markdown' package is required.\n"
-        "       install it with:  python3 -m pip install --user markdown"
-    )
+    HAS_MARKDOWN = True
+except ImportError:  # pragma: no cover - optional dependency
+    HAS_MARKDOWN = False
 
 MD_EXTENSIONS = [
     "tables",
@@ -292,39 +291,227 @@ PAGE = """<!DOCTYPE html>
 """
 
 
+def _slugify_unicode(text: str, seen: dict[str, int]) -> str:
+    slug = re.sub(r"[^\w\s-]", "", text.strip().lower(), flags=re.UNICODE)
+    slug = re.sub(r"[\s_]+", "-", slug).strip("-") or "section"
+    count = seen.get(slug, 0)
+    seen[slug] = count + 1
+    return slug if count == 0 else f"{slug}-{count}"
+
+
+def _render_inline_stdlib(text: str) -> str:
+    tokens: list[str] = []
+
+    def stash(html_fragment: str) -> str:
+        tokens.append(html_fragment)
+        return f"\x00TOK{len(tokens) - 1}\x00"
+
+    # Preserve inline code and links/images before escaping plain text.
+    text = re.sub(
+        r"`([^`]+)`",
+        lambda m: stash(f"<code>{_html.escape(m.group(1))}</code>"),
+        text,
+    )
+    text = re.sub(
+        r"!\[([^\]]*)\]\(([^)]+)\)",
+        lambda m: stash(
+            f'<img alt="{_html.escape(m.group(1))}" src="{_html.escape(m.group(2), quote=True)}">'
+        ),
+        text,
+    )
+    text = re.sub(
+        r"\[([^\]]+)\]\(([^)]+)\)",
+        lambda m: stash(
+            f'<a href="{_html.escape(m.group(2), quote=True)}">{_html.escape(m.group(1))}</a>'
+        ),
+        text,
+    )
+
+    escaped = _html.escape(text)
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
+    for idx, frag in enumerate(tokens):
+        escaped = escaped.replace(f"\x00TOK{idx}\x00", frag)
+    return escaped
+
+
+def _is_table_sep(line: str) -> bool:
+    s = line.strip()
+    return "|" in s and bool(re.match(r"^\|?[\s:|-]+\|?$", s)) and "-" in s
+
+
+def _split_row(line: str) -> list[str]:
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [cell.strip() for cell in s.split("|")]
+
+
+def _render_markdown_stdlib(md_text: str) -> tuple[str, list[dict]]:
+    lines = md_text.splitlines()
+    n = len(lines)
+    i = 0
+    out: list[str] = []
+    toc_tokens: list[dict] = []
+    seen_slugs: dict[str, int] = {}
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Fenced code blocks (``` or ````)
+        fm = re.match(r"^(`{3,}|~{3,})(.*)$", stripped)
+        if fm:
+            fence = fm.group(1)
+            lang = fm.group(2).strip().split()[0] if fm.group(2).strip() else ""
+            code_lines: list[str] = []
+            i += 1
+            while i < n and not re.match(
+                rf"^{re.escape(fence[0])}{{{len(fence)},}}\s*$", lines[i].strip()
+            ):
+                code_lines.append(lines[i])
+                i += 1
+            i += 1  # consume closing fence
+            cls = f' class="language-{_html.escape(lang)}"' if lang else ""
+            code_html = _html.escape("\n".join(code_lines))
+            out.append(f"<pre><code{cls}>{code_html}</code></pre>")
+            continue
+
+        # Headings
+        hm = re.match(r"^(#{1,6})\s+(.+?)\s*#*$", stripped)
+        if hm:
+            lvl = len(hm.group(1))
+            raw = hm.group(2).strip()
+            plain = re.sub(r"[`*_]", "", raw)
+            slug = _slugify_unicode(plain, seen_slugs)
+            out.append(f'<h{lvl} id="{slug}">{_render_inline_stdlib(raw)}</h{lvl}>')
+            if lvl in (2, 3):
+                toc_tokens.append(
+                    {"level": lvl, "id": slug, "name": _html.escape(plain), "children": []}
+                )
+            i += 1
+            continue
+
+        # Horizontal rule
+        if re.match(r"^([-*_])(?:\s*\1){2,}\s*$", stripped):
+            out.append("<hr>")
+            i += 1
+            continue
+
+        # Blockquote
+        if stripped.startswith(">"):
+            bq_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                bq_lines.append(re.sub(r"^>\s?", "", lines[i].lstrip()))
+                i += 1
+            inner = "<br>\n".join(_render_inline_stdlib(l) for l in bq_lines if l.strip())
+            out.append(f"<blockquote><p>{inner}</p></blockquote>")
+            continue
+
+        # Pipe table
+        if "|" in stripped and i + 1 < n and _is_table_sep(lines[i + 1]):
+            headers = _split_row(lines[i])
+            i += 2
+            rows: list[list[str]] = []
+            while i < n and "|" in lines[i] and lines[i].strip():
+                rows.append(_split_row(lines[i]))
+                i += 1
+            th = "".join(f"<th>{_render_inline_stdlib(c)}</th>" for c in headers)
+            tb = "".join(
+                "<tr>" + "".join(f"<td>{_render_inline_stdlib(c)}</td>" for c in r) + "</tr>"
+                for r in rows
+            )
+            out.append(f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>")
+            continue
+
+        # Unordered / ordered lists
+        lm = re.match(r"^(\s*)([-*+]|\d+\.)\s+(.*)$", line)
+        if lm:
+            ordered = lm.group(2)[0].isdigit()
+            tag = "ol" if ordered else "ul"
+            items: list[str] = []
+            pat = r"^(\s*)(\d+\.)\s+(.*)$" if ordered else r"^(\s*)([-*+])\s+(.*)$"
+            while i < n:
+                m = re.match(pat, lines[i])
+                if not m:
+                    break
+                items.append(f"<li>{_render_inline_stdlib(m.group(3))}</li>")
+                i += 1
+            out.append(f"<{tag}>{''.join(items)}</{tag}>")
+            continue
+
+        # Paragraph
+        para: list[str] = []
+        while i < n and lines[i].strip():
+            cur_s = lines[i].strip()
+            if (
+                re.match(r"^(#{1,6})\s+", cur_s)
+                or re.match(r"^(`{3,}|~{3,})", cur_s)
+                or cur_s.startswith(">")
+                or re.match(r"^([-*_])(?:\s*\1){2,}\s*$", cur_s)
+                or re.match(r"^\s*([-*+]|\d+\.)\s+", lines[i])
+            ):
+                break
+            para.append(cur_s)
+            i += 1
+        out.append(f"<p>{_render_inline_stdlib(' '.join(para))}</p>")
+
+    return "\n".join(out), toc_tokens
+
+
+def _replace_task_checkboxes(body_html: str) -> str:
+    return re.sub(
+        r"(<li[^>]*>\s*)\[([ xX])\] ",
+        lambda m: m.group(1)
+        + (
+            '<span class="cb done">☑</span> '
+            if m.group(2).lower() == "x"
+            else '<span class="cb todo">☐</span> '
+        ),
+        body_html,
+    )
+
+
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if not a.startswith("--")]
-    title_override = None
-    for i, a in enumerate(argv):
-        if a == "--title" and i + 1 < len(argv):
-            title_override = argv[i + 1]
+    parser = argparse.ArgumentParser(
+        description="Render a walkthrough Markdown file as a self-contained HTML page."
+    )
+    parser.add_argument("src", help="Input Markdown file")
+    parser.add_argument("dst", nargs="?", default=None, help="Optional output HTML path")
+    parser.add_argument("--title", default=None, help="Override page title")
+    ns = parser.parse_args(argv)
 
-    if not args:
-        sys.exit(__doc__)
-
-    src = Path(args[0])
+    src = Path(ns.src)
     if not src.is_file():
         sys.exit(f"error: no such file: {src}")
-    dst = Path(args[1]) if len(args) > 1 else src.with_suffix(".html")
+    dst = Path(ns.dst) if ns.dst else src.with_suffix(".html")
 
     md_text = src.read_text(encoding="utf-8")
     doc_title, body_md = split_title(md_text)
-    if title_override:
-        doc_title = title_override
+    if ns.title:
+        doc_title = ns.title
 
-    md = markdown.Markdown(
-        extensions=MD_EXTENSIONS,
-        extension_configs={
-            # slugify_unicode keeps CJK in the anchor (#先说人话) instead of
-            # collapsing every Chinese heading to the same unusable `#_1`, `#_2`.
-            "toc": {"permalink": False, "slugify": slugify_unicode}
-        },
-    )
-    body = md.convert(body_md)
+    if HAS_MARKDOWN:
+        md = markdown.Markdown(
+            extensions=MD_EXTENSIONS,
+            extension_configs={
+                # slugify_unicode keeps CJK in the anchor (#先说人话) instead of
+                # collapsing every Chinese heading to the same unusable `#_1`, `#_2`.
+                "toc": {"permalink": False, "slugify": slugify_unicode}
+            },
+        )
+        body = md.convert(body_md)
+        toc_tokens = md.toc_tokens
+    else:
+        body, toc_tokens = _render_markdown_stdlib(body_md)
 
-    # Task-list checkboxes -> glyphs, so they read without extra CSS or JS.
-    body = body.replace("[ ] ", '<span class="cb todo">☐</span> ')
-    body = body.replace("[x] ", '<span class="cb done">☑</span> ')
+    body = _replace_task_checkboxes(body)
 
     # Wrap tables so wide ones scroll instead of overflowing the column.
     body = body.replace("<table>", '<div class="table-wrap"><table>').replace(
@@ -341,7 +528,7 @@ def main(argv: list[str]) -> int:
         title=_html.escape(doc_title),
         css=CSS,
         script=SCRIPT,
-        toc=render_toc(md.toc_tokens, doc_title, sub_html),
+        toc=render_toc(toc_tokens, doc_title, sub_html),
         eyebrow="Walkthrough",
         sub=sub_html,
         body=body,

@@ -2,53 +2,70 @@
 
 [English](./README.md) | 简体中文
 
-一套 AI 驱动的研发工作流，从需求到代码交付，全程在 Claude Code 中完成。
+一套精简、闭环的 AI 驱动软件工程工作流：从仓库初始化与需求深挖，到垂直切片 Issue、TDD 实现、独立双轴评审与规范交付。
 
+```text
+/goal-workflow-setup (一次初始化)
+  ↓
+/prd → /spec (可选) → /to-issues
+  ↓
+/implement-it (单任务) | /loop-it (串行批处理) | /graph (并发 DAG → 集成支路)
+  ↓
+/review-it (独立双轴 + 可选对抗实证) → /ship-it
 ```
-/prd  →  /prd-to-spec (可选)  →  /to-issues  →  /loop-it (→ /goal → /review-it → /walkthrough → /ship-it)×N
-```
 
-<p align="center">
-  <img src="docs/workflow.png" alt="Goal Workflow 信息图" width="800">
-</p>
-
-## 安装
+## 快速开始
 
 ```bash
 npx skills add smallnest/goal-workflow
 ```
 
+1. 在目标仓库首次运行时执行 `/goal-workflow-setup`，自动探测默认分支、Issue 平台（`github` / `gitlab` / `local`）与构建测试命令，写入唯一工作流契约 `docs/agents/workflow.md`。
+2. 按任务规模选择执行路径：
+   - **单任务直出：** `/prd`（可选）→ `/implement-it` → `/ship-it`
+   - **多卡片顺序推进：** `/prd` → `/spec` → `/to-issues` → `/loop-it`
+   - **多模块并发开发：** `/prd` → `/spec` → `/to-issues` → `/graph`（波次内并发，屏障合入单条集成支路）
+   - **疑难排障：** `/debug-it` → `/review-it` → `/retro-it`
+
 ## 技能列表
+
+<!-- SKILLS:START -->
+### 核心交付主链
 
 | 命令 | 说明 |
 |------|------|
-| `/prd` | 生成 PRD 需求文档 |
-| `/prd-to-spec` | 将 PRD 转化为技术设计方案（可选） |
-| `/to-design` | 从 PRD 生成设计提案（Go proposal 风格） |
-| `/to-issues` | 将 PRD/SPEC 拆解为 Issue 并创建卡片 |
-| `/loop-it` | 批量实现所有 Issue，支持检查点恢复 |
-| `/graph` | 把任务/PRD 转成依赖图并并发实现各节点 |
-| `/goal` | 端到端实现 Issue（Claude Code 内置） |
-| `/review-it` | 自动化代码审查（双轴规范/需求审查 + 可选对抗实证模式 + 可选作者评估） |
-| `/understand` | 将本次（AI）新生成的改动变成可交互的审阅网页 |
-| `/ship-it` | 提交、PR（含 Before/After 证据与 Merge Danger 评估）、合入、关闭 Issue |
-| `/walkthrough` | Phase-2 走查文档：变更摘要、验证证据、可视化证明、评审门禁 |
-| `/debug-it` | 系统化 Bug 诊断与根因修复（红灯闭环 → 最小化 → 多假设 → 回归实证） |
-| `/retro-it` | 会话复盘与工程防呆固化（架构/类型/Lint 优先于文档规则） |
-| `/verify-it` | 为项目生成并持续维护 `verify-<app>` 端到端验证技能与特性地图 |
-| `/humanize-it` | 文档去 AI 味改写 |
-| `/article-icons` | 为文章配内联 SVG 图标 |
-| `/listenhub-tts` | ListenHub 文本转语音 |
-| `/insight-diagram` | UML 与架构图生成 |
-| `/design-it` | 把需求转成自包含的 HTML 设计文档 |
-| `/code-to-spec` | 逆向生成项目规格文档 |
-| `/refactor` | 专家级代码重构（Fowler 目录） |
-| `/modern-go` | Go 代码现代化改造（35+ 条规则） |
-| `/smell` | 检测架构反模式、浅模块、代码坏味道和复杂度热点 |
+| [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | 仓库一次初始化：探测 Issue 平台、默认分支与构建/测试/Lint 命令 |
+| [`/prd`](./skills/prd/SKILL.md) | 决策树分轮追问生成 PRD（可选 `--strict` 启用 EARS + 契约式设计） |
+| [`/spec`](./skills/spec/SKILL.md) | 技术 SPEC 与设计取舍（含测试接缝、被放弃方案及兼容性代价） |
+| [`/to-issues`](./skills/to-issues/SKILL.md) | 按垂直追踪弹切片拆解 Issue 并显式声明依赖边（GitHub/GitLab/Local） |
+| [`/implement-it`](./skills/implement-it/SKILL.md) | 单 Issue 接缝优先垂直 TDD 实现，完成后交由独立上下文评审 |
+| [`/loop-it`](./skills/loop-it/SKILL.md) | 带检查点恢复的串行批处理循环（实现与评审均在独立新鲜上下文运行） |
+| [`/graph`](./skills/graph/SKILL.md) | 基于依赖图并发执行各波次并合入单条集成支路，最后统一独立评审 |
+| [`/review-it`](./skills/review-it/SKILL.md) | 独立评审门禁：并行双轴审查（规范 vs 需求）+ 可选对抗实证 / `--strict` |
+| [`/ship-it`](./skills/ship-it/SKILL.md) | 提交、创建 PR/MR（含实证与风险评估）、合入并回写 Issue 总结 |
 
-## 文档
+### 工程配套技能
 
-完整使用指南：[docs/index.html](docs/index.html)
+| 命令 | 说明 |
+|------|------|
+| [`/debug-it`](./skills/debug-it/SKILL.md) | 系统化 Bug 与性能退化诊断：红灯闭环 → 最小化 → 多假设 → 根因回归 |
+| [`/verify-it`](./skills/verify-it/SKILL.md) | 生成并持续维护项目级 `verify-<app>` 端到端验证技能与特性地图 |
+| [`/retro-it`](./skills/retro-it/SKILL.md) | 会话复盘与结构化防呆固化（架构/类型/Lint/测试优先于文档） |
+| [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 走查报告（先说人话、验证证据溯源标注、含目录侧栏 HTML） |
+| [`/understand`](./skills/understand/SKILL.md) | 将新生成的代码变更渲染为交互式双栏审阅网页（含伪代码/调用树视图） |
+| [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | 从现有项目代码逆向提炼贴合实际的规格文档 |
+| [`/smell`](./skills/smell/SKILL.md) | 上下文校验的架构坏味道、浅模块、复杂度热点与可观测性审计 |
+| [`/refactor`](./skills/refactor/SKILL.md) | 特征测试护航的小步手术式重构（含反过度抽象检查） |
+<!-- SKILLS:END -->
+
+## 仓库自检
+
+- 从 `SKILL.md` frontmatter 重新生成 README 技能表与双语网站：`python3 scripts/generate_docs.py`
+- 校验 frontmatter、行数上限（单 `SKILL.md` `<= 160` 行）、引用路径、脚本与文档同步：`python3 scripts/validate.py`
+
+## 文档网站
+
+完整双语指南：[docs/index.html](docs/index.html)（[简体中文](docs/index_cn.html) · [English](docs/index_en.html)）
 
 ## 许可证
 

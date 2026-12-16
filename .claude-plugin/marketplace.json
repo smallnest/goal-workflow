@@ -4,21 +4,23 @@
     "name": "smallnest",
     "url": "https://github.com/smallnest"
   },
-  "description": "An AI-driven development workflow — from PRD to shipped code, all within Claude Code.",
+  "description": "An AI-driven software engineering workflow — setup, PRD, SPEC, vertical issues, TDD implementation, independent review, and shipping.",
   "plugins": [
     {
       "name": "goal-workflow-skills",
       "source": "./",
-      "description": "PRD → SPEC → Issues → implement → review → ship, plus refactor, modernize, and diagram skills — an end-to-end AI development workflow for Claude Code.",
+      "description": "Setup → PRD → SPEC → Vertical Issues → Implement / Loop / Graph → Independent Review → Ship, plus debugging, verification, retro, and refactoring skills.",
       "category": "engineering",
       "keywords": [
         "workflow",
         "prd",
         "spec",
         "issues",
+        "tdd",
         "code-review",
-        "refactor",
-        "go"
+        "debugging",
+        "verification",
+        "refactor"
       ]
     }
   ]

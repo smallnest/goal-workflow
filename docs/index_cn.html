@@ -3,2581 +3,690 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Goal Workflow 使用指南</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Goal Workflow 使用指南 — AI 研发工作流</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      --bg: #FAF9F6; --surface: #FFFFFF; --rail: #F3F1EA; --ink: #1F1E1D;
+      --ink-soft: #5C5A56; --muted: #7C7770; --border: #E8E4DE;
+      --accent: #D97757; --accent-soft: #F7EAE4; --code-bg: #F3F1EA;
+      --rail-w: 268px;
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #FAF9F6;
-      min-height: 100vh;
-      padding: 2.5rem 2rem;
-      color: #1a1a1a;
+      background: var(--bg); color: var(--ink);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
     }
-
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
+    nav.toc {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail-w);
+      background: var(--rail); border-right: 1px solid var(--border);
+      padding: 28px 18px 36px; overflow-y: auto;
     }
-
-    .header {
-      margin-bottom: 2.5rem;
+    .brand { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .rail-actions { display: flex; gap: 8px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .pill-btn {
+      display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none;
     }
-
-    .header-row {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.375rem;
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+    nav.toc ol { list-style: none; }
+    nav.toc li.toc-group > a {
+      display: block; padding: 5px 10px; font-size: 13px; font-weight: 600;
+      color: var(--ink); text-decoration: none; border-radius: 6px; margin-top: 4px;
     }
-
-    .pulse-dot {
-      width: 10px;
-      height: 10px;
-      background: #D97757;
-      border-radius: 50%;
-      animation: pulse 2.5s ease-in-out infinite;
+    nav.toc li.toc-group ol a {
+      display: block; padding: 3px 10px 3px 20px; font-size: 12.5px;
+      color: var(--ink-soft); text-decoration: none; border-left: 2px solid transparent; border-radius: 0 5px 5px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.6; transform: scale(0.9); }
-    }
-
-    h1 {
-      font-size: 1.375rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #1a1a1a;
-    }
-
-    .subtitle {
-      color: #8B8680;
-      font-size: 0.8125rem;
-      margin-left: 1.625rem;
-      letter-spacing: 0.01em;
-    }
-
-    .diagram-desc {
-      color: #B0AAA4;
-      font-size: 0.6875rem;
-      margin-top: 0.5rem;
-      margin-left: 1.625rem;
-      line-height: 1.5;
-      font-style: italic;
-    }
-
+    nav.toc a:hover { color: var(--accent); }
+    nav.toc a.active { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); }
+    .page { margin-left: var(--rail-w); padding: 40px 44px 80px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header.hero { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 34px; }
+    header.hero h1 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 8px; }
+    header.hero p { color: var(--ink-soft); font-size: 15.5px; max-width: 780px; }
+    section { margin-bottom: 46px; scroll-margin-top: 24px; }
     h2 {
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: #1a1a1a;
-      margin-top: 2.5rem;
-      margin-bottom: 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid #E8E4DE;
+      font-size: 21px; margin-bottom: 16px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
     }
-
-    h3 {
-      font-size: 0.9375rem;
-      font-weight: 600;
-      color: #1a1a1a;
-      margin-top: 1.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    p {
-      color: #4A4540;
-      font-size: 0.8125rem;
-      line-height: 1.7;
-      margin-bottom: 0.75rem;
-    }
-
-    .section {
-      background: #FFFFFF;
-      border-radius: 12px;
-      border: 1px solid #E8E4DE;
-      padding: 1.5rem 1.75rem;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02);
-    }
-
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .section-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    .section-dot.terracotta { background: #D97757; }
-    .section-dot.sage { background: #5B8A72; }
-    .section-dot.slate { background: #6B7280; }
-    .section-dot.plum { background: #8B6F8A; }
-    .section-dot.rose { background: #C96464; }
-    .section-dot.amber { background: #D4A843; }
-    .section-dot.teal { background: #2D9CDB; }
-    .section-dot.violet { background: #7C5CBF; }
-.coral, .section-dot.coral { background: #E8624F; }
-
-    .section-title h3 {
-      margin: 0;
-      font-size: 0.875rem;
-    }
-
-    pre {
-      background: #1a1a1a;
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      overflow-x: auto;
-      margin: 0.75rem 0;
-      font-size: 0.75rem;
-      line-height: 1.6;
-    }
-
+    h2::before { content: ""; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+    p { margin-bottom: 12px; }
     code {
-      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
-      color: #E8E4DE;
+      background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #8A3D23;
     }
-
-    .inline-code {
-      background: #F5F3F0;
-      border: 1px solid #E8E4DE;
-      border-radius: 4px;
-      padding: 0.125rem 0.375rem;
-      font-size: 0.75rem;
-      color: #D97757;
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; margin: 12px 0;
     }
-
-    .comment { color: #6B7280; }
-    .flag { color: #D97757; }
-    .value { color: #5B8A72; }
-    .cmd { color: #E8E4DE; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.75rem;
-      margin: 0.75rem 0;
+    pre code { background: none; padding: 0; color: var(--ink); font-size: 13px; line-height: 1.55; }
+    .pillars, .scenarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .pillar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .pillar h4 { font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+    .pillar p { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+    .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 14px 0 18px; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--rail); font-weight: 600; color: var(--ink-soft); font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .skill-doc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 16px; scroll-margin-top: 20px;
     }
-
-    th {
-      background: #F7F6F4;
-      font-weight: 600;
-      text-align: left;
-      padding: 0.625rem 0.75rem;
-      color: #4A4540;
-      border-bottom: 1px solid #E8E4DE;
+    .skill-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .skill-head h3 { font-size: 16.5px; line-height: 1.4; }
+    .skill-head h3 code { font-size: 15px; color: var(--accent); background: var(--accent-soft); }
+    .src-link { font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+    .src-link:hover { color: var(--accent); }
+    .meta-grid {
+      display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 13.5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px;
     }
-
-    td {
-      padding: 0.5rem 0.75rem;
-      color: #4A4540;
-      border-bottom: 1px solid #F0EDE8;
+    .meta-k { font-weight: 600; color: var(--ink-soft); }
+    .skill-doc h4 { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 6px; }
+    .skill-doc ul { padding-left: 20px; margin-bottom: 10px; font-size: 14px; }
+    .skill-doc li { margin: 4px 0; }
+    .faq-list details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 10px;
     }
-
-    tr:hover td {
-      background: #FDFCFB;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.125rem 0.5rem;
-      border-radius: 4px;
-      font-size: 0.6875rem;
-      font-weight: 500;
-    }
-
-    .badge-plan {
-      background: #FFF5F0;
-      color: #D97757;
-      border: 1px solid #D97757;
-    }
-
-    .badge-impl {
-      background: #F5F8F6;
-      color: #5B8A72;
-      border: 1px solid #5B8A72;
-    }
-
-    .badge-review {
-      background: #F5F3F8;
-      color: #8B6F8A;
-      border: 1px solid #8B6F8A;
-    }
-
-    .badge-ship {
-      background: #F0F4F8;
-      color: #4A6FA5;
-      border: 1px solid #4A6FA5;
-    }
-
-    .badge-humanize {
-      background: #FDF8F0;
-      color: #D4A843;
-      border: 1px solid #D4A843;
-    }
-
-    .badge-tts {
-      background: #F0F7FD;
-      color: #2D9CDB;
-      border: 1px solid #2D9CDB;
-    }
-
-    .badge-note {
-      background: #F5F3F0;
-      color: #6B7280;
-      border: 1px solid #6B7280;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    .card {
-      background: #FFFFFF;
-      border-radius: 10px;
-      border: 1px solid #E8E4DE;
-      padding: 1.125rem 1.25rem;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.625rem;
-    }
-
-    .card-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-
-    .card-dot.terracotta { background: #D97757; }
-    .card-dot.sage { background: #5B8A72; }
-    .card-dot.slate { background: #6B7280; }
-    .card-dot.plum { background: #8B6F8A; }
-    .card-dot.blue { background: #4A6FA5; }
-    .card-dot.amber { background: #D4A843; }
-    .card-dot.teal { background: #2D9CDB; }
-    .card-dot.violet { background: #7C5CBF; }
-.card-dot.coral { background: #E8624F; }
-
-    .card h4 {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: #1a1a1a;
-    }
-
-    .card p {
-      font-size: 0.75rem;
-      color: #6B6560;
-      line-height: 1.6;
-      margin-bottom: 0.5rem;
-    }
-
-    .card ul {
-      list-style: none;
-      color: #6B6560;
-      font-size: 0.75rem;
-      line-height: 1.7;
-    }
-
-    .card li {
-      margin-bottom: 0.25rem;
-    }
-
-    .diagram-box {
-      background: #FFFFFF;
-      border-radius: 12px;
-      border: 1px solid #E8E4DE;
-      padding: 1.5rem;
-      margin: 1rem 0;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      overflow-x: auto;
-    }
-
-    .note {
-      background: #FFF5F0;
-      border-left: 3px solid #D97757;
-      border-radius: 0 8px 8px 0;
-      padding: 0.75rem 1rem;
-      font-size: 0.75rem;
-      color: #6B6560;
-      margin: 0.75rem 0;
-    }
-
-    .note strong {
-      color: #D97757;
-    }
-
-    .tip {
-      background: #F5F8F6;
-      border-left: 3px solid #5B8A72;
-      border-radius: 0 8px 8px 0;
-      padding: 0.75rem 1rem;
-      font-size: 0.75rem;
-      color: #6B6560;
-      margin: 0.75rem 0;
-    }
-
-    .tip strong {
-      color: #5B8A72;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 2rem;
-      color: #B0AAA4;
-      font-size: 0.6875rem;
-      letter-spacing: 0.02em;
-    }
-
-    .toc {
-      background: #FDFCFB;
-      border: 1px solid #E8E4DE;
-      border-radius: 10px;
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .toc h3 {
-      font-size: 0.8125rem;
-      margin-top: 0;
-      margin-bottom: 0.75rem;
-      color: #8B8680;
-    }
-
-    .toc ul {
-      list-style: none;
-      font-size: 0.75rem;
-    }
-
-    .toc li {
-      margin-bottom: 0.375rem;
-    }
-
-    .toc a {
-      color: #5B8A72;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .toc a:hover {
-      color: #D97757;
-    }
-
-    .flow-arrow {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin: 1.5rem 0;
-      flex-wrap: wrap;
-    }
-
-    .flow-step {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #FFFFFF;
-      border: 1px solid #E8E4DE;
-      border-radius: 8px;
-      padding: 0.5rem 1rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #1a1a1a;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-
-    .flow-step .step-num {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.625rem;
-      font-weight: 700;
-      color: white;
-    }
-
-    .flow-step .step-num.n1 { background: #D97757; }
-    .flow-step .step-num.n2 { background: #5B8A72; }
-    .flow-step .step-num.n3 { background: #8B6F8A; }
-    .flow-step .step-num.n4 { background: #4A6FA5; }
-    .flow-step .step-num.n5 { background: #D4A843; }
-    .flow-step .step-num.n6 { background: #2D9CDB; }
-    .flow-step .step-num.n7 { background: #E8624F; }
-    .flow-step .step-num.n8 { background: #6B7280; }
-
-    .flow-connector {
-      color: #C5C0BA;
-      font-size: 1.25rem;
-    }
-
-    .step-list {
-      list-style: none;
-      padding-left: 0;
-      color: #4A4540;
-      font-size: 0.8125rem;
-      line-height: 1.8;
-    }
-
-    .step-list li {
-      margin-bottom: 0.25rem;
-      padding-left: 1.25rem;
-      position: relative;
-    }
-
-    .step-list li::before {
-      content: ">";
-      position: absolute;
-      left: 0;
-      color: #5B8A72;
-      font-weight: 600;
-    }
-
-    .lang-switch {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 100;
-      display: flex;
-      gap: 0.25rem;
-      background: #FFFFFF;
-      border: 1px solid #E8E4DE;
-      border-radius: 8px;
-      padding: 0.25rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .lang-switch a {
-      text-decoration: none;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.375rem 0.75rem;
-      border-radius: 6px;
-      color: #8B8680;
-      transition: all 0.2s;
-    }
-    .lang-switch a.active {
-      background: #FFF5F0;
-      color: #D97757;
-      font-weight: 600;
-    }
-    .lang-switch a:hover:not(.active) {
-      color: #4A4540;
-      background: #F7F6F4;
+    .faq-list summary { font-weight: 600; cursor: pointer; }
+    .faq-list details p { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 960px) {
+      nav.toc { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .page { margin-left: 0; padding: 24px 18px 60px; }
     }
   </style>
 </head>
 <body>
-  <div class="lang-switch">
-    <a href="index_cn.html" class="active">中文</a>
-    <a href="index_en.html">EN</a>
-  </div>
-  <div class="container">
-    <!-- Header -->
-    <div class="header">
-      <div class="header-row">
-        <div class="pulse-dot"></div>
-        <h1>Goal Workflow 使用指南</h1>
-      </div>
-      <p class="subtitle">AI-driven development workflow — from PRD to shipped code</p>
-      <p class="subtitle" style="margin-top: 0.25rem;"><a href="https://github.com/smallnest/goal-workflow" style="color: #D97757; text-decoration: none;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align: middle; margin-right: 3px;"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>github.com/smallnest/goal-workflow</a></p>
-      <p class="diagram-desc"><b>Usage Guide</b> — 六步闭环研发工作流：规划、设计、拆解、实现、审查、交付。</p>
+  <nav class="toc">
+    <div class="brand">Goal Workflow</div>
+    <div class="brand-sub">v2.0 · 17 个工程技能</div>
+    <div class="rail-actions">
+      <a class="pill-btn" href="index_en.html">English</a>
+      <a class="pill-btn" href="https://github.com/smallnest/goal-workflow" target="_blank" rel="noopener">GitHub</a>
     </div>
-
-    <!-- TOC -->
-    <div class="toc">
-      <h3>目录</h3>
-      <ul>
-        <li><a href="#overview">1. 概述</a></li>
-        <li><a href="#install">2. 安装</a></li>
-        <li><a href="#workflow">3. 工作流总览</a></li>
-        <li><a href="#step-prd">4. Step 1: /prd — 需求规划</a></li>
-        <li><a href="#step-prd-to-spec">5. Step 1.5: /prd-to-spec — PRD 转技术方案</a></li>
-        <li><a href="#step-to-issues">6. Step 1.6: /to-issues — 拆解 Issue 卡片</a></li>
-        <li><a href="#step-goal">7. Step 2: /goal — 功能实现</a></li>
-        <li><a href="#step-review">8. Step 3: /review-it — 代码审查</a></li>
-        <li><a href="#step-ship">9. Step 4: /ship-it — 提交交付</a></li>
-        <li><a href="#step-humanize">10. Bonus: /humanize-it — 去 AI 味改写</a></li>
-        <li><a href="#step-diagram">11. Bonus: /insight-diagram — UML 与架构图</a></li>
-        <li><a href="#step-refactor">12. Bonus: /refactor — 专家级代码重构</a></li>
-        <li><a href="#step-modern-go">13. Bonus: /modern-go — Go 代码现代化改造</a></li>
-        <li><a href="#step-code-to-spec">14. Bonus: /code-to-spec — 逆向生成规格文档</a></li>
-        <li><a href="#step-smell">15. Bonus: /smell — 架构坏味道检测</a></li>
-        <li><a href="#step-loop-it">16. Bonus: /loop-it — 自动化 Issue 批量实现循环</a></li>
-        <li><a href="#step-to-design">17. Bonus: /to-design — PRD 转设计文档</a></li>
-        <li><a href="#step-graph">18. Bonus: /graph — 任务图并发实现</a></li>
-        <li><a href="#step-understand">19. Bonus: /understand — 交互式变更审阅</a></li>
-        <li><a href="#step-walkthrough">20. Bonus: /walkthrough — Phase-2 走查文档</a></li>
-        <li><a href="#step-debug-it">21. Bonus: /debug-it — 系统化 Bug 诊断</a></li>
-        <li><a href="#step-retro-it">22. Bonus: /retro-it — 复盘与防呆固化</a></li>
-        <li><a href="#step-verify-it">23. Bonus: /verify-it — 验证技能脚手架</a></li>
-        <li><a href="#platforms">24. 支持的平台</a></li>
-        <li><a href="#faq">25. FAQ</a></li>
-      </ul>
-    </div>
-
-    <!-- Section 1: Overview -->
-    <div class="section" id="overview">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>1. 概述</h3>
-      </div>
-      <p>
-        <strong>Goal Workflow</strong> 是一套基于 Claude Code / Codex 的 AI 研发工作流技能集，将软件开发的完整生命周期拆分为标准化步骤，每一步都由一个专属 Skill 驱动。
-      </p>
-      <p>
-        它让 AI Agent 能够像一个有经验的工程师一样——从理解需求、拆解任务、编写代码、审查质量，到最终提交合入——全流程自主完成。你只需描述功能想法，剩下的交给工作流。
-      </p>
-      <div class="cards">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot terracotta"></div>
-            <h4>/prd</h4>
-          </div>
-          <p>需求文档生成 + Issue 拆解</p>
-          <ul>
-            <li>澄清问题 → 结构化 PRD</li>
-            <li>拆解为独立可实施的 Issue</li>
-            <li>支持 GitHub / Local / iCafe</li>
-          </ul>
+    <ol>
+        <li class="toc-group"><a href="#overview">1. 设计理念与核心原则</a></li>
+        <li class="toc-group"><a href="#install">2. 安装与仓库初始化</a></li>
+        <li class="toc-group"><a href="#workflow">3. 端到端工作流与路径选择</a></li>
+        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 (9)</a>
+          <ol>
+          <li><a href="#skill-goal-workflow-setup">/goal-workflow-setup</a></li>
+          <li><a href="#skill-prd">/prd</a></li>
+          <li><a href="#skill-spec">/spec</a></li>
+          <li><a href="#skill-to-issues">/to-issues</a></li>
+          <li><a href="#skill-implement-it">/implement-it</a></li>
+          <li><a href="#skill-loop-it">/loop-it</a></li>
+          <li><a href="#skill-graph">/graph</a></li>
+          <li><a href="#skill-review-it">/review-it</a></li>
+          <li><a href="#skill-ship-it">/ship-it</a></li>
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#companions">5. 工程配套技能 (8)</a>
+          <ol>
+          <li><a href="#skill-debug-it">/debug-it</a></li>
+          <li><a href="#skill-verify-it">/verify-it</a></li>
+          <li><a href="#skill-retro-it">/retro-it</a></li>
+          <li><a href="#skill-walkthrough">/walkthrough</a></li>
+          <li><a href="#skill-understand">/understand</a></li>
+          <li><a href="#skill-code-to-spec">/code-to-spec</a></li>
+          <li><a href="#skill-smell">/smell</a></li>
+          <li><a href="#skill-refactor">/refactor</a></li>
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">6. 典型实战场景</a></li>
+        <li class="toc-group"><a href="#faq">7. 常见问题 (FAQ)</a></li>
+    </ol>
+  </nav>
+  <main class="page">
+    <div class="wrap">
+      <header class="hero">
+        <h1>Goal Workflow</h1>
+        <p>17 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。</p>
+      </header>
+    <section id="overview">
+      <h2>1. 设计理念与核心原则</h2>
+      <p><strong>Goal Workflow</strong> 是一套可直接装进 Claude Code、Codex、OpenCode、Antigravity CLI 等 AI 编码工具的研发技能集。整个仓库严格遵守四条工程原则：</p>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>单文件不超过 160 行</h4>
+          <p>所有 <code>SKILL.md</code> 主体均控制在 160 行以内；重型参考模板、状态机或目录全部下沉到 <code>references/</code> 按需加载，避免稀释模型注意力。</p>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot terracotta"></div>
-            <h4>/prd-to-spec</h4>
-          </div>
-          <p>PRD 转技术设计方案</p>
-          <ul>
-            <li>PRD 需求 → 架构 + API + 数据模型</li>
-            <li>错误处理 + 安全 + 性能策略</li>
-            <li>Issue 映射 + 实施计划</li>
-          </ul>
+        <div class="pillar">
+          <h4>单一仓库契约</h4>
+          <p><code>/goal-workflow-setup</code> 一次生成 <code>docs/agents/workflow.md</code>，统一托管平台、默认分支与测试命令，下游所有技能直接复用。</p>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot coral"></div>
-            <h4>/to-issues</h4>
-          </div>
-          <p>拆解 PRD/SPEC 为垂直切片 Issue</p>
-          <ul>
-            <li>垂直切片（tracer bullet），非按层拆分</li>
-            <li>显式依赖边 + 阻塞者优先创建</li>
-            <li>支持 GitHub / Local，可独立使用</li>
-          </ul>
+        <div class="pillar">
+          <h4>强制独立评审</h4>
+          <p>实现上下文禁止自审放行；<code>/review-it</code> 在新鲜独立上下文中并行运行规范检查与需求核对，可选开启实证对抗审查。</p>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot sage"></div>
-            <h4>/goal</h4>
-          </div>
-          <p>选择卡片进行端到端实现</p>
-          <ul>
-            <li>Pick an Issue, implement it</li>
-            <li>单次会话完成一个功能</li>
-            <li>Claude Code 或 Codex</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot plum"></div>
-            <h4>/review-it</h4>
-          </div>
-          <p>自动化代码审查与修复</p>
-          <ul>
-            <li>检测未提交变更或分支 diff</li>
-            <li>验证发现 → 迭代修复</li>
-            <li>直到审查通过为止</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot blue"></div>
-            <h4>/ship-it</h4>
-          </div>
-          <p>提交 → PR → 合入 → 关闭</p>
-          <ul>
-            <li>Commit 关联 Issue 编号</li>
-            <li>Squash merge + delete branch</li>
-            <li>添加实现总结并关闭卡片</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot coral"></div>
-            <h4>/understand</h4>
-          </div>
-          <p>交互式审阅新生成的（AI）改动</p>
-          <ul>
-            <li>把未提交 / 分支变更扫描成网页</li>
-            <li>文件树 + 语法高亮 diff + 逐段注释</li>
-            <li>每段配上对应单位需求与代码解释</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot rose"></div>
-            <h4>/walkthrough</h4>
-          </div>
-          <p>验证完成后的 Phase-2 走查文档</p>
-          <ul>
-            <li>面向新读者的人类化变更摘要</li>
-            <li>带真实命令 / 测试输出的验证步骤</li>
-            <li>可视化证明 + 合入前评审门禁</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot amber"></div>
-            <h4>/humanize-it</h4>
-          </div>
-          <p>迭代式去 AI 味改写</p>
-          <ul>
-            <li>自动选择最佳人性化策略</li>
-            <li>三路 skill 迭代直到达标</li>
-            <li>最多 42 轮智能切换</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot violet"></div>
-            <h4>/insight-diagram</h4>
-          </div>
-          <p>UML 与架构图生成器</p>
-          <ul>
-            <li>分析代码库结构</li>
-            <li>UML / 架构图 / 流程图</li>
-            <li>渲染为 HTML+SVG</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot coral"></div>
-            <h4>/refactor</h4>
-          </div>
-          <p>专家级代码重构</p>
-          <ul>
-            <li>22 种代码坏味道识别</li>
-            <li>40+ 种重构手法 (Fowler 目录)</li>
-            <li>五阶段安全协议</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot teal"></div>
-            <h4>/modern-go</h4>
-          </div>
-          <p>Go 代码现代化改造</p>
-          <ul>
-            <li>35+ 条 gofix 风格转换规则</li>
-            <li>Go 1.0 到 1.26+ 全覆盖</li>
-            <li>自动检测版本 + 安全保护</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot sage"></div>
-            <h4>/code-to-spec</h4>
-          </div>
-          <p>逆向生成项目规格文档</p>
-          <ul>
-            <li>分析代码、配置、测试、结构</li>
-            <li>生成 12 章节完整 SPEC</li>
-            <li>支持多层深度分析</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot gold"></div>
-            <h4>/smell</h4>
-          </div>
-          <p>架构坏味道检测</p>
-          <ul>
-            <li>8 大类、50+ 反模式和坏味道</li>
-            <li>涵盖架构、耦合、内聚、设计、代码、测试、命名、复杂度</li>
-            <li>输出详细 Markdown 报告与重构路线图</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot plum"></div>
-            <h4>/loop-it</h4>
-          </div>
-          <p>自动化 Issue 批量实现循环</p>
-          <ul>
-            <li>获取 Issue → 依赖拓扑排序 → 自动实现</li>
-            <li>检查点恢复，crash 不丢进度</li>
-            <li>10 类错误分类，结构化恢复策略</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot terracotta"></div>
-            <h4>/to-design</h4>
-          </div>
-          <p>PRD 转设计文档（Go 提案风格）</p>
-          <ul>
-            <li>输出"为什么这么做"的决策文档</li>
-            <li>主动列出被放弃的方案及理由</li>
-            <li>区别于 SPEC：是决策文档而非实现契约</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot plum"></div>
-            <h4>/graph</h4>
-          </div>
-          <p>任务图并发实现（DAG + 超步）</p>
-          <ul>
-            <li>任务/PRD → DAG → 分层为超步 wave</li>
-            <li>每波独立节点用 subagent 并发实现</li>
-            <li>每节点独立 worktree 跑 /goal→/review-it→/ship-it</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot coral"></div>
-            <h4>/debug-it</h4>
-          </div>
-          <p>系统化 Bug 诊断与根因修复</p>
-          <ul>
-            <li>先建快速必红反馈闭环，再最小化复现</li>
-            <li>列 3-5 个可证伪假设，防过早锚定</li>
-            <li>两击推翻前提 + 回归测试锁定根因</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot sage"></div>
-            <h4>/retro-it</h4>
-          </div>
-          <p>会话复盘与结构化防呆固化</p>
-          <ul>
-            <li>从历史纠正与提交中提炼高频错误类</li>
-            <li>按架构 → 类型 → Lint → 测试 → 文档阶梯固化</li>
-            <li>用历史错例验证新护栏有效再合入</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-dot teal"></div>
-            <h4>/verify-it</h4>
-          </div>
-          <p>项目专属端到端验证技能生成器</p>
-          <ul>
-            <li>自动访谈代码库生成 <code class="inline-code">verify-&lt;app&gt;</code></li>
-            <li>维护用户视角特性地图与健康检查</li>
-            <li>现场端到端跑通一条路径并保留证据</li>
-          </ul>
+        <div class="pillar">
+          <h4>证据先于口号</h4>
+          <p>每个 Issue 必须能独立演示；每条 <code>/walkthrough</code> 结论标明「已实测 / 代码推断 / 未验证」；仓库自带 <code>scripts/validate.py</code> 与 CI 门禁。</p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 2: Install -->
-    <div class="section" id="install">
-      <div class="section-title">
-        <div class="section-dot sage"></div>
-        <h3>2. 安装</h3>
-      </div>
-      <p>通过 <code class="inline-code">npx skills</code> CLI 一键安装所有技能：</p>
-      <pre><code><span class="comment"># 安装本仓库所有 skills</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span>
+    <section id="install">
+      <h2>2. 安装与仓库初始化</h2>
+      <p>通过 <code>skills</code> CLI 一键安装到本机 Agent：</p>
+      <pre><code>npx skills add smallnest/goal-workflow</code></pre>
+      <p>前置环境：<code>git</code>、Python 3（纯标准库，无需额外 pip 依赖），以及按需使用的 <code>gh</code>（GitHub）或 <code>glab</code>（GitLab 含自建实例）。</p>
+      <p>首次进入业务仓库时运行一次初始化，生成的 <code>docs/agents/workflow.md</code> 示例如下：</p>
+      <pre><code># Goal Workflow Contract (GitHub)
+- **Tracker:** github (gh CLI)
+- **Default branch:** main
+- **Build:** go build ./...
+- **Lint:** golangci-lint run
+- **Test:** go test ./...
+- **Domain docs:** GLOSSARY.md, docs/adr/</code></pre>
+    </section>
 
-<span class="comment"># 或安装指定 skill</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">prd</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">prd-to-spec</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">to-issues</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">review-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">understand</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">walkthrough</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">debug-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">retro-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">verify-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">ship-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">humanize-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">insight-diagram</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">refactor</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">modern-go</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">code-to-spec</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">smell</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">loop-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">to-design</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">graph</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">design-it</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">article-icons</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">--skill</span> <span class="value">listenhub-tts</span>
-
-<span class="comment"># 全局安装（所有项目可用）</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">-g</span>
-
-<span class="comment"># 安装到指定 agent</span>
-<span class="cmd">npx skills add smallnest/goal-workflow</span> <span class="flag">-a</span> <span class="value">claude-code</span></code></pre>
-
-      <h3>前置要求</h3>
-      <table>
-        <tr><th>工具</th><th>用途</th><th>安装</th></tr>
-        <tr><td><code class="inline-code">gh</code></td><td>GitHub CLI (Issue/PR 操作)</td><td><code class="inline-code">brew install gh && gh auth login</code></td></tr>
-        <tr><td><code class="inline-code">claude</code></td><td>Claude Code CLI</td><td><code class="inline-code">npm install -g @anthropic-ai/claude-code</code></td></tr>
-        <tr><td><code class="inline-code">npx</code></td><td>npm package runner</td><td>Node.js 自带</td></tr>
-      </table>
-
-      <div class="tip">
-        <strong>Tip：</strong>安装后在 Claude Code 中输入 <code class="inline-code">/prd</code>、<code class="inline-code">/prd-to-spec</code>、<code class="inline-code">/to-issues</code>、<code class="inline-code">/loop-it</code>、<code class="inline-code">/review-it</code>、<code class="inline-code">/ship-it</code>、<code class="inline-code">/refactor</code>、<code class="inline-code">/modern-go</code>、<code class="inline-code">/code-to-spec</code>、<code class="inline-code">/humanize-it</code>、<code class="inline-code">/insight-diagram</code>、<code class="inline-code">/smell</code>、<code class="inline-code">/to-design</code>、<code class="inline-code">/graph</code>、<code class="inline-code">/understand</code>、<code class="inline-code">/walkthrough</code>、<code class="inline-code">/debug-it</code>、<code class="inline-code">/retro-it</code>、<code class="inline-code">/verify-it</code>、<code class="inline-code">/design-it</code>、<code class="inline-code">/article-icons</code>、<code class="inline-code">/listenhub-tts</code> 即可直接调用对应技能。
-      </div>
-    </div>
-
-    <!-- Section 3: Workflow Overview -->
-    <div class="section" id="workflow">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>3. 工作流总览</h3>
-      </div>
-      <p>六步闭环，从需求到交付：</p>
-
-      <div style="text-align: center; margin: 1.5rem 0;">
-        <img src="workflow.png" alt="Goal Workflow Infographic" style="max-width: 100%; border-radius: 12px; border: 1px solid #E8E4DE; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-      </div>
-
-      <div class="flow-arrow">
-        <div class="flow-step">
-          <span class="step-num n1">1</span>
-          /prd
-        </div>
-        <span class="flow-connector">&rarr;</span>
-        <div class="flow-step">
-          <span class="step-num n5">1.5</span>
-          /prd-to-spec
-        </div>
-        <span class="flow-connector">&rarr;</span>
-        <div class="flow-step">
-          <span class="step-num n7">1.6</span>
-          /to-issues
-        </div>
-        <span class="flow-connector">&rarr;</span>
-        <div class="flow-step">
-          <span class="step-num n2">2</span>
-          /goal
-        </div>
-        <span class="flow-connector">&rarr;</span>
-        <div class="flow-step">
-          <span class="step-num n3">3</span>
-          /review-it
-        </div>
-        <span class="flow-connector">&rarr;</span>
-        <div class="flow-step">
-          <span class="step-num n4">4</span>
-          /ship-it
-        </div>
-      </div>
-
-      <div class="diagram-box">
-        <svg viewBox="0 0 1140 220" style="min-width: 1030px;">
+    <section id="workflow">
+      <h2>3. 端到端工作流与路径选择</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow v2 Architecture">
           <defs>
-            <pattern id="dots-flow" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="0.6" fill="#E0DCD6"/>
-            </pattern>
-            <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <path d="M0,0 L8,3 L0,6" fill="none" stroke="#C5C0BA" stroke-width="1.2"/>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A847C"/>
             </marker>
           </defs>
-          <rect width="100%" height="100%" fill="url(#dots-flow)" />
+          <!-- Row 1: Setup & Planning -->
+          <rect x="20" y="20" width="195" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
+          <text x="117" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+          <text x="117" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">一次初始化</text>
 
-          <!-- Step 1: /prd -->
-          <rect x="10" y="40" width="130" height="140" rx="10" fill="#FFF5F0" stroke="#D97757" stroke-width="1.5"/>
-          <text x="75" y="68" fill="#D97757" font-size="11" font-weight="700" text-anchor="middle">Step 1: /prd</text>
-          <text x="75" y="90" fill="#4A4540" font-size="9" text-anchor="middle">描述功能想法</text>
-          <text x="75" y="108" fill="#4A4540" font-size="9" text-anchor="middle">澄清问题</text>
-          <text x="75" y="126" fill="#4A4540" font-size="9" text-anchor="middle">生成 PRD</text>
-          <text x="75" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: PRD</text>
+          <line x1="215" y1="52" x2="250" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
 
-          <!-- Arrow 1→1.5 -->
-          <line x1="140" y1="110" x2="170" y2="110" stroke="#C5C0BA" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <rect x="255" y="20" width="175" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
+          <text x="342" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/prd</text>
+          <text x="342" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">决策树深挖</text>
 
-          <!-- Step 1.5: /prd-to-spec -->
-          <rect x="170" y="40" width="130" height="140" rx="10" fill="#FFF5F0" stroke="#D4A843" stroke-width="1.5" stroke-dasharray="4 2"/>
-          <text x="235" y="68" fill="#D4A843" font-size="11" font-weight="700" text-anchor="middle">1.5: /prd-to-spec</text>
-          <text x="235" y="90" fill="#4A4540" font-size="9" text-anchor="middle">读取 PRD</text>
-          <text x="235" y="108" fill="#4A4540" font-size="9" text-anchor="middle">技术澄清</text>
-          <text x="235" y="126" fill="#4A4540" font-size="9" text-anchor="middle">生成 SPEC</text>
-          <text x="235" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: SPEC (opt)</text>
+          <line x1="430" y1="52" x2="465" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
 
-          <!-- Arrow 1.5→1.6 -->
-          <line x1="300" y1="110" x2="330" y2="110" stroke="#C5C0BA" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <rect x="470" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <text x="567" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/spec</text>
+          <text x="567" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">契约 + 取舍 (可选)</text>
 
-          <!-- Step 1.6: /to-issues -->
-          <rect x="330" y="40" width="130" height="140" rx="10" fill="#FFF5F0" stroke="#E8624F" stroke-width="1.5"/>
-          <text x="395" y="68" fill="#E8624F" font-size="11" font-weight="700" text-anchor="middle">1.6: /to-issues</text>
-          <text x="395" y="90" fill="#4A4540" font-size="9" text-anchor="middle">读取 PRD/SPEC</text>
-          <text x="395" y="108" fill="#4A4540" font-size="9" text-anchor="middle">拆解 Issue</text>
-          <text x="395" y="126" fill="#4A4540" font-size="9" text-anchor="middle">创建卡片</text>
-          <text x="395" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: Issues</text>
+          <line x1="665" y1="52" x2="700" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
 
-          <!-- Arrow 1.6→2 -->
-          <line x1="460" y1="110" x2="490" y2="110" stroke="#C5C0BA" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <rect x="705" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
+          <text x="802" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/to-issues</text>
+          <text x="802" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">垂直切片 Issue</text>
 
-          <!-- Step 2: /goal -->
-          <rect x="490" y="40" width="130" height="140" rx="10" fill="#F5F8F6" stroke="#5B8A72" stroke-width="1.5"/>
-          <text x="555" y="68" fill="#5B8A72" font-size="11" font-weight="700" text-anchor="middle">Step 2: /goal</text>
-          <text x="555" y="90" fill="#4A4540" font-size="9" text-anchor="middle">选择 Issue</text>
-          <text x="555" y="108" fill="#4A4540" font-size="9" text-anchor="middle">端到端实现</text>
-          <text x="555" y="126" fill="#4A4540" font-size="9" text-anchor="middle">运行测试</text>
-          <text x="555" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: Code</text>
+          <!-- Connector down to Execution -->
+          <path d="M 802 84 L 802 108 L 310 108 L 310 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 310 108 L 117 108 L 117 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 310 108 L 515 108 L 515 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
 
-          <!-- Arrow 2→3 -->
-          <line x1="620" y1="110" x2="650" y2="110" stroke="#C5C0BA" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <!-- Row 2: Execution -> Review -> Ship -->
+          <rect x="20" y="135" width="195" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="117" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/implement-it</text>
+          <text x="117" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">单任务 TDD</text>
 
-          <!-- Step 3: /review-it -->
-          <rect x="650" y="40" width="130" height="140" rx="10" fill="#F5F3F8" stroke="#8B6F8A" stroke-width="1.5"/>
-          <text x="715" y="68" fill="#8B6F8A" font-size="11" font-weight="700" text-anchor="middle">Step 3: /review-it</text>
-          <text x="715" y="90" fill="#4A4540" font-size="9" text-anchor="middle">自动审查</text>
-          <text x="715" y="108" fill="#4A4540" font-size="9" text-anchor="middle">验证发现</text>
-          <text x="715" y="126" fill="#4A4540" font-size="9" text-anchor="middle">迭代修复</text>
-          <text x="715" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: ✓ Review</text>
+          <rect x="228" y="135" width="165" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="310" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/loop-it</text>
+          <text x="310" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">串行检查点</text>
 
-          <!-- Arrow 3→4 -->
-          <line x1="780" y1="110" x2="810" y2="110" stroke="#C5C0BA" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <rect x="406" y="135" width="218" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+          <text x="515" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/graph</text>
+          <text x="515" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">并发波次 → 集成支路</text>
 
-          <!-- Step 4: /ship-it -->
-          <rect x="810" y="40" width="130" height="140" rx="10" fill="#F0F4F8" stroke="#4A6FA5" stroke-width="1.5"/>
-          <text x="875" y="68" fill="#4A6FA5" font-size="11" font-weight="700" text-anchor="middle">Step 4: /ship-it</text>
-          <text x="875" y="90" fill="#4A4540" font-size="9" text-anchor="middle">Commit + Push</text>
-          <text x="875" y="108" fill="#4A4540" font-size="9" text-anchor="middle">Create PR</text>
-          <text x="875" y="126" fill="#4A4540" font-size="9" text-anchor="middle">Merge + Close</text>
-          <text x="875" y="150" fill="#8B8680" font-size="8" text-anchor="middle">Output: Shipped</text>
+          <line x1="624" y1="167" x2="652" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="657" y="135" width="130" height="64" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
+          <text x="722" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/review-it</text>
+          <text x="722" y="181" text-anchor="middle" font-size="11" fill="#3D7A5A">独立双轴 / 对抗实证</text>
+
+          <line x1="787" y1="167" x2="808" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="812" y="135" width="88" height="64" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
+          <text x="856" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/ship-it</text>
+          <text x="856" y="181" text-anchor="middle" font-size="10.5" fill="#2B6CB0">PR/MR + 总结</text>
+
+          <!-- Row 3: Companion bar -->
+          <rect x="20" y="226" width="880" height="84" rx="10" fill="#F6F4EE" stroke="#E0DBD3" stroke-width="1.2"/>
+          <text x="460" y="251" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6A64">工程配套工具箱（按需调用，不绑死主链）</text>
+          <text x="460" y="282" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1F1E1D">/debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough  ·  /understand  ·  /code-to-spec  ·  /smell  ·  /refactor</text>
         </svg>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>任务规模</th><th>推荐路径</th><th>隔离与合并方式</th></tr></thead>
+          <tbody>
+            <tr><td>单个小功能 / 单张 Issue（1 个上下文可完成）</td><td><code>/prd</code>（可选）→ <code>/implement-it</code> → <code>/ship-it</code></td><td>单功能分支，垂直 TDD + 独立 <code>/review-it</code></td></tr>
+            <tr><td>多个强耦合 Issue 需顺序推进</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/loop-it</code></td><td>串行逐单切换分支，<code>.loop-state.json</code> 断点续跑</td></tr>
+            <tr><td>多模块可并行开发的大型特性</td><td><code>/prd</code> → <code>/spec</code> → <code>/to-issues</code> → <code>/graph</code></td><td>波次内多 worktree 并发，屏障处依次合入<strong>单条集成支路</strong>，最后统一评审</td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <table>
-        <tr><th>步骤</th><th>命令</th><th>输入</th><th>输出</th></tr>
-        <tr>
-          <td><span class="badge badge-plan">1. 规划</span></td>
-          <td><code class="inline-code">/prd</code></td>
-          <td>功能描述 / 产品想法</td>
-          <td>PRD 文档 + Issue 卡片</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-plan">1.5 设计</span></td>
-          <td><code class="inline-code">/prd-to-spec</code></td>
-          <td>PRD 文档</td>
-          <td>技术 SPEC（可选）</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-plan">1.6 拆解</span></td>
-          <td><code class="inline-code">/to-issues</code></td>
-          <td>PRD / SPEC 文档</td>
-          <td>Issue 卡片</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-impl">2. 实现</span></td>
-          <td><code class="inline-code">/goal</code></td>
-          <td>一个 Issue 卡片</td>
-          <td>可运行的代码实现</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-review">3. 审查</span></td>
-          <td><code class="inline-code">/review-it</code></td>
-          <td>代码变更 (dirty / branch)</td>
-          <td>通过审查的干净代码</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-ship">4. 交付</span></td>
-          <td><code class="inline-code">/ship-it</code></td>
-          <td>已审查的代码</td>
-          <td>已合入的 PR + 已关闭的 Issue</td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- Section 4: /prd -->
-    <div class="section" id="step-prd">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>4. Step 1: /prd — 需求规划</h3>
-      </div>
-      <p>
-        <code class="inline-code">/prd</code> 将一个模糊的功能想法转化为结构化的产品需求文档，并拆解为可独立实施的 Issue 卡片。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/prd</span> <span class="value">给我们的任务管理系统加一个优先级功能</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">写PRD：</span><span class="value">用户注册功能，支持邮箱和手机号</span>
-<span class="cmd">需求分析：</span><span class="value">为 API 增加限流能力</span></code></pre>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>Agent 提出 3-5 个澄清问题（带字母选项，可快速回复 "1A, 2C, 3B"）</li>
-        <li>根据回答生成结构化 PRD（用户故事、功能需求、非目标、验收标准）</li>
-        <li>展示 PRD 供审阅，确认或调整</li>
-        <li>保存 PRD 到 <code class="inline-code">tasks/prd-[feature-name].md</code></li>
-        <li>拆解 PRD 为 Issue 列表，展示供确认</li>
-        <li>选择创建模式（GitHub / Local / Baidu iCafe）并创建 Issue</li>
-      </ul>
-
-      <h3>输出示例</h3>
-      <pre><code><span class="comment"># 生成的 Issue 列表</span>
-<span class="value">📋 Generated 4 Issues from PRD:</span>
-
-<span class="cmd">#1: Add priority field to database</span> <span class="flag">(backend, high)</span>
-<span class="cmd">#2: Display priority indicator</span> <span class="flag">(frontend, high)</span> <span class="comment">— depends on #1</span>
-<span class="cmd">#3: Add priority selector</span> <span class="flag">(frontend, medium)</span> <span class="comment">— depends on #1</span>
-<span class="cmd">#4: Filter tasks by priority</span> <span class="flag">(frontend, medium)</span> <span class="comment">— depends on #1, #2</span></code></pre>
-
-      <div class="tip">
-        <strong>Tip：</strong>每个 Issue 的粒度应该是一个 Agent 在单次会话中可以完成的工作量。如果一个 User Story 太大（5+ 验收标准或跨前后端），会自动拆分。
-      </div>
-    </div>
-
-    <!-- Section 5: /prd-to-spec -->
-    <div class="section" id="step-prd-to-spec">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>5. Step 1.5: /prd-to-spec — PRD 转技术方案</h3>
-      </div>
-      <p>
-        <code class="inline-code">/prd-to-spec</code> 将产品需求文档（PRD）转化为可实施的技术设计方案（SPEC）。PRD 说明"做什么"，SPEC 说明"怎么做"。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/prd-to-spec</span> <span class="value">tasks/prd-priority-system.md</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">需求转设计：</span><span class="value">将优先级 PRD 转为技术方案</span>
-<span class="cmd">技术方案：</span><span class="value">基于 prd-user-auth.md 生成 SPEC</span></code></pre>
-
-      <h3>PRD → SPEC 映射</h3>
-      <table>
-        <tr><th>PRD 元素</th><th>SPEC 章节</th><th>转化方式</th></tr>
-        <tr><td>User Stories</td><td>业务逻辑 + 测试映射</td><td>故事 → 算法 + 测试用例</td></tr>
-        <tr><td>Functional Requirements</td><td>API 设计 + 业务逻辑</td><td>FR → 端点 + 实现逻辑</td></tr>
-        <tr><td>Acceptance Criteria</td><td>测试策略</td><td>标准 → 具体测试场景</td></tr>
-        <tr><td>Non-Goals</td><td>开放问题</td><td>明确排除范围</td></tr>
-        <tr><td>Technical Considerations</td><td>架构 + 性能</td><td>约束 → 设计决策</td></tr>
-      </table>
-
-      <h3>SPEC 输出结构（11 章节）</h3>
-      <table>
-        <tr><th>#</th><th>章节</th><th>内容</th></tr>
-        <tr><td>1</td><td>Summary</td><td>覆盖范围、PRD 引用、设计决策摘要</td></tr>
-        <tr><td>2</td><td>Architecture</td><td>系统上下文、组件设计、文件结构</td></tr>
-        <tr><td>3</td><td>Data Model</td><td>Schema 变更、实体定义、迁移计划</td></tr>
-        <tr><td>4</td><td>API Design</td><td>端点表、请求响应 Schema、错误响应</td></tr>
-        <tr><td>5</td><td>Business Logic</td><td>核心算法、校验规则、状态机、边界情况</td></tr>
-        <tr><td>6</td><td>Error Handling</td><td>错误分类、重试策略、降级方案</td></tr>
-        <tr><td>7</td><td>Security</td><td>认证授权、输入校验、数据保护</td></tr>
-        <tr><td>8</td><td>Performance</td><td>预期负载、优化策略、数据库考量</td></tr>
-        <tr><td>9</td><td>Testing Strategy</td><td>单元/集成/E2E 测试 + 验收标准映射</td></tr>
-        <tr><td>10</td><td>Implementation Plan</td><td>实施阶段、Issue 映射、渐进交付</td></tr>
-        <tr><td>11</td><td>Open Questions & Risks</td><td>未决问题、技术风险、假设前提</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>定位 PRD 文件（自动扫描 tasks/ 或手动指定）</li>
-        <li>（可选）分析现有代码库：架构、技术栈、模式、约定（无代码库时跳过，从零提出架构）</li>
-        <li>提出 3-5 个技术澄清问题（带选项）</li>
-        <li>生成完整 SPEC 文档</li>
-        <li>展示供审阅，确认或迭代</li>
-        <li>保存到 <code class="inline-code">tasks/spec-[feature-name].md</code></li>
-      </ul>
-
-      <div class="note">
-        <strong>Note：</strong><code class="inline-code">/prd-to-spec</code> 是一个<strong>可选步骤</strong>。对于大多数中小型功能，PRD 中的 Functional Requirements 和 Acceptance Criteria 已经足够让 AI agent 在 <code class="inline-code">/goal</code> 阶段自主做出技术决策——agent 会自动分析代码库、理解架构、选择合适的实现路径，不需要一份预先写好的 SPEC。仅在以下场景才建议先跑 <code class="inline-code">/prd-to-spec</code>：
-        <ul class="step-list" style="margin-top: 0.5rem;">
-          <li>多人或多 agent 并行开发，需要共享技术约定</li>
-          <li>跨多个服务/模块的大型改动，架构决策影响面大</li>
-          <li>团队有合规或评审流程要求设计文档</li>
-          <li>PRD 写得较模糊，需要提前补足技术细节降低理解偏差</li>
+    <section id="core-spine">
+      <h2>4. 核心交付主链 (9)</h2>
+      <p>从项目初始化到代码合入的主干流程。若任务很小，可直接跳过中间环节从 <code>/implement-it</code> 起步。</p>
+      <article class="skill-doc" id="skill-goal-workflow-setup">
+        <div class="skill-head">
+          <div>
+            <h3><code>/goal-workflow-setup</code> — 仓库一次初始化：探测 Issue 平台、默认分支与构建/测试/Lint 命令</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/goal-workflow-setup/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>消除下游技能每次重复询问平台、分支和测试命令的摩擦。一次探测仓库并生成唯一工作流契约（<code>docs/agents/workflow.md</code>），同时在 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 写入紧凑指针。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/goal-workflow-setup</code>, <code>setup goal-workflow</code>, <code>初始化工作流</code>, <code>配置工作流</code></div>
+          <div><span class="meta-k">输入与产出：</span> 读取 git remote、默认分支、构建配置、<code>GLOSSARY.md</code>、<code>docs/adr/</code> → 写入 <code>docs/agents/workflow.md</code> 与 <code>## Goal Workflow</code> 指针</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>先探测代码库再提问，只确认无法自动推断的选择（Issue 平台、验证命令、是否 monorepo）。</li>
+          <li>原生支持 GitHub（<code>gh</code>）、GitLab（<code>glab</code>，含自建实例）和本地 Markdown（<code>.goal-workflow/issues/</code>）。</li>
+          <li>已有 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 时就地更新，绝不重复创建另一份。</li>
         </ul>
+        <pre><code>/goal-workflow-setup</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-prd">
+        <div class="skill-head">
+          <div>
+            <h3><code>/prd</code> — 决策树分轮追问生成 PRD（可选 <code>--strict</code> 启用 EARS + 契约式设计）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>将模糊想法转化为清晰、可验证的 PRD，强制包含可证伪验收标准与端到端测试用户故事，且在确认前绝不擅自写代码。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/prd</code>, <code>create a prd</code>, <code>写PRD</code>, <code>需求文档</code>, <code>--strict</code></div>
+          <div><span class="meta-k">输入与产出：</span> 需求描述 + 仓库探索 → <code>tasks/prd-&lt;feature&gt;.md</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>能从仓库看出来的事实由 Agent 自查，不拿现成事实反问用户。</li>
+          <li>按决策树 frontier 分轮追问真正需要人拍板的分叉，每题附带默认推荐项。</li>
+          <li>传入 <code>--strict</code> 或涉及高可靠场景时加载 <code>references/formal-spec.md</code>，启用 EARS 句式与契约式设计（前置/后置/不变式）。</li>
+        </ul>
+        <pre><code>/prd Add task priority filtering   # or: /prd --strict Payment idempotency</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-spec">
+        <div class="skill-head">
+          <div>
+            <h3><code>/spec</code> — 技术 SPEC 与设计取舍（含测试接缝、被放弃方案及兼容性代价）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/spec/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>合并原技术规格与 Go 风格设计提案：编码前一次锁定数据结构、接口契约、公共测试接缝（Test Seams）、被放弃的备选方案（Rationale）与兼容性迁移代价（Compatibility）。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/spec</code>, <code>prd-to-spec</code>, <code>to-design</code>, <code>技术方案</code>, <code>设计文档</code></div>
+          <div><span class="meta-k">输入与产出：</span> <code>tasks/prd-*.md</code> 或对话上下文 + 代码库扫描 → <code>tasks/spec-&lt;feature&gt;.md</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>先对齐 1–2 个最高层公共测试接缝（说明捕获与盲区），确认后再落盘。</li>
+          <li>契约正文不写易腐烂的源码行号；仅在原型精确编码了状态机/Schema 时内联关键片段。</li>
+          <li>有真实取舍时必须列出至少一个被放弃的方案及理由，不允许遗留 <code>TBD</code>。</li>
+        </ul>
+        <pre><code>/spec tasks/prd-priority-system.md</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-to-issues">
+        <div class="skill-head">
+          <div>
+            <h3><code>/to-issues</code> — 按垂直追踪弹切片拆解 Issue 并显式声明依赖边（GitHub/GitLab/Local）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/to-issues/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>把 PRD/SPEC 拆解为可独立演示的垂直切片（Tracer Bullets），每张卡片适配单个新鲜上下文窗口，并建立真实依赖边。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/to-issues</code>, <code>create issues</code>, <code>拆解issue</code>, <code>生成卡片</code></div>
+          <div><span class="meta-k">输入与产出：</span> <code>tasks/prd-*.md</code> / <code>tasks/spec-*.md</code> → GitHub（原生 <code>--blocked-by</code>）、GitLab 或 <code>.goal-workflow/issues/</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>禁止按技术层水平切分（全建表/全写接口）；每个 Issue 必须能回答「合入后能演示什么用户行为」。</li>
+          <li>前置重构（Prefactoring）排在最前；全仓机械重构走 expand → migrate → contract。</li>
+          <li>创建前强制让用户核对粒度、演示路径和 <code>Blocked by</code> 依赖边，按拓扑序先创建前置任务。</li>
+        </ul>
+        <pre><code>/to-issues tasks/spec-priority-system.md</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-implement-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/implement-it</code> — 单 Issue 接缝优先垂直 TDD 实现，完成后交由独立上下文评审</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/implement-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>端到端高质量交付单个 Issue 或小型需求：先定数据结构与测试接缝，再以红→绿垂直 TDD 切片推进，跑通构建/Lint/全量测试后移交独立上下文 <code>/review-it</code>。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/implement-it</code>, <code>implement-it</code>, <code>implement issue</code>, <code>实现issue</code></div>
+          <div><span class="meta-k">输入与产出：</span> Issue 编号/文件或 SPEC + <code>docs/agents/workflow.md</code> → 经过验证与独立评审的功能分支提交</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>禁止用内部 mock 或照抄实现逻辑的自证断言敷衍测试。</li>
+          <li>严禁在实现上下文自审放行；若当前宿主无法拉起独立评审子 Agent，明确报告 <code>BLOCKED: independent review</code>。</li>
+          <li>只提交本任务相关文件，默认不推送不合并。</li>
+        </ul>
+        <pre><code>/implement-it 42   # or: /implement-it .goal-workflow/issues/priority/01-schema.md</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-loop-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it</code> — 带检查点恢复的串行批处理循环（实现与评审均在独立新鲜上下文运行）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>按依赖拓扑序依次批量完成多个 Issue，每步状态落盘 <code>.loop-state.json</code> 支持断点恢复；每个 Issue 的实现与评审分别在全新子 Agent 上下文执行。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/loop-it</code>, <code>loop issues</code>, <code>批量实现</code>, <code>恢复循环</code></div>
+          <div><span class="meta-k">输入与产出：</span> 未关闭 Issue（GitHub / GitLab / Local）→ 功能分支提交 + <code>.loop-state.json</code> 检查点</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>同时兼容 GitHub 原生 <code>blockedBy</code> 与正文 <code>Blocked by:</code> / <code>Depends on:</code> / <code>Dependencies:</code> 语法。</li>
+          <li>实现子 Agent 与 <code>/review-it</code> 评审子 Agent 严格隔离，最多 2 轮修复。</li>
+          <li>默认停在已审查的功能分支提交（<code>done</code>），仅当用户明确要求交付时才执行 <code>/ship-it</code>。</li>
+        </ul>
+        <pre><code>/loop-it   # or: /loop-it --ship (if user explicitly asks to ship)</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-graph">
+        <div class="skill-head">
+          <div>
+            <h3><code>/graph</code> — 基于依赖图并发执行各波次并合入单条集成支路，最后统一独立评审</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>将任务/PRD/Issue 拆解成无环依赖图（DAG），按波次在独立 <code>git worktree</code> 中并发实现，在波次屏障处依次合入<strong>同一条集成支路</strong>并做集成测试，全波次结束后统一过独立评审。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/graph</code>, <code>task graph</code>, <code>parallel implement</code>, <code>并发实现</code>, <code>任务图</code></div>
+          <div><span class="meta-k">输入与产出：</span> PRD / SPEC / Issues → <code>.graph_state</code> + 实时看板 <code>graph.html</code> + 集成支路 <code>feat/&lt;task-slug&gt;</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>扇出前根据 <code>scope_hint</code> 自动识别同文件同逻辑冲突并插入软依赖边，避免并发相互覆盖。</li>
+          <li>不再让多个并发子 Agent 各自向 <code>main</code> 提 PR 撞车，统一合入单一集成支路并在波次屏障跑全量测试。</li>
+          <li>支持子 Agent 上报 <code>NEW_WORK:</code> 动态重排剩余波次；节点失败时自动阻塞其下游依赖。</li>
+        </ul>
+        <pre><code>/graph tasks/spec-auth.md</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-review-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/review-it</code> — 独立评审门禁：并行双轴审查（规范 vs 需求）+ 可选对抗实证 / <code>--strict</code></h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>独立质量门禁：默认并行拉起「规范审查（Standards）」与「需求核对（Spec）」两个新鲜子 Agent，并可按需切换 <code>--adversarial</code>（必须跑出真实复现才算发现）或 <code>--strict</code> 形式化追溯矩阵。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/review-it</code>, <code>code review</code>, <code>autoreview</code>, <code>--adversarial</code>, <code>--strict</code></div>
+          <div><span class="meta-k">输入与产出：</span> 工作区变更或 <code>&lt;base&gt;...HEAD</code> diff + 仓库规范 + 需求来源 → 分轴报告与 <code>CLEAN</code> / <code>BLOCKED</code> 结论</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>严禁自写自审放行；若无法拉起独立评审上下文则明确返回 <code>BLOCKED: independent review</code>。</li>
+          <li><code>## Standards</code> 与 <code>## Spec</code> 分开汇报、绝不混排打分，避免代码风格遮盖漏做需求。</li>
+          <li><code>--adversarial</code> 模式只保留经命令/失败测试实证的缺陷，其余猜测全部丢弃。</li>
+        </ul>
+        <pre><code>/review-it   # or: /review-it --adversarial   /review-it --strict</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-ship-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/ship-it</code> — 提交、创建 PR/MR（含实证与风险评估）、合入并回写 Issue 总结</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/ship-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>在 <code>/review-it</code> 通过后执行规范交付：仅暂存本任务文件、推送分支、创建带实证（Evidence）和门禁风险（Merge Danger）的 PR/MR、确认检查通过后合入，并在 Issue 回写结构化总结。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/ship-it</code>, <code>commit and merge</code>, <code>创建PR</code>, <code>合入</code>, <code>关闭issue</code></div>
+          <div><span class="meta-k">输入与产出：</span> 已评审功能分支 + Issue <code>#N</code> → 已合入 PR/MR + Issue 总结评论 + 切回干净默认分支</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>依据 <code>docs/agents/workflow.md</code> 自动适配 GitHub（<code>gh</code>）、GitLab 含自建（<code>glab</code>）与本地任务。</li>
+          <li>微小/纯文档改动自动省略空段落，拒绝形式主义模板。</li>
+          <li>合入后必在 Issue 回写核心变更、设计决策、偏离、权衡与待确认事项。</li>
+        </ul>
+        <pre><code>/ship-it #42</code></pre>
+      </article>
+    </section>
+
+    <section id="companions">
+      <h2>5. 工程配套技能 (8)</h2>
+      <p>围绕排障、端到端验证、复盘防呆、走查审阅与坏味道重构的独立工具，按需随时调用。</p>
+      <article class="skill-doc" id="skill-debug-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/debug-it</code> — 系统化 Bug 与性能退化诊断：红灯闭环 → 最小化 → 多假设 → 根因回归</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/debug-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>先建快速确定性红灯闭环并最小化复现，再提出 3–5 个可证伪假设逐一测量验证；同一前提连续两次修复失败立即推翻前提；只修根因不打掩耳盗铃补丁，最后锁定回归测试。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/debug-it</code>, <code>debug this</code>, <code>root cause</code>, <code>perf regression</code>, <code>排查 bug</code>, <code>根因定位</code></div>
+          <div><span class="meta-k">输入与产出：</span> 故障现象或性能退化 → 最小复现 + 根因修复 + 回归测试</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>未跑出稳定红灯复现命令前禁止盲目读源码猜修复。</li>
+          <li>临时探针统一打 <code>[DEBUG-&lt;4hex&gt;]</code> 标签并在收尾清理；所有引用输出先脱敏。</li>
+          <li>性能退化分支要求先定位真实瓶颈（CPU/I/O/锁/外部依赖/测试自身）再动代码。</li>
+        </ul>
+        <pre><code>/debug-it Checkout returns 500 when discount equals subtotal</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-verify-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/verify-it</code> — 生成并持续维护项目级 <code>verify-&lt;app&gt;</code> 端到端验证技能与特性地图</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/verify-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>扫描项目生成（Mode A）并长期实跑维护（Mode B）项目本地 <code>verify-&lt;app&gt;</code> 端到端验证技能，涵盖隔离启动、健康探针（Doctor）、用户视角特性地图与不删证据的清理流程。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/verify-it</code>, <code>create verification skill</code>, <code>audit verify skill</code>, <code>生成验证技能</code>, <code>维护验证技能</code></div>
+          <div><span class="meta-k">输入与产出：</span> 代码库探测 + 真实拉起实测 → <code>.claude/skills/verify-&lt;app&gt;/</code>（并登记到 <code>docs/agents/workflow.md</code>）</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>强制自证门禁：生成后必须实跑至少一条特征完整闭环并确认产物在清理后仍保留。</li>
+          <li>维护模式严禁修改业务代码，明确区分文档漂移、脚本故障与真实产品缺陷。</li>
+          <li>缺少前置条件时如实记录阻塞，绝不降格用例伪造通过。</li>
+        </ul>
+        <pre><code>/verify-it   # generate or audit verify-&lt;app&gt;</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-retro-it">
+        <div class="skill-head">
+          <div>
+            <h3><code>/retro-it</code> — 会话复盘与结构化防呆固化（架构/类型/Lint/测试优先于文档）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/retro-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>从对话记录与 git 历史中挖掘重复出现的工程失误与环境摩擦，按「架构边界 → 类型系统 → Lint/CI → 行为测试 → 文档」的最高杠杆层级提出固化方案，并清理失效冗余规则。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/retro-it</code>, <code>retrospective</code>, <code>复盘</code>, <code>沉淀规范</code>, <code>防呆固化</code></div>
+          <div><span class="meta-k">输入与产出：</span> 会话记录 + git 历史 + 工程配置 → 经确认的防呆规则/CI 检查 + 瘦身后的规则表</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>同一错误出现两次以上（或高代价故障）才归类固化，拒绝为一次性意外堆砌规则。</li>
+          <li>新增每条 Lint/CI 检查都必须用历史错误样本先失败、修复后通过来验证。</li>
+          <li>先删除失效缓存与空操作规则再做加法，新增检查命令同步更新 <code>docs/agents/workflow.md</code>。</li>
+        </ul>
+        <pre><code>/retro-it</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-walkthrough">
+        <div class="skill-head">
+          <div>
+            <h3><code>/walkthrough</code> — Phase-2 走查报告（先说人话、验证证据溯源标注、含目录侧栏 HTML）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/walkthrough/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>产出面向评审者的走查交付物（<code>.md</code> + 零依赖生成的带目录侧栏 <code>.html</code>）：先说人话讲清改动前后的变化，每条验证结论标注证据来源（<code>已实测</code> / <code>代码推断</code> / <code>未验证</code>），附部署前置顺序与影响半径。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/walkthrough</code>, <code>Phase 2 walkthrough</code>, <code>生成走查文档</code></div>
+          <div><span class="meta-k">输入与产出：</span> 分支变更 + 实测命令输出 → <code>tasks/walkthrough-&lt;feature&gt;.md</code> 与 <code>.html</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>「先说人话」段落严禁出现代码标识符，必须先用大白话讲清调用方/用户视角的改前与改后。</li>
+          <li>遇到基准测试集原本就红的用例，必须追溯到具体提交哈希，不得敷衍写「无关失败」。</li>
+          <li>内置 <code>scripts/md2html.py</code> 无需第三方库即可生成完整 HTML（若已装 <code>markdown</code> 包则自动增强）。</li>
+        </ul>
+        <pre><code>/walkthrough priority-system</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-understand">
+        <div class="skill-head">
+          <div>
+            <h3><code>/understand</code> — 将新生成的代码变更渲染为交互式双栏审阅网页（含伪代码/调用树视图）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/understand/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>用纯标准库 <code>understand.py</code> 扫描工作区或分支改动，为关键代码段补充对应需求与人话解释（可选展开伪代码与调用树），校验行号锚点后打开交互式审阅网页 <code>.understand/report.html</code>。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/understand</code>, <code>explain changes</code>, <code>解释一下新生成的代码</code>, <code>看看这次变更</code></div>
+          <div><span class="meta-k">输入与产出：</span> Git diff → <code>.understand/data.json</code> + <code>annotations.json</code> → <code>.understand/report.html</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>扫描时自动排除 <code>.understand/</code> 自身，二次 <code>scan</code> 智能保留已有注释并合入新增文件（支持 <code>--reset</code> 清空）。</li>
+          <li><code>render</code> 自动校验每条注释的 <code>side</code>/<code>start</code>/<code>end</code> 是否命中真实 hunk 行号并输出 <code>warnings</code>。</li>
+          <li>找不到真实需求出处时标为 <code>inferred: true</code>（前端显示「推测意图」），不伪造需求。</li>
+        </ul>
+        <pre><code>/understand   # or narrow scope: python3 understand.py scan --base HEAD~1</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-code-to-spec">
+        <div class="skill-head">
+          <div>
+            <h3><code>/code-to-spec</code> — 从现有项目代码逆向提炼贴合实际的规格文档</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/code-to-spec/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>从入口文件、路由、Schema、配置与测试断言出发，客观逆向提炼现有项目的规格文档（<code>docs/SPEC.md</code>），不轻信过期 README，不凭空编造意图。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/code-to-spec</code>, <code>reverse spec</code>, <code>逆向规格</code>, <code>生成规格文档</code></div>
+          <div><span class="meta-k">输入与产出：</span> 已有代码仓库（Overview / Standard / Deep 三档深度）→ <code>docs/SPEC.md</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>所有结论以实际代码为准，无法从源码/提交判断原因的内容统一收入 <code>Known Gaps &amp; Assumptions</code>。</li>
+          <li>描述接口契约与模块边界，不在规格文档中堆砌源码实现。</li>
+          <li>面对千文件以上大仓时从入口顺藤摸瓜，避免无意义全盘遍历。</li>
+        </ul>
+        <pre><code>/code-to-spec</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-smell">
+        <div class="skill-head">
+          <div>
+            <h3><code>/smell</code> — 上下文校验的架构坏味道、浅模块、复杂度热点与可观测性审计</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/smell/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>围绕高频变更热点或指定范围审计架构反模式、Ousterhout 浅模块、算法复杂度、关键链路可观测性缺口以及可选 MISRA 安全禁令；所有启发式信号必须经调用方与负载上下文校验后才升级为正式发现。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/smell</code>, <code>architecture smell</code>, <code>架构坏味道</code>, <code>代码坏味道</code>, <code>复杂度分析</code></div>
+          <div><span class="meta-k">输入与产出：</span> 代码库 / <code>git diff</code> → <code>tasks/smell-report-&lt;timestamp&gt;.md</code></div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>用「删除测试」识别无价值浅层透传封装；同一根因只记一条发现并归因到单个主原则，绝不重复刷数。</li>
+          <li>未经过实测/Profile 的静态复杂度信号单列为「待测量候选项」，不计入严重级别总数。</li>
+          <li>MISRA 安全规则仅在安全关键/确定性路径作为硬禁令，普通业务代码仅作建议。</li>
+        </ul>
+        <pre><code>/smell   # defaults to Hotspot-first on active repos</code></pre>
+      </article>
+      <article class="skill-doc" id="skill-refactor">
+        <div class="skill-head">
+          <div>
+            <h3><code>/refactor</code> — 特征测试护航的小步手术式重构（含反过度抽象检查）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/refactor/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>指导保持外部行为不变的手术式重构：无测试先补特征测试，动刀前用反过度抽象清单排查伪 DRY 与单实现接口，随后按「单步改动 → 编译 → 测试 → 提交」小步推进。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/refactor</code>, <code>重构</code>, <code>clean up</code>, <code>simplify</code></div>
+          <div><span class="meta-k">输入与产出：</span> 目标模块 + 特征测试基线 → 逐步验证的小粒度 <code>refactor:</code> 提交</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>严禁把功能改动和结构重构混在同一批操作里（先重构再改行为，或分开提交）。</li>
+          <li>动工前填写一张重构决策卡（主坏味道、证据、反过度抽象自检、基线验证方式）。</li>
+          <li>收尾清理因清晰命名而变得多余的注释以及无实际变体的单实现接口。</li>
+        </ul>
+        <pre><code>/refactor src/orders/pricing.ts</code></pre>
+      </article>
+    </section>
+
+    <section id="scenarios">
+      <h2>6. 典型实战场景</h2>
+      <div class="scenarios">
+        <div class="pillar">
+          <h4>场景 A：从零做一个中等复杂新功能</h4>
+          <p><code>/goal-workflow-setup</code> → <code>/prd</code>（澄清核心分叉）→ <code>/spec</code>（对齐测试接缝与取舍）→ <code>/to-issues</code> → <code>/loop-it</code> 或 <code>/graph</code> → <code>/walkthrough</code> → <code>/ship-it</code>。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 B：定位疑难 Bug 或性能退化</h4>
+          <p>直接运行 <code>/debug-it</code>（先造红灯复现与最小化样本，再列 3–5 个假设定位根因与真实瓶颈）→ <code>/review-it</code> → 若属同类反复踩坑，跑一次 <code>/retro-it</code> 固化进 CI/类型。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 C：接手陌生或历史遗留项目</h4>
+          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> 找出热点坏味道与浅模块 → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
+        </div>
+        <div class="pillar">
+          <h4>场景 D：快速审阅 AI 刚写完的一批改动</h4>
+          <p>运行 <code>/understand</code> 生成左侧文件树 + 右侧逐段需求/人话解释网页，重点确认标注为「推测意图」的改动，再决定是否运行 <code>/review-it --adversarial</code>。</p>
+        </div>
       </div>
+    </section>
+
+    <section id="faq">
+      <h2>7. 常见问题 (FAQ)</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>为什么 <code>/graph</code> 不让并发子 Agent 各自直接跑 <code>/ship-it</code>？</summary>
+          <p>多个并发分支同时向 <code>main</code> 发起 <code>gh pr merge</code> 会立刻撞上 branch out-of-date、CI 排队和半成品状态污染。v2.0 改为先在本地波次屏障处依次合入<strong>同一条集成支路</strong>并跑全量测试，全部波次完成后再统一做一次独立 <code>/review-it</code> 与交付。</p>
+        </details>
+        <details>
+          <summary>仓库没有联网或不能装 Python <code>markdown</code> 包时，<code>/walkthrough</code> 还能出 HTML 吗？</summary>
+          <p>可以。<code>skills/walkthrough/scripts/md2html.py</code> 内置纯标准库 Markdown + 目录渲染器，零外部依赖即可生成带左侧目录栏的完整 HTML；若环境已安装 <code>markdown</code> 库则自动切换使用。</p>
+        </details>
+        <details>
+          <summary>如何支持私有 GitLab 或无远程仓库的本地项目？</summary>
+          <p>在 <code>/goal-workflow-setup</code> 中选择 GitLab（记录自建域名到 <code>docs/agents/workflow.md</code>，配合 <code>glab</code> / <code>GITLAB_HOST</code>）或 Local 模式（将卡片存放在 <code>.goal-workflow/issues/&lt;feature&gt;/</code>）。</p>
+        </details>
+        <details>
+          <summary>为什么单文件严格限制在 160 行以内？</summary>
+          <p>过长的提示词会稀释关键约束、升高执行方差。仓库通过 <code>scripts/validate.py</code> 与 GitHub Actions CI 自动校验行数上限、引用链接有效性、禁用词及文档同步状态。</p>
+        </details>
+      </div>
+    </section>
+      <footer>由 <code>scripts/generate_docs.py</code> 从 <code>skills/*/SKILL.md</code> 与 <code>.claude-plugin/plugin.json</code> 自动生成 · <a href="https://github.com/smallnest/goal-workflow">GitHub 仓库</a></footer>
     </div>
-
-    <!-- Section 6: /to-issues -->
-    <div class="section" id="step-to-issues">
-      <div class="section-title">
-        <div class="section-dot coral"></div>
-        <h3>6. Step 1.6: /to-issues — 拆解 Issue 卡片</h3>
-      </div>
-      <p>
-        <code class="inline-code">/to-issues</code> 将 PRD 和/或 SPEC 拆解为<strong>垂直切片</strong>的可独立实施 Issue，并创建到你选择的平台。可独立使用，不需要先运行 <code class="inline-code">/prd</code>。
-      </p>
-
-      <div class="note">
-        <strong>核心原则：垂直切片，而非按层拆分。</strong>每个 Issue 是一条贯穿各层（schema + API + UI + 测试）的窄而完整的<em>可演示</em>路径，落地即可单独演示；而不是"后端一张卡、前端一张卡"。检验标准：<em>"完成后我能演示什么？"</em>——答案若是某一层而非一个行为，就要重新切。若整个改动放得下一个上下文窗口，则无需拆 Issue，直接 <code class="inline-code">/goal</code>。
-      </div>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/to-issues</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">创建issue：</span><span class="value">基于 prd-user-auth.md 创建 Issue</span>
-<span class="cmd">拆解issue：</span><span class="value">从 SPEC 拆解可实施的卡片</span>
-<span class="cmd">生成卡片：</span><span class="value">将 PRD 和 SPEC 一起拆成 Issue</span></code></pre>
-
-      <h3>输入来源</h3>
-      <table>
-        <tr><th>选项</th><th>说明</th></tr>
-        <tr><td>自动检测</td><td>扫描 <code class="inline-code">tasks/</code> 目录，列出可用的 PRD 和 SPEC</td></tr>
-        <tr><td>指定 PRD</td><td>只基于 PRD 的 User Stories 拆解</td></tr>
-        <tr><td>指定 SPEC</td><td>使用 SPEC 的 Issue Mapping 章节作为主指导</td></tr>
-        <tr><td>PRD + SPEC</td><td>（推荐）PRD 提供需求，SPEC 提供技术约定，Issue 最完整</td></tr>
-      </table>
-
-      <h3>创建平台</h3>
-      <table>
-        <tr><th>平台</th><th>工具</th><th>说明</th></tr>
-        <tr><td>GitHub</td><td><code class="inline-code">gh issue create</code></td><td>原生依赖边 <code class="inline-code">--blocked-by</code>、子 issue <code class="inline-code">--parent</code>（需 gh v2.94+）</td></tr>
-        <tr><td>Local</td><td>Markdown 文件</td><td>一 Issue 一文件、按依赖排序，存于 per-feature 目录</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>定位输入文件（自动检测或手动指定 PRD/SPEC）</li>
-        <li>先识别 prefactoring（"让改动变简单"的铺垫工作），排在最前</li>
-        <li>拆解为垂直切片 Issue，标注 <em>demo path</em> 与显式 <em>Blocked by</em> 依赖边，按依赖顺序编号</li>
-        <li>quiz 用户复核：粒度、依赖边、demo path 是否为行为而非某一层</li>
-        <li>选择创建平台（GitHub / Local）</li>
-        <li>阻塞者优先创建，逐条落地并输出汇总报告（含可立即开始的 frontier）</li>
-      </ul>
-
-      <div class="note">
-        <strong>可证伪的验收标准：</strong>每条验收标准都要能在起始 commit 上为红（fail）。宽范围机械重构（重命名列、改共享类型）走 <code class="inline-code">expand → migrate → contract</code> 序列，作为垂直切片规则的唯一例外。
-      </div>
-
-      <div class="note">
-        <strong>Note：</strong><code class="inline-code">/to-issues</code> 是从需求到实现的关键桥梁。它可以独立使用——即使你没有用 <code class="inline-code">/prd</code> 生成 PRD，只要有一个需求文档（甚至直接粘贴），就能拆出 Issue。
-      </div>
-    </div>
-
-    <!-- Section 7: /goal -->
-    <div class="section" id="step-goal">
-      <div class="section-title">
-        <div class="section-dot sage"></div>
-        <h3>7. Step 2: /goal — 功能实现</h3>
-      </div>
-      <p>
-        <code class="inline-code">/goal</code> 是 Claude Code 内置的目标驱动开发模式。选择一个 Issue 卡片，Agent 会理解验收标准并端到端实现。
-      </p>
-
-      <h3>使用方式</h3>
-      <pre><code><span class="comment"># Claude Code: 指定 GitHub Issue 编号</span>
-<span class="cmd">/goal</span> <span class="value">#42</span>
-
-<span class="comment"># Claude Code: 指定本地 Issue 文件</span>
-<span class="cmd">/goal</span> <span class="value">tasks/issues/issue-001-add-priority-field.md</span>
-
-<span class="comment"># Codex: 使用 --goal 参数</span>
-<span class="cmd">codex</span> <span class="flag">--goal</span> <span class="value">"Implement issue #42: Add priority field to database"</span></code></pre>
-
-      <h3>Agent 行为</h3>
-      <ul class="step-list">
-        <li>读取 Issue 描述和验收标准</li>
-        <li>分析代码库结构，理解上下文</li>
-        <li>编写实现代码</li>
-        <li>运行测试和类型检查</li>
-        <li>对 UI 变更在浏览器中验证</li>
-        <li>逐条确认验收标准满足</li>
-      </ul>
-
-      <div class="note">
-        <strong>Note：</strong><code class="inline-code">/goal</code> 是 Claude Code 的内置功能，不包含在本 skill 包中。它与本工作流天然配合——<code class="inline-code">/prd</code> 生成的 Issue 格式正是 <code class="inline-code">/goal</code> 所期望的输入。
-      </div>
-    </div>
-
-    <!-- Section 7: /review-it -->
-    <div class="section" id="step-review">
-      <div class="section-title">
-        <div class="section-dot plum"></div>
-        <h3>8. Step 3: /review-it — 代码审查</h3>
-      </div>
-      <p>
-        <code class="inline-code">/review-it</code> 在代码提交前进行自动化审查，发现潜在问题并迭代修复，直到审查通过。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 审查未提交的变更（默认模式）</span>
-<span class="cmd">/review-it</span>
-
-<span class="comment"># 审查整个分支 vs main</span>
-<span class="cmd">/review-it</span> <span class="value">--mode branch</span>
-
-<span class="comment"># 审查 + 测试并行执行</span>
-<span class="cmd">/review-it</span> <span class="value">--parallel-tests "npm test"</span></code></pre>
-
-      <h3>审查原则</h3>
-      <table>
-        <tr><th>原则</th><th>说明</th></tr>
-        <tr><td>Advisory</td><td>审查结果视为建议，不盲目应用</td></tr>
-        <tr><td>Verify</td><td>每个发现都通过读取真实代码路径验证</td></tr>
-        <tr><td>Reject noise</td><td>拒绝不切实际的边界情况、投机性风险、过度重构</td></tr>
-        <tr><td>Two-axis review</td><td>支持 Standards（代码规范）与 Spec（需求忠实度）独立双轴并行审查，防止互相掩盖</td></tr>
-        <tr><td>Adversarial proof</td><td>可选开启对抗实证模式（<code class="inline-code">--adversarial</code>）：只保留能通过真实运行命令证明的发现</td></tr>
-        <tr><td>Iterate</td><td>修复后重新审查，直到无可操作发现</td></tr>
-        <tr><td>Minimal</td><td>优先小修复，不做不必要的大重构</td></tr>
-      </table>
-
-      <h3>审查模式</h3>
-      <table>
-        <tr><th>工作树状态</th><th>模式</th><th>操作</th></tr>
-        <tr><td>有未提交变更</td><td>local</td><td>直接 <code class="inline-code">/review</code></td></tr>
-        <tr><td>已提交未推送</td><td>branch</td><td><code class="inline-code">git diff origin/main...HEAD</code> + review</td></tr>
-        <tr><td>已推送 / PR</td><td>branch</td><td>同上，自动检测 PR base</td></tr>
-        <tr><td>干净工作树</td><td>skip</td><td>无需审查</td></tr>
-      </table>
-
-      <div class="tip">
-        <strong>Tip：</strong><code class="inline-code">/review-it</code> 支持 Claude Code、Codex、OpenCode 和 DeepSeek TUI，会自动适配各 Agent 的审查命令。
-      </div>
-    </div>
-
-    <!-- Section 8: /ship-it -->
-    <div class="section" id="step-ship">
-      <div class="section-title">
-        <div class="section-dot blue"></div>
-        <h3>9. Step 4: /ship-it — 提交交付</h3>
-      </div>
-      <p>
-        <code class="inline-code">/ship-it</code> 是实现完成后的标准收尾流程：提交代码、创建 PR、合入、添加实现总结、关闭 Issue。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中调用</span>
-<span class="cmd">/ship-it</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">提交代码</span>
-<span class="cmd">创建PR并合入</span></code></pre>
-
-      <h3>完整流程</h3>
-      <pre><code><span class="comment"># Step 1: 提交代码（关联 Issue）</span>
-<span class="cmd">git add</span> <span class="value">&lt;related files&gt;</span>
-<span class="cmd">git commit -m</span> <span class="value">"Add priority field to database (#42)"</span>
-
-<span class="comment"># Step 2: 推送分支</span>
-<span class="cmd">git push -u origin</span> <span class="value">feat/issue-42-priority-field</span>
-
-<span class="comment"># Step 3: 创建 PR（body 包含 Closes #42，推荐附带 Evidence 与 Merge Danger）</span>
-<span class="cmd">gh pr create</span> <span class="flag">--title</span> <span class="value">"Add priority field"</span> \
-  <span class="flag">--body</span> <span class="value">"Closes #42 ..."</span>
-
-<span class="comment"># Step 4: 合入</span>
-<span class="cmd">gh pr merge</span> <span class="flag">--squash</span> <span class="flag">--delete-branch</span>
-
-<span class="comment"># Step 5: 关闭 Issue（如未自动关闭）</span>
-<span class="cmd">gh issue close</span> <span class="value">42</span> <span class="flag">--reason</span> <span class="value">completed</span></code></pre>
-
-      <h3>错误处理</h3>
-      <table>
-        <tr><th>场景</th><th>处理方式</th></tr>
-        <tr><td>CI checks 失败</td><td>查看失败原因，修复后追加 commit 推送</td></tr>
-        <tr><td>Merge conflict</td><td>Rebase origin/main，解决冲突后 force push</td></tr>
-        <tr><td>Branch protection</td><td>确认 required reviews 已满足</td></tr>
-        <tr><td>Issue 未自动关闭</td><td>确认 PR body 包含 <code class="inline-code">Closes #N</code>，或手动关闭</td></tr>
-      </table>
-
-      <div class="note">
-        <strong>Note：</strong><code class="inline-code">/ship-it</code> 依赖 <code class="inline-code">gh</code> CLI。确保已通过 <code class="inline-code">gh auth login</code> 完成认证。
-      </div>
-    </div>
-
-    <!-- Section 9: /humanize-it -->
-    <div class="section" id="step-humanize">
-      <div class="section-title">
-        <div class="section-dot amber"></div>
-        <h3>10. Bonus: /humanize-it — 去 AI 味改写</h3>
-      </div>
-      <p>
-        <code class="inline-code">/humanize-it</code> 对指定文档进行去 AI 味的改写。根据文档类型自动选择最合适的人性化策略，迭代改写直到效果达标。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/humanize-it</span> <span class="value">docs/architecture.md</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">去AI味：</span><span class="value">把这篇文档改成人话</span>
-<span class="cmd">降AIGC：</span><span class="value">humanize docs/blog-draft.md</span></code></pre>
-
-      <h3>子 Skill 能力矩阵</h3>
-      <table>
-        <tr><th>Skill</th><th>适用场景</th><th>改写风格</th></tr>
-        <tr><td><a href="https://github.com/op7418/Humanizer-zh" style="color: #D4A843; text-decoration: none;"><code class="inline-code">humanizer-zh</code></a></td><td>通用文本、博客、文案</td><td>自然、有温度、带观点</td></tr>
-        <tr><td><a href="https://github.com/sickn33/antigravity-awesome-skills/blob/main/plugins/antigravity-awesome-skills-claude/skills/humanize-chinese/SKILL.md" style="color: #D4A843; text-decoration: none;"><code class="inline-code">humanize-chinese</code></a></td><td>通用 + 学术 + 长文本</td><td>多风格（知乎/小红书/学术/文学等）</td></tr>
-        <tr><td><a href="https://github.com/luoling8192/technical-writing" style="color: #D4A843; text-decoration: none;"><code class="inline-code">technical-writing</code></a></td><td>技术文档、架构说明、评审稿</td><td>平实、严谨、可论证</td></tr>
-      </table>
-
-      <h3>自动策略选择</h3>
-      <table>
-        <tr><th>文档类型</th><th>优先策略顺序</th></tr>
-        <tr><td>技术文档</td><td><code class="inline-code">technical-writing</code> &rarr; <code class="inline-code">humanizer-zh</code> &rarr; <code class="inline-code">humanize-chinese</code></td></tr>
-        <tr><td>学术论文</td><td><code class="inline-code">humanize-chinese</code> (academic) &rarr; <code class="inline-code">humanizer-zh</code> &rarr; <code class="inline-code">technical-writing</code></td></tr>
-        <tr><td>通用文本</td><td><code class="inline-code">humanizer-zh</code> &rarr; <code class="inline-code">humanize-chinese</code> &rarr; <code class="inline-code">technical-writing</code></td></tr>
-        <tr><td>长文本 (≥1500字)</td><td><code class="inline-code">humanize-chinese</code> (longform) &rarr; <code class="inline-code">humanizer-zh</code> &rarr; <code class="inline-code">technical-writing</code></td></tr>
-      </table>
-
-      <h3>迭代机制</h3>
-      <ul class="step-list">
-        <li>自动检测文档类型，选择第一个改写 skill</li>
-        <li>改写后按 5 个维度评分（AI 痕迹去除 / 自然度 / 信息完整 / 风格一致 / 可读性）</li>
-        <li>评分 ≥ 80 分则通过，输出结果</li>
-        <li>不达标则切换到下一个 skill，在上次改写基础上继续优化</li>
-        <li>同一 skill 连续 3 次无提升则自动切换</li>
-        <li>所有 skill 用完一轮后从头开始新一轮组合</li>
-        <li>最多迭代 42 轮，输出当前最佳结果</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong>你可以在触发时指定偏好，如"保持学术风格"、"要更口语化"、"技术文档不要太随意"，改写时会优先选择对应的策略。
-      </div>
-    </div>
-
-    <!-- Section 11: /insight-diagram -->
-    <div class="section" id="step-diagram">
-      <div class="section-title">
-        <div class="section-dot violet"></div>
-        <h3>11. Bonus: /insight-diagram — UML 与架构图生成</h3>
-      </div>
-      <p>
-        <code class="inline-code">/insight-diagram</code> 为任意项目生成 UML 图、架构图和流程图。分析代码库后让用户选择要生成的图表类型，渲染为 HTML+SVG 并保存到 <code class="inline-code">docs/</code> 目录。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/insight-diagram</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">生成架构图：</span><span class="value">分析项目结构并生成架构图</span>
-<span class="cmd">画流程图：</span><span class="value">为这个模块绘制调用流程图</span>
-<span class="cmd">生成UML图：</span><span class="value">生成类图和时序图</span></code></pre>
-
-      <h3>支持的图表类型</h3>
-      <p>共支持 <strong>17 种</strong>图表类型，分为结构性图形和行为性图形两大类：</p>
-
-      <h3>结构性图形（静态）</h3>
-      <table>
-        <tr><th>编号</th><th>图表类型</th><th>关注点</th></tr>
-        <tr><td>1</td><td>系统架构图 ★</td><td>组件关系、全局视角（非UML，最常用）</td></tr>
-        <tr><td>2</td><td>类图</td><td>定义类、属性、操作及关系</td></tr>
-        <tr><td>3</td><td>对象图</td><td>特定时刻的对象实例及其关系</td></tr>
-        <tr><td>4</td><td>组件图</td><td>系统组件及其依赖关系</td></tr>
-        <tr><td>5</td><td>部署图</td><td>物理硬件、节点及软件部署</td></tr>
-        <tr><td>6</td><td>包图</td><td>将模型元素分组组织</td></tr>
-        <tr><td>7</td><td>复合结构图</td><td>类的内部结构</td></tr>
-        <tr><td>8</td><td>剖面图</td><td>扩展UML元模型、自定义构造型</td></tr>
-      </table>
-
-      <h3>行为性图形（动态）</h3>
-      <table>
-        <tr><th>编号</th><th>图表类型</th><th>关注点</th></tr>
-        <tr><td>9</td><td>流程图 ★</td><td>主流程与分支（非UML，最常用）</td></tr>
-        <tr><td>10</td><td>用例图</td><td>从用户角度展示系统功能</td></tr>
-        <tr><td>11</td><td>活动图</td><td>过程的流程或步骤</td></tr>
-        <tr><td>12</td><td>状态机图</td><td>对象生命周期的状态变迁</td></tr>
-        <tr><td>13</td><td>序列图</td><td>按时间顺序展示对象间交互</td></tr>
-        <tr><td>14</td><td>通信图</td><td>侧重于对象间的组织关系</td></tr>
-        <tr><td>15</td><td>定时图</td><td>侧重于状态变化的时间约束</td></tr>
-        <tr><td>16</td><td>交互概览图</td><td>结合活动图和时序图</td></tr>
-        <tr><td>17</td><td>泳道图</td><td>跨组件/角色职责流程（活动图变体）</td></tr>
-      </table>
-      <p style="font-size:0.6875rem;color:#8B8680;margin-top:0.25rem;">★ 标注为最常用的图表类型。默认推荐组合：架构图 + 序列图 + 流程图。</p>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>分析项目代码库，识别关键组件和依赖关系</li>
-        <li>展示可选的图表类型列表，用户选择需要生成的类型</li>
-        <li>使用 <a href="https://github.com/Cocoon-AI/architecture-diagram-generator" style="color: #7C5CBF; text-decoration: none;">architecture-diagram</a> skill 渲染为 HTML+SVG</li>
-        <li>保存输出到 <code class="inline-code">docs/</code> 目录</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong>你可以在触发时指定关注范围，如"只看 <code class="inline-code">src/services/</code> 目录"、"重点分析数据库层"，生成结果会更聚焦。
-      </div>
-    </div>
-
-    <!-- Section 12: Refactor -->
-    <div class="section" id="step-refactor">
-      <div class="section-title">
-        <div class="section-dot coral"></div>
-        <h3>12. Bonus: /refactor — 专家级代码重构</h3>
-      </div>
-      <p>
-        <code class="inline-code">/refactor</code> 基于 Martin Fowler《重构》第 2 版的完整目录，提供专家级代码重构能力。通过识别代码坏味道并应用经过验证的重构手法，在不改变外部行为的前提下改善代码的可维护性、可读性和结构。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/refactor</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">重构：</span><span class="value">重构 UserManager 类，它太大了</span>
-<span class="cmd">code smell：</span><span class="value">这个函数有 Feature Envy，修复它</span>
-<span class="cmd">extract method：</span><span class="value">把这个长方法拆分成更小的函数</span></code></pre>
-
-      <h3>代码坏味道目录</h3>
-      <p>共识别 <strong>22 种</strong>代码坏味道，按五大类别组织：</p>
-
-      <table>
-        <tr><th>类别</th><th>坏味道</th><th>主要重构手法</th></tr>
-        <tr><td rowspan="5"><strong>臃肿类</strong></td><td>过长方法</td><td>Extract Method, Replace Temp with Query</td></tr>
-        <tr><td>过大的类</td><td>Extract Class, Extract Subclass</td></tr>
-        <tr><td>基本类型偏执</td><td>Replace Data Value with Object</td></tr>
-        <tr><td>过长参数列表</td><td>Introduce Parameter Object</td></tr>
-        <tr><td>数据泥团</td><td>Extract Class</td></tr>
-        <tr><td rowspan="4"><strong>OO 滥用类</strong></td><td>Switch 语句</td><td>Replace Conditional with Polymorphism</td></tr>
-        <tr><td>临时字段</td><td>Extract Class, Introduce Null Object</td></tr>
-        <tr><td>被拒绝的遗赠</td><td>Replace Inheritance with Delegation</td></tr>
-        <tr><td>异曲同工的类</td><td>Rename Method, Extract Superclass</td></tr>
-        <tr><td rowspan="3"><strong>变更阻碍类</strong></td><td>发散式变化</td><td>Extract Class</td></tr>
-        <tr><td>霰弹式修改</td><td>Move Method, Move Field</td></tr>
-        <tr><td>平行继承体系</td><td>Move Method, Move Field</td></tr>
-        <tr><td rowspan="6"><strong>冗余类</strong></td><td>注释（代码自说明）</td><td>Extract Method, Rename Variable</td></tr>
-        <tr><td>重复代码</td><td>Extract Method, Pull Up Method</td></tr>
-        <tr><td>冗赘类</td><td>Inline Class, Collapse Hierarchy</td></tr>
-        <tr><td>纯数据类</td><td>Move Method, Encapsulate Field</td></tr>
-        <tr><td>死代码</td><td>删除（Git 历史有记录）</td></tr>
-        <tr><td>夸夸其谈未来性</td><td>Inline Class, Remove Parameter</td></tr>
-        <tr><td rowspan="5"><strong>耦合类</strong></td><td>依恋情节</td><td>Move Method</td></tr>
-        <tr><td>狎昵关系</td><td>Move Method, Move Field</td></tr>
-        <tr><td>消息链</td><td>Hide Delegate</td></tr>
-        <tr><td>中间人</td><td>Remove Middle Man</td></tr>
-        <tr><td>不完美的库类</td><td>Introduce Foreign Method</td></tr>
-      </table>
-
-      <h3>重构手法目录</h3>
-      <p><strong>40+ 种</strong>重构手法，分 6 大类，每种附带机械步骤和对比示例：</p>
-
-      <table>
-        <tr><th>类别</th><th>手法数</th><th>代表性手法</th></tr>
-        <tr><td>组合方法</td><td>9</td><td>Extract Method, Inline Method, Extract Variable, Replace Temp with Query, Substitute Algorithm</td></tr>
-        <tr><td>移动特性</td><td>7</td><td>Move Method, Move Field, Extract Class, Inline Class, Hide Delegate</td></tr>
-        <tr><td>组织数据</td><td>13</td><td>Replace Data Value with Object, Encapsulate Field, Replace Type Code with Subclasses, Replace Magic Number</td></tr>
-        <tr><td>简化条件</td><td>8</td><td>Decompose Conditional, Guard Clauses, Replace Conditional with Polymorphism, Introduce Null Object</td></tr>
-        <tr><td>方法调用</td><td>13</td><td>Rename Method, Separate Query from Modifier, Introduce Parameter Object, Replace Error Code with Exception</td></tr>
-        <tr><td>泛化</td><td>9</td><td>Pull Up Method, Push Down Method, Extract Interface, Form Template Method, Replace Inheritance with Delegation</td></tr>
-      </table>
-
-      <h3>安全协议</h3>
-      <ul class="step-list">
-        <li><strong>准备阶段：</strong>编写特征测试 → 提交当前状态 → 创建重构分支</li>
-        <li><strong>每一步：</strong>一次仅做一处变更 → 编译通过 → 所有测试通过 → 提交</li>
-        <li><strong>验证阶段：</strong>全部测试通过 → 手动冒烟测试 → 自审 diff → 最终提交</li>
-        <li><strong>铁律：</strong>不改变外部行为，不混杂功能变更，每一步都有测试保障</li>
-      </ul>
-
-      <h3>语言专属指南</h3>
-      <table>
-        <tr><th>语言</th><th>核心建议</th></tr>
-        <tr><td>Java</td><td>final 局部变量、IDE 自动重构、Records、Sealed Classes</td></tr>
-        <tr><td>TypeScript</td><td>解构减少参数、const 优先、Union Types 替代类型码、?. 消除 null 检查</td></tr>
-        <tr><td>Python</td><td>Type Hints、dataclasses、@property、Context Managers</td></tr>
-        <tr><td>Go</td><td>小接口、命名返回值、表格驱动测试、early returns 消除嵌套</td></tr>
-        <tr><td>Rust</td><td>Result/Option 替代错误码和 null、Pattern Matching、From trait、Derive macros</td></tr>
-      </table>
-
-      <div class="tip">
-        <strong>Tip：</strong>每次重构只需告诉 AI "这个类的这个坏味道，请用对应的重构手法修复"，AI 会按安全协议逐步执行，每步提交。
-      </div>
-    </div>
-
-    <!-- Section 13: Modern-Go -->
-    <div class="section" id="step-modern-go">
-      <div class="section-title">
-        <div class="section-dot teal"></div>
-        <h3>13. Bonus: /modern-go — Go 代码现代化改造</h3>
-      </div>
-      <p>
-        <code class="inline-code">/modern-go</code> 自动将 Go 代码升级为现代写法和 API，类似 <code class="inline-code">go fix</code>。扫描 <code class="inline-code">go.mod</code> 检测 Go 版本，对 Go 源文件批量应用版本适配的转换规则，覆盖从 Go 1.0 到 1.26+ 的 35+ 条规则。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/modern-go</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">modernize：</span><span class="value">现代化改造这个项目的 Go 代码</span>
-<span class="cmd">升级Go代码：</span><span class="value">更新到 Go 1.22 的写法</span>
-<span class="cmd">gofix：</span><span class="value">扫描 pkg/ 目录并应用转换</span></code></pre>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>读取 <code class="inline-code">go.mod</code> 获取 Go 版本</li>
-        <li>在目标范围内（指定文件/目录/整个项目）查找 <code class="inline-code">.go</code> 文件</li>
-        <li>逐个文件扫描 "Before" 模式，应用所有版本 ≤ 项目版本的转换</li>
-        <li>每条转换附带简洁对照表和代码示例（before/after）</li>
-        <li>编辑完成后运行 <code class="inline-code">goimports -w</code> 清理 import</li>
-        <li>输出改造报告：文件数、应用转换数、已跳过的规则</li>
-      </ul>
-
-      <h3>转换规则目录（按 Go 版本）</h3>
-      <table>
-        <tr><th>版本</th><th>规则</th><th>示例（Before → After）</th></tr>
-        <tr><td>1.0+</td><td><code class="inline-code">time.Since</code></td><td><code class="inline-code">time.Now().Sub(start)</code> → <code class="inline-code">time.Since(start)</code></td></tr>
-        <tr><td>1.8+</td><td><code class="inline-code">time.Until</code></td><td><code class="inline-code">deadline.Sub(time.Now())</code> → <code class="inline-code">time.Until(deadline)</code></td></tr>
-        <tr><td>1.10+</td><td><code class="inline-code">strings.Builder</code></td><td>循环内 <code class="inline-code">s += item</code> → <code class="inline-code">strings.Builder</code></td></tr>
-        <tr><td>1.13+</td><td><code class="inline-code">errors.Is</code></td><td><code class="inline-code">err == io.EOF</code> → <code class="inline-code">errors.Is(err, io.EOF)</code></td></tr>
-        <tr><td>1.18+</td><td><code class="inline-code">any</code>, <code class="inline-code">strings.Cut</code>, <code class="inline-code">bytes.Cut</code></td><td><code class="inline-code">interface{}</code> → <code class="inline-code">any</code>, Index+切片 → Cut</td></tr>
-        <tr><td>1.19+</td><td><code class="inline-code">fmt.Appendf</code>, 类型安全原子操作</td><td><code class="inline-code">append(buf, fmt.Sprintf(...)...)</code> → <code class="inline-code">fmt.Appendf</code></td></tr>
-        <tr><td>1.20+</td><td><code class="inline-code">strings.Clone</code>, <code class="inline-code">CutPrefix/CutSuffix</code>, <code class="inline-code">errors.Join</code></td><td><code class="inline-code">string([]byte(s))</code> → <code class="inline-code">strings.Clone(s)</code></td></tr>
-        <tr><td>1.21+</td><td><code class="inline-code">min</code>/<code class="inline-code">max</code>, <code class="inline-code">clear</code>, <code class="inline-code">slices</code>/<code class="inline-code">maps</code> 包</td><td>手动循环 → <code class="inline-code">slices.Contains</code>, <code class="inline-code">maps.Clone</code> 等</td></tr>
-        <tr><td>1.22+</td><td>range over int, <code class="inline-code">cmp.Or</code>, <code class="inline-code">reflect.TypeFor</code></td><td><code class="inline-code">for i:=0;i&lt;n;i++</code> → <code class="inline-code">for i:=range n</code></td></tr>
-        <tr><td>1.23+</td><td>迭代器 helpers, <code class="inline-code">SplitSeq/FieldsSeq</code></td><td><code class="inline-code">for _,p:=range strings.Split(s,sep)</code> → <code class="inline-code">SplitSeq</code></td></tr>
-        <tr><td>1.24+</td><td><code class="inline-code">t.Context()</code>, <code class="inline-code">omitzero</code>, <code class="inline-code">b.Loop()</code></td><td>测试中 <code class="inline-code">context.Background()</code> → <code class="inline-code">t.Context()</code></td></tr>
-        <tr><td>1.25+</td><td><code class="inline-code">wg.Go()</code></td><td><code class="inline-code">wg.Add(1); go func(){defer wg.Done();fn()}()</code> → <code class="inline-code">wg.Go(fn)</code></td></tr>
-        <tr><td>1.26+</td><td><code class="inline-code">new(expr)</code>, <code class="inline-code">errors.AsType</code></td><td><code class="inline-code">v:=42; &amp;v</code> → <code class="inline-code">new(42)</code></td></tr>
-      </table>
-
-      <h3>安全规则</h3>
-      <ul class="step-list">
-        <li><code class="inline-code">omitzero</code> 仅建议不自动应用（可能改变 JSON 序列化行为）</li>
-        <li><code class="inline-code">SplitSeq</code> 仅在循环体不需要索引或完整切片时应用</li>
-        <li><code class="inline-code">strings.Builder</code> 仅当拼接发生在循环内时应用</li>
-        <li>每次转换若需要新 import，自动添加并运行 <code class="inline-code">goimports</code> 清理</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong>可以在触发时指定范围，如 <code class="inline-code">/modern-go pkg/</code> 仅改造 <code class="inline-code">pkg/</code> 目录，或 <code class="inline-code">/modern-go main.go</code> 仅改造单个文件。
-      </div>
-    </div>
-
-    <!-- Section 14: /code-to-spec -->
-    <div class="section" id="step-code-to-spec">
-      <div class="section-title">
-        <div class="section-dot sage"></div>
-        <h3>14. Bonus: /code-to-spec — 逆向生成规格文档</h3>
-      </div>
-      <p>
-        <code class="inline-code">/code-to-spec</code> 分析一个既有项目的代码、配置、测试和结构，反向生成一份完整的 SPEC（规格）文档。输出可用于重建项目、新人入职或对比实际实现与预期设计。
-      </p>
-
-      <h3>触发方式</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/code-to-spec</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">生成设计文档：</span><span class="value">分析当前项目并生成 SPEC</span>
-<span class="cmd">reverse spec：</span><span class="value">逆向工程这个项目的规格</span>
-<span class="cmd">生成规格文档：</span><span class="value">为 src/ 目录生成技术规格</span></code></pre>
-
-      <h3>分析深度</h3>
-      <table>
-        <tr><th>级别</th><th>内容</th><th>适用场景</th></tr>
-        <tr><td>Overview</td><td>架构 + 技术栈 + 核心功能</td><td>快速了解项目，~5 分钟</td></tr>
-        <tr><td>Standard（默认）</td><td>+ API 合约 + 数据模型 + 配置 + 依赖</td><td>全面理解项目</td></tr>
-        <tr><td>Deep</td><td>+ 内部模块交互 + 错误处理 + 测试覆盖</td><td>准备重构或重写</td></tr>
-      </table>
-
-      <h3>SPEC 文档结构（12 章节）</h3>
-      <table>
-        <tr><th>#</th><th>章节</th><th>内容</th></tr>
-        <tr><td>1</td><td>Overview</td><td>目的、核心功能、架构风格</td></tr>
-        <tr><td>2</td><td>Tech Stack</td><td>语言、框架、数据库、构建、测试、部署</td></tr>
-        <tr><td>3</td><td>Project Structure</td><td>目录树 + 各目录职责注释</td></tr>
-        <tr><td>4</td><td>Data Model</td><td>核心实体、字段、关系、状态流转</td></tr>
-        <tr><td>5</td><td>API Surface</td><td>端点/命令/函数表 + 请求响应 Schema</td></tr>
-        <tr><td>6</td><td>Configuration</td><td>环境变量、配置文件、Feature Flags</td></tr>
-        <tr><td>7</td><td>External Dependencies</td><td>第三方服务、基础设施、失败影响</td></tr>
-        <tr><td>8</td><td>Business Rules</td><td>不变量、校验规则、业务逻辑约束</td></tr>
-        <tr><td>9</td><td>Non-Functional</td><td>性能、安全、错误处理模式</td></tr>
-        <tr><td>10</td><td>Testing Strategy</td><td>测试框架、覆盖模式</td></tr>
-        <tr><td>11</td><td>Known Gaps</td><td>不确定项、假设、无测试区域</td></tr>
-        <tr><td>12</td><td>Appendix</td><td>依赖图、本地环境搭建步骤</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>确认分析范围（整个仓库 / 指定目录 / 特定方面）和深度级别</li>
-        <li>扫描项目：识别入口点、目录结构、依赖图、API 路由、数据模型</li>
-        <li>提取业务规则：从校验函数、Guard Clauses、测试断言中推导</li>
-        <li>合成生成 12 章节 SPEC 文档</li>
-        <li>展示供审阅，根据反馈迭代调整</li>
-        <li>保存到 <code class="inline-code">docs/SPEC.md</code> 或用户指定位置</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong>对于大型项目（>500 文件），建议先用 Overview 深度快速了解全貌，再对感兴趣的模块用 Deep 深度分析。
-      </div>
-    </div>
-
-    <!-- Section 17: /smell -->
-    <div class="section" id="step-smell">
-      <div class="section-title">
-        <div class="section-dot gold"></div>
-        <h3>15. Bonus: /smell — 架构坏味道检测</h3>
-      </div>
-      <p>
-        <code class="inline-code">/smell</code> 分析代码库中的架构反模式、代码坏味道和算法复杂度热点。输出详细的 Markdown 报告，包含严重级别、证据和重构路线图。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/smell</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">代码坏味道检测：</span><span class="value">找出代码坏味道</span>
-<span class="cmd">架构审计：</span><span class="value">检测架构反模式</span>
-<span class="cmd">复杂度扫描：</span><span class="value">分析代码复杂度</span></code></pre>
-
-      <h3>检测类别（8 大类，50+ 坏味道）</h3>
-      <table>
-        <tr><th>类别</th><th>示例</th></tr>
-        <tr><td>架构</td><td>大泥球、分布式单体、贫血模型、CQRS 滥用、层边界违反</td></tr>
-        <tr><td>耦合</td><td>循环依赖、内容耦合、公共耦合（全局状态）、印记耦合</td></tr>
-        <tr><td>内聚</td><td>上帝对象、霰弹式修改、依恋情结、数据泥团</td></tr>
-        <tr><td>设计</td><td>抽象泄露、静态粘连、服务定位器滥用、SOLID 违反</td></tr>
-        <tr><td>代码</td><td>重复代码、长方法、基本类型偏执、魔数、死代码</td></tr>
-        <tr><td>测试</td><td>零测试覆盖、测试-实现耦合、不稳定测试</td></tr>
-        <tr><td>命名</td><td>模糊命名、命名不一致</td></tr>
-        <tr><td>复杂度</td><td>嵌套循环 (O(n²))、N+1 查询、重复线性扫描、循环内排序、渲染重复计算</td></tr>
-        <tr><td>模块深度</td><td>浅模块 / 透传包装层、碎片化局部性、单实现投机性接缝（支持 Deletion Test 与 git 热点优先扫描）</td></tr>
-      </table>
-
-      <h3>报告结构</h3>
-      <ul class="step-list">
-        <li>执行摘要与整体健康评估</li>
-        <li>检测到的架构风格 vs. 期望风格</li>
-        <li>按严重级别分类的发现（严重 / 警告 / 建议）</li>
-        <li>依赖图分析与模块健康评分卡</li>
-        <li>8 大类坏味道分布统计</li>
-        <li>重构路线图（立即可做 / 短期 / 长期）</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong>快速检查时可指定"仅严重"模式。范围可选全项目、指定模块或仅最近变更文件。
-      </div>
-    </div>
-
-    <!-- Section 18: /loop-it -->
-    <div class="section" id="step-loop-it">
-      <div class="section-title">
-        <div class="section-dot plum"></div>
-        <h3>16. Bonus: /loop-it — 自动化 Issue 批量实现循环</h3>
-      </div>
-      <p>
-        <code class="inline-code">/loop-it</code> 获取所有打开的 GitHub Issue，解析依赖顺序，并通过完整流水线（<code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code>）逐个实现。进度持久化到 <code class="inline-code">.loop-state.json</code>，崩溃或中断后可从断点恢复。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/loop-it</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">批量实现: </span><span class="value">实现所有issue</span>
-<span class="cmd">循环实现: </span><span class="value">批量实现</span>
-<span class="cmd">恢复循环: </span><span class="value">resume loop</span></code></pre>
-
-      <h3>核心特性</h3>
-      <ul class="step-list">
-        <li><strong>前置检查</strong> — 验证 gh 认证、git 状态、远程可达性、工作树清洁度</li>
-        <li><strong>依赖拓扑排序</strong> — 解析 Issue 正文中的依赖关系，按拓扑顺序处理</li>
-        <li><strong>检查点恢复</strong> — 每次状态变更写入 <code class="inline-code">.loop-state.json</code>，崩溃后可断点续传</li>
-        <li><strong>结构化错误恢复</strong> — 10 类错误（构建、测试、lint、合并冲突、CI、认证、限流等），每类有独立恢复策略和重试上限</li>
-        <li><strong>分支卫生</strong> — 每个 Issue 独立分支 <code class="inline-code">feat/issue-N-desc</code>，ship 后清理，失败分支保留</li>
-        <li><strong>依赖阻塞</strong> — 依赖的 Issue 未 shipped 时自动跳过并标记 blocked</li>
-        <li><strong>进度可观测</strong> — 每个 Issue 后输出结构化进度（已交付/跳过/阻塞/失败/剩余）</li>
-      </ul>
-
-      <h3>流水线集成</h3>
-      <pre><code><span class="comment"># 从 PRD 到代码交付的完整流水线</span>
-<span class="cmd">/prd</span> → <span class="cmd">/prd-to-spec</span> → <span class="cmd">/to-issues</span> → <span class="cmd">/loop-it</span>
-                                               │
-                                               └→ (<span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/ship-it</span>) × N 个 Issue</code></pre>
-
-      <div style="text-align: center; margin: 1rem 0;">
-        <img src="images/loop-it.png" alt="Loop-it Pipeline" style="max-width: 100%; border-radius: 12px; border: 1px solid #E8E4DE; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-      </div>
-
-      <div class="tip">
-        <strong>提示：</strong>将 <code class="inline-code">.loop-state.json</code> 添加到 <code class="inline-code">.gitignore</code>。如果循环崩溃，再次运行 <code class="inline-code">/loop-it</code> 即可检测状态文件并恢复。
-      </div>
-    </div>
-
-    <!-- Section 18: /to-design -->
-    <div class="section" id="step-to-design">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>17. Bonus: /to-design — PRD 转设计文档</h3>
-      </div>
-      <p>
-        <code class="inline-code">/to-design</code> 把一份 PRD（或一个粗略想法）转化为 <strong>设计文档（design doc）</strong>，文风借鉴 Go 官方提案：朴素的语言、具体的示例，以及最重要的——诚实地交代<strong>为什么选这个方案而不是别的</strong>。
-      </p>
-
-      <div class="note">
-        <strong>它和 /prd-to-spec 有什么区别？</strong>SPEC 是给工程师照着实现的<strong>实现契约</strong>（表结构、接口、Schema）；设计文档是一份<strong>决策文档</strong>——它论证一个方向、把取舍摆上桌面，让团队在动手写代码前先就同一套事实达成共识。问题是"应该怎么建、为什么"时产出设计文档；问题是"给我精确的实现契约"时产出 SPEC。两者可串联：先 <code class="inline-code">/to-design</code> 定方向，再 <code class="inline-code">/prd-to-spec</code> 落契约。
-      </div>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/to-design</span> <span class="value">tasks/prd-priority-system.md</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">生成设计文档：</span><span class="value">为优先级系统写一份 design doc</span>
-<span class="cmd">prd转设计文档：</span><span class="value">基于 prd-user-auth.md</span></code></pre>
-
-      <h3>什么时候用</h3>
-      <ul class="step-list">
-        <li>已有 PRD，但在动手前需要先决定<strong>怎么建</strong></li>
-        <li>方案有真实取舍，希望把它们记录下来供讨论</li>
-        <li>改动有风险、破坏性强或难以回退（设计文档会提前逼出兼容性讨论）</li>
-        <li>多人需要在工作分散开之前就方向达成一致</li>
-        <li>想留下一份"为什么选 X、否决 Y"的持久记录——即使方案最终被否决</li>
-      </ul>
-
-      <h3>设计文档结构（源自 5 篇 Go 官方提案）</h3>
-      <table>
-        <tr><th>章节</th><th>作用</th></tr>
-        <tr><td>Abstract / 摘要</td><td>一段话讲完全文，并埋入最重要的那个承诺（如向后兼容）</td></tr>
-        <tr><td>Background / 背景</td><td>用具体例子或真实 bug 代码讲清"痛在哪"，量化而非堆形容词</td></tr>
-        <tr><td>Design / 设计</td><td>主体。声明 + 示例 + 边界三件套，从简到繁渐进式教学</td></tr>
-        <tr><td>Rationale / 取舍</td><td><strong>最关键章节</strong>：主动列出被放弃的备选方案及放弃原因</td></tr>
-        <tr><td>Compatibility / 兼容性</td><td>凡破坏性变更正面承认，诚实列出代价与渐进迁移路径</td></tr>
-        <tr><td>Implementation / 实现</td><td>用数据和工具支撑"可落地"，而非空喊"风险可控"</td></tr>
-        <tr><td>Appendix / 附录</td><td>（可选）完整 API、端到端示例、FAQ</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>定位输入（PRD 文件 / Issue 链接 / 直接粘贴 / 仅描述想法）</li>
-        <li>（可选）扫描代码库：现有模式、约束、可引用的真实痛点代码</li>
-        <li>找出真正的"决策分叉点"，提 3-5 个澄清问题</li>
-        <li>按 Go 提案风格生成设计文档</li>
-        <li>展示供审阅，重点看 Rationale 与 Compatibility</li>
-        <li>保存到 <code class="inline-code">tasks/design-[feature-name].md</code></li>
-      </ul>
-
-      <div class="tip">
-        <strong>提示：</strong>设计文档的价值不取决于方案是否通过，而取决于它是否让讨论建立在<strong>同一套事实和取舍</strong>之上。即便方案被否决，把"这条路为什么走不通"记录下来本身就是高价值产物。
-      </div>
-    </div>
-
-    <!-- Section 19: /graph -->
-    <div class="section" id="step-graph">
-      <div class="section-title">
-        <div class="section-dot plum"></div>
-        <h3>18. Bonus: /graph — 任务图并发实现</h3>
-      </div>
-      <p>
-        <code class="inline-code">/graph</code> 把一个任务（或 PRD / SPEC / Issue 集合）转化为<strong>有向无环图（DAG）</strong>，按依赖关系分层为若干<strong>超步（wave）</strong>，然后对每一层中相互独立的节点<strong>并发实现</strong>：每个节点由一个 subagent 在<strong>独立的 git worktree</strong> 中完整跑一遍 <code class="inline-code">/goal</code> → <code class="inline-code">/review-it</code> → <code class="inline-code">/ship-it</code> 流水线，层与层之间用<strong>栅栏（fan-in barrier）</strong>汇聚结果并动态重规划下一层。
-      </p>
-
-      <div class="note">
-        <strong>它和 /loop-it 有什么区别？</strong><code class="inline-code">/loop-it</code> 是<strong>严格串行</strong>的——单个 worktree，一次处理一个 Issue；<code class="inline-code">/graph</code> 是它的<strong>并行版本</strong>——把同一层里所有独立节点一次性 fan-out 出去并发实现。当 DAG 中存在真正的并行度（相互独立的子系统）时用 <code class="inline-code">/graph</code>；当节点大量共享文件或必须串行保证安全时用 <code class="inline-code">/loop-it</code>。
-      </div>
-
-      <p>设计思想借鉴了当下热议的 <strong>graph engineering</strong>、<strong>LangGraph</strong> 的 StateGraph / Pregel-BSP 超步模型，以及 Claude dynamic workflow 的动态编排理念。</p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/graph</span> <span class="value">tasks/prd-url-shortener.md</span>
-
-<span class="comment"># 或使用触发词</span>
-<span class="cmd">并发实现：</span><span class="value">把这些 issue 变成任务图并行实现</span>
-<span class="cmd">任务图：</span><span class="value">build a graph 并发跑</span></code></pre>
-
-      <h3>核心概念（借自 LangGraph / graph engineering）</h3>
-      <table>
-        <tr><th>概念</th><th>含义</th></tr>
-        <tr><td>节点 Node</td><td>一个可独立实现的工作单元（一个 issue / 子任务）</td></tr>
-        <tr><td>边 Edge</td><td>依赖关系：<code class="inline-code">B 依赖 A</code> → 边 <code class="inline-code">A → B</code></td></tr>
-        <tr><td>超步 / 波次 Wave</td><td>依赖已全部满足的一组节点——并发执行</td></tr>
-        <tr><td>Fan-out</td><td>为当前波次的每个节点派发一个 subagent</td></tr>
-        <tr><td>Fan-in（栅栏）</td><td>等待本波<strong>全部</strong>节点完成，再开始下一波</td></tr>
-        <tr><td>状态通道</td><td><code class="inline-code">.graph_state</code>——波次之间共享的检查点，可断点恢复</td></tr>
-        <tr><td>实时看板</td><td><code class="inline-code">graph.html</code>——Claude 浅色风格仪表盘，每次检查点从 <code class="inline-code">.graph_state</code> 重新渲染</td></tr>
-        <tr><td>动态重规划</td><td>一波结束后，若冒出新工作/新依赖则修订图</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li><strong>拆解为节点</strong> — 复用 <code class="inline-code">/to-issues</code> 规则，每个节点含标题、依赖、验收条件、类型、scope_hint（预计触碰的文件）</li>
-        <li><strong>构建 DAG 并校验</strong> — 检测环（按 id 打破）、悬空依赖、scope 冲突</li>
-        <li><strong>拓扑分层</strong> — Kahn 算法分层为若干 wave；同波内改动同一逻辑的节点串行到下一波</li>
-        <li><strong>渲染图并确认</strong> — 输出分层计划 + Mermaid 图，等用户确认后才 fan-out</li>
-        <li><strong>逐波执行</strong> — fan-out（一个响应内派发多个 subagent = 并发）→ fan-in 栅栏 → 汇聚、更新状态、动态重规划</li>
-      </ul>
-
-      <h3>核心特性</h3>
-      <ul class="step-list">
-        <li><strong>Worktree 隔离（强制）</strong> — 每个节点独占一个 git worktree，并行编辑互不污染工作树</li>
-        <li><strong>Fan-in 栅栏（强制）</strong> — 上一波全部节点合入前，下一波不启动（BSP 语义）</li>
-        <li><strong>scope 冲突串行化</strong> — 无依赖但改同一逻辑的节点自动分到不同波次；共享的"接线文件"（router/main）例外，不因此串行全图</li>
-        <li><strong>动态重规划</strong> — subagent 通过 <code class="inline-code">NEW_WORK:</code> 行上报新工作，栅栏处修订图并重新分层</li>
-        <li><strong>失败阻塞下游</strong> — 某节点失败则其所有依赖节点标记 blocked 并跳过</li>
-        <li><strong>断点恢复</strong> — 每波写入 <code class="inline-code">.graph_state</code>，崩溃后按波边界恢复；同时重新渲染 <code class="inline-code">graph.html</code>（浏览器打开后每 5s 自动刷新，实时跟踪波次、节点状态与进度）</li>
-        <li><strong>并发上限</strong> — 默认 3–4 个并发 subagent，避免限流与合并冲突</li>
-      </ul>
-
-      <h3>并发执行图</h3>
-      <pre><code><span class="comment"># 每波：fan-out → fan-in 栅栏</span>
-Wave 0 (并发×3):  #1 建表   #2 缓存层   #3 日志工具
-Wave 1 (并发×2):  #4 API (依赖 #1)   #5 CLI (依赖 #2)
-Wave 2 (并发×1):  #6 集成 (依赖 #4,#5)
-
-<span class="comment"># 每个节点在自己的 worktree 内：</span>
-inline <span class="cmd">/goal</span> → <span class="cmd">/review-it</span> → <span class="cmd">/ship-it</span></code></pre>
-
-      <h3>流水线集成</h3>
-      <pre><code><span class="cmd">/prd</span> → <span class="cmd">/prd-to-spec</span> → <span class="cmd">/to-issues</span> ┬→ <span class="cmd">/loop-it</span>  <span class="comment"># 串行：一次一个节点</span>
-                                        └→ <span class="cmd">/graph</span>    <span class="comment"># 并行：整波一起跑</span></code></pre>
-
-      <div class="tip">
-        <strong>提示：</strong>把 <code class="inline-code">.graph_state</code> 和 <code class="inline-code">graph.html</code> 加入 <code class="inline-code">.gitignore</code>。派发 subagent 必须在<strong>同一个响应</strong>内发出多个调用才是并发——分成多个响应会退化为串行。
-      </div>
-    </div>
-
-    <!-- Section 20: /understand -->
-    <div class="section" id="step-understand">
-      <div class="section-title">
-        <div class="section-dot coral"></div>
-        <h3>19. Bonus: /understand — 交互式变更审阅</h3>
-      </div>
-      <p>
-        <code class="inline-code">/understand</code> 把你刚生成的改动（通常是 AI 写的）变成一个单文件、可交互的审阅网页，帮你在审查或交付前真正吃透这次改了什么。它扫描仓库里未提交 / 分支变更，生成一个 Claude 浅色主题的两栏页面：左侧是按真实项目布局排列的变更文件树，右侧是所选文件的语法高亮 diff，并在右侧边栏逐段给出<strong>相关单位需求</strong>与<strong>代码解释</strong>。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在 Claude Code 中直接输入</span>
-<span class="cmd">/understand</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">review 这次改动：</span><span class="value">解释一下这批新生成的代码</span>
-<span class="cmd">解释代码：</span><span class="value">带我过一遍刚生成的变更</span></code></pre>
-
-      <h3>页面构成</h3>
-      <table>
-        <tr><th>区域</th><th>内容</th></tr>
-        <tr><td>左侧文件树</td><td>按真实项目结构列出变更文件，含每文件 +/− 行数与 A/M/D/R 状态。该栏<strong>宽度可拖动调整</strong>（双击分隔条恢复默认）。</td></tr>
-        <tr><td>右侧 diff</td><td>语法高亮 diff，增删与未变更代码明显区分，行号为文件真实行号。</td></tr>
-        <tr><td>右侧边栏</td><td>逐段卡片：对应单位需求（推测时标灰色「推测意图」）+ 大白话代码解释；点击可定位并高亮闪动对应代码行。</td></tr>
-      </table>
-
-      <h3>工作流程</h3>
-      <ul class="step-list">
-        <li>扫描变更：已提交(base..HEAD) + 已暂存 + 未暂存 + 未跟踪新文件，基线为与主分支的 merge-base</li>
-        <li>Agent 通读每处改动，再逐段撰写需求 + 解释注释</li>
-        <li>渲染出单文件 <code class="inline-code">.understand/report.html</code> 并在浏览器打开</li>
-      </ul>
-
-      <h3>定位</h3>
-      <p>
-        <code class="inline-code">/understand</code> 是 <code class="inline-code">/review-it</code> 的理解型搭档：<code class="inline-code">/review-it</code> 负责发现并修复问题，<code class="inline-code">/understand</code> 则帮你在决定采纳前，看清新生成代码背后的意图与理由。
-      </p>
-
-      <div class="tip">
-        <strong>Tip：</strong><code class="inline-code">.understand/</code> 是产物目录，建议加入 <code class="inline-code">.gitignore</code> 以免误提交。解释与需求始终以中文产出。
-      </div>
-    </div>
-
-    <!-- Section 21: /walkthrough -->
-    <div class="section" id="step-walkthrough">
-      <div class="section-title">
-        <div class="section-dot rose"></div>
-        <h3>20. Bonus: /walkthrough — Phase-2 走查文档</h3>
-      </div>
-      <p>
-        <code class="inline-code">/walkthrough</code> 产出 Phase-2 走查文档（借鉴 Google Antigravity 的 walkthrough plan）：当实现与验证都完成后，它生成一个 Markdown 文件，让你快速掌握<strong>改了什么</strong>、<strong>什么已被验证可用</strong>，并在合入前用 Git 做一次<strong>暂存检查（staging-check）</strong>。默认保存到 <code class="inline-code">tasks/walkthrough-[feature].md</code>。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 直接在 Claude Code 中输入</span>
-<span class="cmd">/walkthrough</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">Walkthrough: </span><span class="value">为这次改动生成 Phase-2 走查文档</span>
-<span class="cmd">生成走查文档</span></code></pre>
-
-      <h3>四个板块</h3>
-      <table>
-        <tr><th>板块</th><th>内容</th></tr>
-        <tr><td>变更摘要（Change Summary）</td><td>用人类语言高层描述本次重构、新增组件或页面，面向没看过代码的人。</td></tr>
-        <tr><td>验证步骤（Verification Steps）</td><td>成功跑通的终端命令与单元测试，以及自动化浏览器测试结果（打开应用、点击走查演示路径、逐场景通过/失败）。</td></tr>
-        <tr><td>可视化证明（Visual Proof）</td><td>浏览器测试中截取的截图或录屏，直接内嵌进文件（base64 data URI），随处可渲染。</td></tr>
-        <tr><td>评审门禁（Review Gate）</td><td>最终 <code class="inline-code">git status</code> / <code class="inline-code">git diff --stat</code>、一份可直接粘贴的 PR 描述，以及合入前逐项勾选的清单。</td></tr>
-      </table>
-
-      <h3>工作方式</h3>
-      <ul class="step-list">
-        <li>从分支 / Issue / tasks/ 中的 PRD 确定变更范围</li>
-        <li>通读 diff，写出变更摘要</li>
-        <li>跑测试与浏览器走查，记录真实输出与截图</li>
-        <li>保存 <code class="inline-code">tasks/walkthrough-[feature].md</code> 并呈现评审门禁</li>
-      </ul>
-
-      <h3>定位</h3>
-      <p>
-        <code class="inline-code">/walkthrough</code> 是 <code class="inline-code">/ship-it</code> 之前的最后一道检查点：<code class="inline-code">/goal</code> 负责实现、<code class="inline-code">/review-it</code> 负责修复，它负责沉淀「证据 + 评审门禁」，让合入成为一次有意的、分步的决策，而不是盲目的提交。
-      </p>
-
-      <div class="tip">
-        <strong>Tip：</strong>走查文档是快照——生成后若改动代码，请在交付前重新生成，确保证明与证据仍然真实。未验证的工作一律标注为未验证，绝不冒充已验证。
-      </div>
-    </div>
-
-    <!-- Section 22: /debug-it -->
-    <div class="section" id="step-debug-it">
-      <div class="section-title">
-        <div class="section-dot coral"></div>
-        <h3>21. Bonus: /debug-it — 系统化 Bug 诊断与根因修复</h3>
-      </div>
-      <p>
-        <code class="inline-code">/debug-it</code> 针对疑难 Bug、间歇性故障与性能退化提供 6 阶段门控排错纪律：在没有<strong>快速、确定性、必红</strong>的反馈命令前严禁直接读代码猜原因，并强制用真实运行输出证明修复。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 直接在 Claude Code 中输入</span>
-<span class="cmd">/debug-it</span> <span class="value">空闲时滚动条每隔 750ms 就会漂移，请先复现再修</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">排查 bug / 根因定位 / 性能退化排查</span></code></pre>
-
-      <h3>六阶段闭环</h3>
-      <table>
-        <tr><th>阶段</th><th>核心动作</th></tr>
-        <tr><td>1. 反馈闭环</td><td>按 10 级梯队构造必红信号（单测 → HTTP → CLI → 浏览器 → Trace 回放 → 压测 / <code class="inline-code">git bisect</code> → HITL 脚本）</td></tr>
-        <tr><td>2. 复现最小化</td><td>确认命中用户真实症状，逐项削减无关条件直到每个元素都必不可少</td></tr>
-        <tr><td>3. 多假设排序</td><td>先列 3–5 个可证伪预测再动手测，避免单一假设锚定偏差</td></tr>
-        <tr><td>4. 插桩与测量</td><td>单变量验证，临时日志统一加 <code class="inline-code">[DEBUG-xxxx]</code> 前缀；性能问题先建基准再定位</td></tr>
-        <tr><td>5. 根因与回归测试</td><td>两击推翻前提铁律 + 禁止用防御性空判断掩盖非法状态；先写红灯测试再修</td></tr>
-        <tr><td>6. 实证与清理</td><td>重跑原始未裁剪复现命令并贴出脱敏输出，清理所有调试探针</td></tr>
-      </table>
-
-      <div class="tip">
-        <strong>Tip：</strong>所有命令输出与日志引用均会先将密钥替换为 <code class="inline-code">&lt;REDACTED&gt;</code>；当连续两次基于同一前提的修复失败时，必须停下直接验证该前提本身是否成立。
-      </div>
-    </div>
-
-    <!-- Section 23: /retro-it -->
-    <div class="section" id="step-retro-it">
-      <div class="section-title">
-        <div class="section-dot sage"></div>
-        <h3>22. Bonus: /retro-it — 会话复盘与防呆固化</h3>
-      </div>
-      <p>
-        <code class="inline-code">/retro-it</code> 从近期会话纠正、Git 提交/回滚与 Review 评论中挖掘重复错误类与 Agent 环境摩擦，并按杠杆由高到低将规则固化进工程结构，让下一个 Agent 想犯错也犯不了。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 在会话结束或反复纠正 AI 后调用</span>
-<span class="cmd">/retro-it</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">复盘这次会话，把反复犯的错固化成护栏</span></code></pre>
-
-      <h3>五级固化阶梯（优先选最高层）</h3>
-      <ul class="step-list">
-        <li><strong>架构消除：</strong>单一状态所有者、隐藏内部实现、删除旧模式避免 Agent 误抄</li>
-        <li><strong>类型约束：</strong>用领域类型与穷举检查让非法状态无法通过编译</li>
-        <li><strong>确定性 Lint / Hook / CI：</strong>报错信息直接指出正确替代文件或函数</li>
-        <li><strong>行为测试：</strong>在公共接缝断言可观测行为</li>
-        <li><strong>文档与规则（兜底）：</strong>仅保留必须靠人工判断的准则，并在 <code class="inline-code">CLAUDE.md</code> 维护「规则 ↔ 强制手段」对照表</li>
-      </ul>
-
-      <div class="tip">
-        <strong>Tip：</strong><code class="inline-code">/retro-it</code> 先呈报方案并等待你确认再改代码或配置文件，且每条新增自动检查都必须先在真实历史错例上验证能失败才保留。
-      </div>
-    </div>
-
-    <!-- Section 24: /verify-it -->
-    <div class="section" id="step-verify-it">
-      <div class="section-title">
-        <div class="section-dot teal"></div>
-        <h3>23. Bonus: /verify-it — 项目验证技能生成与维护</h3>
-      </div>
-      <p>
-        <code class="inline-code">/verify-it</code> 自动“访谈”当前代码库，在项目内生成专属的 <code class="inline-code">verify-&lt;app&gt;</code> 验证技能与用户视角特性地图（<code class="inline-code">features/</code>），并支持后续增量校准以防止验证脚本随代码演进失效。
-      </p>
-
-      <h3>如何调用</h3>
-      <pre><code><span class="comment"># 首次为项目生成验证技能，或后续校准现有验证技能</span>
-<span class="cmd">/verify-it</span>
-
-<span class="comment"># 或使用触发短语</span>
-<span class="cmd">生成验证技能 / 维护验证技能 / 端到端验证脚手架</span></code></pre>
-
-      <h3>两种工作模式</h3>
-      <table>
-        <tr><th>模式</th><th>核心能力</th></tr>
-        <tr><td>生成模式（首次）</td><td>自动识别 Web / CLI / API 启动、Doctor 健康检查、稳定驱动句柄与隔离清理，并现场跑通至少 1 条真实路径且确认证据在清理后仍保留</td></tr>
-        <tr><td>维护模式（校准）</td><td>并发派只读子 Agent 核对每个特性文件与源码的偏差，再串行实跑全部特性，区分文档漂移、驱动缺口与真实产品缺陷</td></tr>
-      </table>
-
-      <div class="tip">
-        <strong>Tip：</strong>生成的 <code class="inline-code">verify-&lt;app&gt;</code> 可直接作为 <code class="inline-code">/walkthrough</code> 的可重复证据采集底座，避免每次走查都从零摸索启动与测试命令。
-      </div>
-    </div>
-
-    <!-- Section 24: Platforms -->
-    <div class="section" id="platforms">
-      <div class="section-title">
-        <div class="section-dot slate"></div>
-        <h3>24. 支持的平台</h3>
-      </div>
-      <p>Goal Workflow 的技能可在多个 AI Coding Agent 中使用：</p>
-
-      <table>
-        <tr><th>Agent</th><th>/prd</th><th>/prd-to-spec</th><th>/to-issues</th><th>/goal</th><th>/review-it</th><th>/ship-it</th><th>/loop-it</th><th>/refactor</th><th>/modern-go</th><th>/code-to-spec</th><th>/smell</th><th>/humanize-it</th><th>/insight-diagram</th><th>/to-design</th><th>/graph</th><th>/understand</th><th>/walkthrough</th><th>/debug-it</th><th>/retro-it</th><th>/verify-it</th></tr>
-        <tr><td>Claude Code</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (内置)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>Codex</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (--goal)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>OpenCode</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-        <tr><td>DeepSeek TUI</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>—</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
-      </table>
-
-      <h3>Issue 创建平台</h3>
-      <table>
-        <tr><th>平台</th><th>工具</th><th>说明</th></tr>
-        <tr><td>GitHub</td><td><code class="inline-code">gh issue create</code></td><td>需要 gh CLI 认证</td></tr>
-        <tr><td>Local</td><td>Markdown 文件</td><td>保存到本地目录</td></tr>
-        <tr><td>Baidu iCafe</td><td><code class="inline-code">icafe-cli</code></td><td>需要 iCafe 空间参数</td></tr>
-      </table>
-    </div>
-
-    <!-- Section 25: FAQ -->
-    <div class="section" id="faq">
-      <div class="section-title">
-        <div class="section-dot terracotta"></div>
-        <h3>25. FAQ</h3>
-      </div>
-
-      <h3>Q: 必须按顺序使用所有步骤吗？</h3>
-      <p>不必。每个 Skill 都是独立的，可以单独使用。比如你已经有 Issue 了，可以直接从 <code class="inline-code">/goal</code> 开始；代码已经写好，可以直接用 <code class="inline-code">/review-it</code> 审查。但完整走一遍流程能获得最好的效果。</p>
-
-      <h3>Q: /goal 是哪里来的？为什么没有在 skills 目录中？</h3>
-      <p><code class="inline-code">/goal</code> 是 Claude Code 的内置功能，不需要额外安装。本工作流的 <code class="inline-code">/prd</code> 生成的 Issue 格式与 <code class="inline-code">/goal</code> 的期望输入完全匹配。</p>
-
-      <h3>Q: 可以在非 GitHub 项目中使用吗？</h3>
-      <p>可以。<code class="inline-code">/prd</code> 支持将 Issue 保存为本地 Markdown 文件或创建到百度 iCafe。<code class="inline-code">/review-it</code> 只需要本地 git 仓库。<code class="inline-code">/ship-it</code> 目前依赖 GitHub（<code class="inline-code">gh</code> CLI）。</p>
-
-      <h3>Q: /review-it 和手动 code review 的区别？</h3>
-      <p><code class="inline-code">/review-it</code> 是自动化的自查（self-review），在提交前发现明显问题。它不替代团队 code review，而是在 PR 创建前提升代码质量，减少 reviewer 需要指出的低级问题。</p>
-
-      <h3>Q: Issue 粒度应该多大？</h3>
-      <p>每个 Issue 应该是一个 Agent 在单次会话中可以完成的工作量——通常是 1-3 个文件的变更，有明确的验收标准。<code class="inline-code">/prd</code> 会自动按这个粒度拆解，但你可以在确认前调整。</p>
-
-      <h3>Q: 如何在 Codex 中使用？</h3>
-      <p>通过 <code class="inline-code">npx skills add</code> 安装时选择 <code class="inline-code">-a codex</code>。在 Codex 中使用 <code class="inline-code">codex --goal "..."</code> 替代 <code class="inline-code">/goal</code>，<code class="inline-code">/review-it</code> 在各 Agent 中通用。</p>
-
-      <h3>Q: /prd-to-spec 是必需的吗？什么时候可以跳过？</h3>
-      <p>不是必需的。<code class="inline-code">/prd-to-spec</code> 是一个可选步骤。PRD 说的是"做什么"，SPEC 说的是"怎么做"。区别在于：AI agent 在执行 <code class="inline-code">/goal</code> 时本身就具备"怎么做"的能力——它会自动分析代码库、理解现有架构和约定、在实现过程中做出合理的技术决策。换句话说，<strong>AI agent 就是一个活的 SPEC 引擎</strong>，不需要在纸面上先画一遍。</p>
-      <p>大多数中小型功能只靠 PRD → /goal 就能很好地跑通。以下场景才值得多写一步 /prd-to-spec：</p>
-      <ul class="step-list">
-        <li><strong>多人/多 agent 并行开发</strong>——需要共享技术约定，避免各自按不同方式实现</li>
-        <li><strong>跨多个服务/模块的改动</strong>——架构决策影响面大，返工成本高</li>
-        <li><strong>后期需要维护文档</strong>——需要一份正式的技术参考供团队查阅</li>
-        <li><strong>合规/评审要求</strong>——组织流程强制要求设计文档</li>
-        <li><strong>PRD 写得太模糊</strong>——SPEC 可以用技术细节补足，降低 agent 的理解偏差</li>
-      </ul>
-      <p>如果你的项目是单人开发、功能边界清晰、agent 已经能稳定理解项目结构的，跳过 /prd-to-spec 完全合理，甚至更高效。把它当成工具包里的<strong>可选武器</strong>，需要时再拿出来。</p>
-
-      <h3>Q: /humanize-it 的 42 次迭代上限是怎么来的？</h3>
-      <p>数字 42 并非迭代次数有特殊要求，而是向经典科幻小说《银河系漫游指南》（<em>The Hitchhiker's Guide to the Galaxy</em>）致敬的极客文化。在该书中，超级计算机经过 750 万年计算，得出了"生命、宇宙及一切的终极答案"就是 42。在编程界，这个数字非常流行，原因有二：</p>
-      <ul class="step-list">
-        <li><strong>致敬科幻：</strong>作为程序员群体中广为人知的彩蛋，代表了终极的解答。</li>
-        <li><strong>ASCII 巧合：</strong>在 ASCII 编码中，42 对应的是星号 <code class="inline-code">*</code>。在计算机科学中，<code class="inline-code">*</code> 经常被用作通配符，表示"任何事物"或"一切皆有可能"。因此，"终极答案是 42（*）"刚好契合了"任何你想要的答案"这一哲学梗。</li>
-      </ul>
-      <p>实际使用中，大多数文档在 3-5 轮迭代后就能达标。迭代的核心是智能切换策略——当一种改写方式效果停滞时，自动换用另一种，三种策略组合使用可以互补覆盖不同类型的 AI 痕迹。</p>
-
-      <h3>Q: /humanize-it 支持英文文档吗？</h3>
-      <p>目前 <code class="inline-code">/humanize-it</code> 的三个子 skill 主要针对中文文本优化。<code class="inline-code">humanizer-zh</code> 的模式检测规则对英文也部分适用，但改写效果以中文为最佳。</p>
-
-      <h3>Q: /insight-diagram 支持哪些图表类型？</h3>
-      <p><code class="inline-code">/insight-diagram</code> 支持 17 种图表类型，包括系统架构图、14 种 UML 图（类图、对象图、组件图、部署图、包图、复合结构图、剖面图、用例图、活动图、状态机图、序列图、通信图、定时图、交互概览图）、流程图和泳道图。输出为 HTML+SVG 格式，保存到 <code class="inline-code">docs/</code> 目录。适用于任何软件项目。</p>
-    </div>
-
-    <!-- Footer -->
-    <p class="footer">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align: middle; margin-right: 2px;"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> goal-workflow · AI-driven development workflow · github.com/smallnest/goal-workflow
-    </p>
-  </div>
-
-  <!-- Particles Background Canvas -->
-  <canvas id="particles-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
-
-  <script type="module">
-  import { animate, stagger } from 'https://cdn.jsdmirror.com/npm/animejs/+esm';
-
-  // Set container above particles
-  document.querySelector('.container').style.position = 'relative';
-  document.querySelector('.container').style.zIndex = '1';
-
-  // ===== 1. PARTICLE BACKGROUND =====
-  const canvas = document.getElementById('particles-canvas');
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  const PARTICLE_COUNT = 60;
-  const colors = ['#D97757', '#5B8A72', '#8B6F8A', '#4A6FA5', '#C96464', '#2D9CDB', '#7C5CBF'];
-
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-
-  function createParticle() {
-    return {
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      size: Math.random() * 3 + 1,
-      speedX: (Math.random() - 0.5) * 0.5,
-      speedY: (Math.random() - 0.5) * 0.5,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      opacity: Math.random() * 0.3 + 0.1
-    };
-  }
-
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    particles.push(createParticle());
-  }
-
-  function drawParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach(p => {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.opacity;
-      ctx.fill();
-      p.x += p.speedX;
-      p.y += p.speedY;
-      if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
-    });
-
-    // Draw connection lines
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = particles[i].color;
-          ctx.globalAlpha = (1 - dist / 120) * 0.08;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
+  </main>
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+      var map = {};
+      links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+      var targets = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      var active = null;
+      function update() {
+        var y = window.scrollY + window.innerHeight * 0.22;
+        var best = targets[0] || null;
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].offsetTop <= y) best = targets[i];
+          else break;
         }
+        if (active) active.classList.remove('active');
+        active = best ? map[best.id] : null;
+        if (active) active.classList.add('active');
       }
-    }
-    requestAnimationFrame(drawParticles);
-  }
-  drawParticles();
-
-  // ===== 2. INITIAL PAGE LOAD ANIMATION =====
-
-  // Only hide container-level sections for load animation
-  // Inner elements are handled by scroll observer
-  document.querySelectorAll('.toc, .header, .footer').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-  });
-
-  // Header entrance
-  animate('.header', {
-    opacity: [0, 1],
-    translateY: [40, 0],
-    duration: 900,
-    ease: 'easeOutExpo'
-  });
-
-  // Pulse dot special animation
-  animate('.pulse-dot', {
-    scale: [0, 1],
-    duration: 600,
-    ease: 'easeOutElastic(1, .6)',
-    onComplete: function() {
-      document.querySelector('.pulse-dot').style.animation = 'pulse 2.5s ease-in-out infinite';
-    }
-  });
-
-  // Title text reveal
-  animate('h1', {
-    opacity: [0, 1],
-    translateX: [-30, 0],
-    duration: 800,
-    delay: 200,
-    ease: 'easeOutExpo'
-  });
-
-  // Subtitle fade in
-  animate('.subtitle, .diagram-desc', {
-    opacity: [0, 1],
-    translateY: [15, 0],
-    duration: 700,
-    delay: stagger(150, {start: 400}),
-    ease: 'easeOutCubic'
-  });
-
-  // TOC slide in
-  animate('.toc', {
-    opacity: [0, 1],
-    translateY: [30, 0],
-    duration: 800,
-    delay: 600,
-    ease: 'easeOutCubic',
-    onComplete: function() {
-      animate('.toc li', {
-        opacity: [0, 1],
-        translateX: [-20, 0],
-        delay: stagger(60),
-        duration: 400,
-        ease: 'easeOutCubic'
-      });
-    }
-  });
-
-  // Sections are NOT animated on load — they use scroll observer instead
-
-  // Footer
-  animate('.footer', {
-    opacity: [0, 1],
-    translateY: [20, 0],
-    duration: 600,
-    delay: 1800,
-    ease: 'easeOutCubic'
-  });
-
-  // ===== 3. SECTION DOT — handled by scroll observer via .section-title =====
-
-  // ===== 4. CARD ENTRANCE — handled by scroll observer =====
-
-  // ===== 5. FLOW STEPS — handled by scroll observer =====
-
-  // ===== 6. SVG DIAGRAM — handled by scroll observer =====
-
-  // ===== 7. BADGE — handled by scroll observer =====
-
-  // ===== 8. CODE BLOCK SHIMMER — shimmer runs when code block scrolls in =====
-
-  // ===== 9. SCROLL-TRIGGERED ANIMATIONS =====
-
-  // Hide scroll-reveal elements initially
-  const scrollRevealTargets = '.section .section-title, .section p, .section pre, .section table, .section .cards, .section .note, .section .tip, .step-list li, .section .diagram-box, .section .flow-step, .section .flow-connector, .section .diagram-desc, .section img';
-  document.querySelectorAll(scrollRevealTargets).forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'none';
-    el.dataset.scrollReveal = 'true';
-  });
-
-  // Also hide tables and note/tip at top level
-  document.querySelectorAll('table, .note, .tip').forEach(el => {
-    if (!el.dataset.scrollReveal) {
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(20px)';
-      el.dataset.scrollReveal = 'true';
-    }
-  });
-
-  const scrollObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-
-        // Step list items
-        if (el.classList.contains('step-list')) {
-          animate(el.querySelectorAll('li'), {
-            opacity: [0, 1],
-            translateX: [-20, 0],
-            delay: stagger(80),
-            duration: 500,
-            ease: 'easeOutCubic'
-          });
-          scrollObserver.unobserve(el);
-          return;
-        }
-
-        // Individual scroll-reveal elements
-        if (el.dataset.scrollReveal === 'true') {
-          // Determine animation type based on element
-          if (el.tagName === 'PRE') {
-            // Code blocks: slide from left with shimmer
-            animate(el, {
-              opacity: [0, 1],
-              translateX: [-30, 0],
-              duration: 600,
-              ease: 'easeOutCubic'
-            });
-          } else if (el.classList.contains('cards')) {
-            // Cards container: stagger children
-            el.style.opacity = '1';
-            el.style.transform = 'none';
-            el.querySelectorAll('.card').forEach((card, i) => {
-              card.style.opacity = '0';
-              card.style.transform = 'perspective(600px) rotateY(-15deg)';
-              animate(card, {
-                opacity: [0, 1],
-                rotateY: [-15, 0],
-                translateX: [-30, 0],
-                duration: 700,
-                delay: i * 120,
-                ease: 'easeOutExpo'
-              });
-            });
-          } else if (el.tagName === 'TABLE') {
-            // Tables: row-by-row
-            el.style.opacity = '1';
-            el.style.transform = 'none';
-            animate(el.querySelectorAll('tr'), {
-              opacity: [0, 1],
-              translateY: [10, 0],
-              delay: stagger(60),
-              duration: 400,
-              ease: 'easeOutCubic'
-            });
-          } else if (el.classList.contains('note') || el.classList.contains('tip')) {
-            // Notes/tips: slide from left with border growing
-            animate(el, {
-              opacity: [0, 1],
-              translateX: [-25, 0],
-              borderLeftWidth: [0, 3],
-              duration: 600,
-              ease: 'easeOutCubic'
-            });
-          } else if (el.classList.contains('diagram-box')) {
-            // Diagram box: scale up
-            animate(el, {
-              opacity: [0, 1],
-              scale: [0.95, 1],
-              duration: 700,
-              ease: 'easeOutCubic'
-            });
-          } else if (el.classList.contains('flow-step')) {
-            const parent = el.closest('.flow-arrow');
-            const siblings = parent ? parent.querySelectorAll('.flow-step') : [el];
-            const idx = Array.from(siblings).indexOf(el);
-            animate(el, {
-              opacity: [0, 1],
-              scale: [0.5, 1],
-              duration: 500,
-              delay: idx * 150,
-              ease: 'easeOutBack'
-            });
-          } else if (el.classList.contains('flow-connector')) {
-            const parent = el.closest('.flow-arrow');
-            const siblings = parent ? parent.querySelectorAll('.flow-connector') : [el];
-            const idx = Array.from(siblings).indexOf(el);
-            animate(el, {
-              opacity: [0, 1],
-              translateX: [-10, 0],
-              duration: 300,
-              delay: idx * 150 + 80,
-              ease: 'easeOutCubic'
-            });
-          } else if (el.tagName === 'IMG') {
-            // Images: clip reveal
-            animate(el, {
-              opacity: [0, 1],
-              clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'],
-              duration: 1000,
-              ease: 'easeInOutCubic'
-            });
-          } else if (el.classList.contains('section-title')) {
-            // Section title (dot + h3) as one unit
-            el.style.opacity = '1';
-            el.style.transform = 'none';
-            const dot = el.querySelector('.section-dot');
-            const h3 = el.querySelector('h3');
-            if (dot) {
-              animate(dot, {
-                scale: [0, 1],
-                duration: 500,
-                ease: 'easeOutElastic(1, .5)'
-              });
-            }
-            if (h3) {
-              animate(h3, {
-                opacity: [0, 1],
-                translateX: [-20, 0],
-                duration: 500,
-                delay: 150,
-                ease: 'easeOutCubic'
-              });
-            }
-          } else if (el.tagName === 'H3') {
-            // Headings: slide from left
-            animate(el, {
-              opacity: [0, 1],
-              translateX: [-20, 0],
-              duration: 500,
-              ease: 'easeOutCubic'
-            });
-          } else {
-            // Default: fade up
-            animate(el, {
-              opacity: [0, 1],
-              translateY: [20, 0],
-              duration: 500,
-              ease: 'easeOutCubic'
-            });
-          }
-          scrollObserver.unobserve(el);
-        }
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
-
-  // Observe all scroll-reveal elements
-  document.querySelectorAll(scrollRevealTargets).forEach(el => {
-    scrollObserver.observe(el);
-  });
-  // Also observe standalone tables, notes, tips, step-lists
-  document.querySelectorAll('table, .note, .tip, .step-list').forEach(el => {
-    scrollObserver.observe(el);
-  });
-
-  // ===== 10. HOVER ANIMATIONS =====
-  document.querySelectorAll('.section').forEach(section => {
-    section.addEventListener('mouseenter', function() {
-      animate(this, {
-        translateY: -2,
-        boxShadow: '0 4px 16px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04)',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-    section.addEventListener('mouseleave', function() {
-      animate(this, {
-        translateY: 0,
-        boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02)',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('mouseenter', function() {
-      animate(this, {
-        scale: 1.03,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-    card.addEventListener('mouseleave', function() {
-      animate(this, {
-        scale: 1,
-        boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  document.querySelectorAll('.flow-step').forEach(step => {
-    step.addEventListener('mouseenter', function() {
-      animate(this.querySelector('.step-num'), {
-        scale: [1, 1.3],
-        rotate: '1turn',
-        duration: 400,
-        ease: 'easeOutBack'
-      });
-    });
-    step.addEventListener('mouseleave', function() {
-      animate(this.querySelector('.step-num'), {
-        scale: [1.3, 1],
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  document.querySelectorAll('.toc a').forEach(link => {
-    link.style.display = 'inline-block';
-    link.addEventListener('mouseenter', function() {
-      animate(this, {
-        translateX: 8,
-        color: '#D97757',
-        duration: 250,
-        ease: 'easeOutCubic'
-      });
-    });
-    link.addEventListener('mouseleave', function() {
-      animate(this, {
-        translateX: 0,
-        color: '#5B8A72',
-        duration: 250,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  // ===== 11. SVG STEP BOX HOVER GLOW =====
-  document.querySelectorAll('.diagram-box svg rect:not([width="100%"])').forEach(rect => {
-    const originalStroke = rect.getAttribute('stroke');
-    rect.style.cursor = 'pointer';
-    rect.addEventListener('mouseenter', function() {
-      animate(this, {
-        filter: 'drop-shadow(0 0 6px ' + originalStroke + ')',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-    rect.addEventListener('mouseleave', function() {
-      animate(this, {
-        filter: 'drop-shadow(0 0 0px transparent)',
-        duration: 300,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  // ===== 12. CONTINUOUS FLOATING ANIMATION FOR HEADER DOT =====
-  animate('.pulse-dot', {
-    translateY: [-3, 3],
-    duration: 2000,
-    direction: 'alternate',
-    ease: 'easeInOutSine',
-    loop: true
-  });
-
-  // ===== 13. INLINE CODE HOVER POP =====
-  document.querySelectorAll('.inline-code').forEach(code => {
-    code.addEventListener('mouseenter', function() {
-      animate(this, {
-        scale: 1.1,
-        backgroundColor: '#D97757',
-        color: '#ffffff',
-        duration: 200,
-        ease: 'easeOutCubic'
-      });
-    });
-    code.addEventListener('mouseleave', function() {
-      animate(this, {
-        scale: 1,
-        backgroundColor: '#F5F3F0',
-        color: '#D97757',
-        duration: 200,
-        ease: 'easeOutCubic'
-      });
-    });
-  });
-
-  // ===== 14. IMAGE REVEAL — handled by scroll observer =====
-
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    })();
   </script>
 </body>
 </html>
