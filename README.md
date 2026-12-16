@@ -14,6 +14,10 @@ A lean, cohesive AI software engineering workflow — from repo setup and PRD to
 /review-it (independent two-axis + optional adversarial) → /ship-it
 ```
 
+<p align="center">
+  <img src="docs/workflow_en.svg" alt="Goal Workflow Pipeline" width="840">
+</p>
+
 ## Quick Start
 
 ```bash

@@ -14,6 +14,10 @@
 /review-it (独立双轴 + 可选对抗实证) → /ship-it
 ```
 
+<p align="center">
+  <img src="docs/workflow_cn.svg" alt="Goal Workflow 流程图" width="840">
+</p>
+
 ## 快速开始
 
 ```bash

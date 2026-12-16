@@ -475,99 +475,147 @@ def replace_marker_block(path: Path, body: str) -> str:
     return pattern.sub(lambda _: replacement, text, count=1)
 
 
-def _workflow_svg(is_cn: bool) -> str:
+def _workflow_svg(is_cn: bool, standalone: bool = False) -> str:
     if is_cn:
-        labels = {
-            "setup": "一次初始化",
-            "prd": "决策树深挖",
-            "spec": "契约 + 取舍 (可选)",
-            "issues": "垂直切片 Issue",
-            "impl": "单任务 TDD",
-            "loop": "串行检查点",
-            "graph": "并发波次 → 集成支路",
-            "rev": "独立双轴 / 对抗实证",
-            "ship": "PR/MR + 总结",
-            "comp": "工程配套工具箱（按需调用，不绑死主链）",
+        t = {
+            "s1": "1 初始化",
+            "s2": "2 规划拆解",
+            "s3": "3 实现执行",
+            "s4": "4 评审交付",
+            "s5": "按需配套",
+            "setup_sub": "一次初始化 · 生成 docs/agents/workflow.md",
+            "prd_sub": "决策树追问",
+            "spec_sub": "可选 · 契约 + 取舍",
+            "issues_sub": "垂直切片 + 依赖边",
+            "impl_sub": "单任务 TDD + 接缝",
+            "loop_sub": "串行批处理",
+            "graph_sub": "并发 → 集成支路",
+            "or": "或",
+            "rev_sub": "独立双轴 + 可选对抗实证",
+            "ship_sub": "轻量证据 + 风险评估",
+            "comp_hdr": "按需调用，不绑死主链（随时介入排障、验证、复盘与重构）",
+            "comp_r1": "日常配套： /debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough",
+            "comp_r2": "审阅与重构： /understand  ·  /code-to-spec  ·  /smell  ·  /refactor",
         }
     else:
-        labels = {
-            "setup": "One-time contract",
-            "prd": "Frontier grilling",
-            "spec": "Seams + Rationale (opt)",
-            "issues": "Vertical slices",
-            "impl": "Single seam-first TDD",
-            "loop": "Serial checkpointed",
-            "graph": "Parallel -> integration",
-            "rev": "Independent Two-Axis",
-            "ship": "PR/MR + Issue summary",
-            "comp": "Engineering Companions (on-demand across any stage)",
+        t = {
+            "s1": "1 Setup",
+            "s2": "2 Plan & Slice",
+            "s3": "3 Execute",
+            "s4": "4 Review & Ship",
+            "s5": "Companions",
+            "setup_sub": "One-time setup · writes docs/agents/workflow.md",
+            "prd_sub": "Frontier grilling",
+            "spec_sub": "Optional · Seams + Rationale",
+            "issues_sub": "Vertical slices + edges",
+            "impl_sub": "Single-issue TDD + seams",
+            "loop_sub": "Serial checkpointed",
+            "graph_sub": "Parallel -> integration",
+            "or": "OR",
+            "rev_sub": "Independent Two-Axis + Adversarial",
+            "ship_sub": "Evidence + Merge Danger",
+            "comp_hdr": "On-demand companions (never block the core delivery chain)",
+            "comp_r1": "Daily: /debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough",
+            "comp_r2": "Insight & health: /understand  ·  /code-to-spec  ·  /smell  ·  /refactor",
         }
-    return f"""      <figure class="diagram">
-        <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow v2 Architecture">
-          <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A847C"/>
-            </marker>
-          </defs>
-          <!-- Row 1: Setup & Planning -->
-          <rect x="20" y="20" width="195" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
-          <text x="117" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
-          <text x="117" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['setup'])}</text>
 
-          <line x1="215" y1="52" x2="250" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+    size_attrs = ' width="920" height="520"' if standalone else ""
+    bg_rect = (
+        '\n  <rect x="0.5" y="0.5" width="919" height="519" rx="16" fill="#FAF9F6" stroke="#E8E4DE"/>'
+        if standalone
+        else ""
+    )
+    xml_hdr = '<?xml version="1.0" encoding="UTF-8"?>\n' if standalone else ""
 
-          <rect x="255" y="20" width="175" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
-          <text x="342" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/prd</text>
-          <text x="342" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['prd'])}</text>
+    return f"""{xml_hdr}<svg viewBox="0 0 920 520"{size_attrs} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow 5-Tier Pipeline" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif">{bg_rect}
+  <defs>
+    <marker id="wf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A847C"/>
+    </marker>
+  </defs>
 
-          <line x1="430" y1="52" x2="465" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Left tier badges -->
+  <rect x="20" y="34" width="98" height="36" rx="8" fill="#F3F1EA" stroke="#E0DBD3"/>
+  <text x="69" y="56" text-anchor="middle" font-size="12" font-weight="600" fill="#5C5A56">{html.escape(t['s1'])}</text>
 
-          <rect x="470" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4" stroke-dasharray="5 4"/>
-          <text x="567" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/spec</text>
-          <text x="567" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['spec'])}</text>
+  <rect x="20" y="127" width="98" height="36" rx="8" fill="#F3F1EA" stroke="#E0DBD3"/>
+  <text x="69" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="#5C5A56">{html.escape(t['s2'])}</text>
 
-          <line x1="665" y1="52" x2="700" y2="52" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="20" y="221" width="98" height="36" rx="8" fill="#FDF5F1" stroke="#E9C7BA"/>
+  <text x="69" y="243" text-anchor="middle" font-size="12" font-weight="600" fill="#A44D2F">{html.escape(t['s3'])}</text>
 
-          <rect x="705" y="20" width="195" height="64" rx="10" fill="#FFFFFF" stroke="#E0DBD3" stroke-width="1.4"/>
-          <text x="802" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/to-issues</text>
-          <text x="802" y="66" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['issues'])}</text>
+  <rect x="20" y="315" width="98" height="36" rx="8" fill="#EEF5F0" stroke="#C6DFCE"/>
+  <text x="69" y="337" text-anchor="middle" font-size="12" font-weight="600" fill="#2F6F4E">{html.escape(t['s4'])}</text>
 
-          <!-- Connector down to Execution -->
-          <path d="M 802 84 L 802 108 L 310 108 L 310 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
-          <path d="M 310 108 L 117 108 L 117 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
-          <path d="M 310 108 L 515 108 L 515 130" fill="none" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="20" y="431" width="98" height="36" rx="8" fill="#F6F4EE" stroke="#E0DBD3"/>
+  <text x="69" y="453" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6A64">{html.escape(t['s5'])}</text>
 
-          <!-- Row 2: Execution -> Review -> Ship -->
-          <rect x="20" y="135" width="195" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
-          <text x="117" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/implement-it</text>
-          <text x="117" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['impl'])}</text>
+  <!-- Tier 1: Setup -->
+  <rect x="308" y="20" width="420" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
+  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+  <text x="518" y="67" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['setup_sub'])}</text>
 
-          <rect x="228" y="135" width="165" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
-          <text x="310" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/loop-it</text>
-          <text x="310" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['loop'])}</text>
+  <line x1="518" y1="84" x2="518" y2="108" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
 
-          <rect x="406" y="135" width="218" height="64" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
-          <text x="515" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/graph</text>
-          <text x="515" y="181" text-anchor="middle" font-size="11.5" fill="#6E6A64">{html.escape(labels['graph'])}</text>
+  <!-- Tier 2: Plan & Slice -->
+  <rect x="136" y="112" width="220" height="66" rx="10" fill="#FFFFFF" stroke="#D8D2C8" stroke-width="1.4"/>
+  <text x="246" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/prd</text>
+  <text x="246" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['prd_sub'])}</text>
 
-          <line x1="624" y1="167" x2="652" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="356" y1="145" x2="395" y2="145" stroke="#8A847C" stroke-width="1.5" marker-end="url(#wf-arr)"/>
 
-          <rect x="657" y="135" width="130" height="64" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
-          <text x="722" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/review-it</text>
-          <text x="722" y="181" text-anchor="middle" font-size="11" fill="#3D7A5A">{html.escape(labels['rev'])}</text>
+  <rect x="400" y="112" width="236" height="66" rx="10" fill="#FFFFFF" stroke="#D8D2C8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="518" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/spec</text>
+  <text x="518" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['spec_sub'])}</text>
 
-          <line x1="787" y1="167" x2="808" y2="167" stroke="#8A847C" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="636" y1="145" x2="675" y2="145" stroke="#8A847C" stroke-width="1.5" marker-end="url(#wf-arr)"/>
 
-          <rect x="812" y="135" width="88" height="64" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
-          <text x="856" y="161" text-anchor="middle" font-size="13" font-weight="700" fill="#1F1E1D">/ship-it</text>
-          <text x="856" y="181" text-anchor="middle" font-size="10.5" fill="#2B6CB0">{html.escape(labels['ship'])}</text>
+  <rect x="680" y="112" width="220" height="66" rx="10" fill="#FFFFFF" stroke="#D8D2C8" stroke-width="1.4"/>
+  <text x="790" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/to-issues</text>
+  <text x="790" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['issues_sub'])}</text>
 
-          <!-- Row 3: Companion bar -->
-          <rect x="20" y="226" width="880" height="84" rx="10" fill="#F6F4EE" stroke="#E0DBD3" stroke-width="1.2"/>
-          <text x="460" y="251" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6A64">{html.escape(labels['comp'])}</text>
-          <text x="460" y="282" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1F1E1D">/debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough  ·  /understand  ·  /code-to-spec  ·  /smell  ·  /refactor</text>
-        </svg>
-      </figure>"""
+  <line x1="518" y1="178" x2="518" y2="202" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
+
+  <!-- Tier 3: Execute (choose 1 of 3) -->
+  <rect x="136" y="206" width="220" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+  <text x="246" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/implement-it</text>
+  <text x="246" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['impl_sub'])}</text>
+
+  <rect x="364" y="227" width="28" height="24" rx="12" fill="#F3F1EA" stroke="#E0DBD3"/>
+  <text x="378" y="243" text-anchor="middle" font-size="11" font-weight="600" fill="#7C7770">{html.escape(t['or'])}</text>
+
+  <rect x="400" y="206" width="236" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+  <text x="518" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/loop-it</text>
+  <text x="518" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['loop_sub'])}</text>
+
+  <rect x="644" y="227" width="28" height="24" rx="12" fill="#F3F1EA" stroke="#E0DBD3"/>
+  <text x="658" y="243" text-anchor="middle" font-size="11" font-weight="600" fill="#7C7770">{html.escape(t['or'])}</text>
+
+  <rect x="680" y="206" width="220" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
+  <text x="790" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/graph</text>
+  <text x="790" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['graph_sub'])}</text>
+
+  <line x1="518" y1="272" x2="518" y2="296" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
+
+  <!-- Tier 4: Review & Ship -->
+  <rect x="176" y="300" width="310" height="66" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
+  <text x="331" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/review-it</text>
+  <text x="331" y="348" text-anchor="middle" font-size="12" fill="#2F6F4E">{html.escape(t['rev_sub'])}</text>
+
+  <line x1="486" y1="333" x2="545" y2="333" stroke="#8A847C" stroke-width="1.5" marker-end="url(#wf-arr)"/>
+
+  <rect x="550" y="300" width="310" height="66" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
+  <text x="705" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/ship-it</text>
+  <text x="705" y="348" text-anchor="middle" font-size="12" fill="#2B6CB0">{html.escape(t['ship_sub'])}</text>
+
+  <line x1="518" y1="366" x2="518" y2="393" stroke="#8A847C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#wf-arr)"/>
+
+  <!-- Tier 5: On-demand Companions -->
+  <rect x="136" y="398" width="764" height="102" rx="12" fill="#F6F4EE" stroke="#E0DBD3" stroke-width="1.3"/>
+  <text x="518" y="421" text-anchor="middle" font-size="12" font-weight="600" fill="#6E6A64">{html.escape(t['comp_hdr'])}</text>
+  <text x="518" y="451" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1E1D">{html.escape(t['comp_r1'])}</text>
+  <text x="518" y="480" text-anchor="middle" font-size="12.5" font-weight="500" fill="#5C5A56">{html.escape(t['comp_r2'])}</text>
+</svg>"""
 
 
 def _render_skill_block(name: str, is_cn: bool) -> str:
@@ -692,7 +740,18 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 
     <section id="workflow">
       <h2>3. 端到端工作流与路径选择</h2>
-{_workflow_svg(True)}
+      <figure class="diagram">
+{_workflow_svg(True, standalone=False)}
+      </figure>
+      <pre><code>/goal-workflow-setup (一次初始化)
+  ↓
+/prd (含决策树追问) → /spec (可选，契约+取舍) → /to-issues (垂直切片+依赖边)
+  ↓
+/implement-it (单任务 TDD+接缝)  或  /loop-it (串行批处理)  或  /graph (并发→集成支路)
+  ↓
+/review-it (独立双轴+可选对抗实证) → /ship-it (轻量证据+风险评估)
+  ↓
+日常配套：/debug-it · /verify-it · /retro-it · /walkthrough · /understand · /code-to-spec · /smell · /refactor（按需，不绑死主链）</code></pre>
       <div class="table-wrap">
         <table>
           <thead><tr><th>任务规模</th><th>推荐路径</th><th>隔离与合并方式</th></tr></thead>
@@ -817,7 +876,18 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 
     <section id="workflow">
       <h2>3. End-to-End Pipeline</h2>
-{_workflow_svg(False)}
+      <figure class="diagram">
+{_workflow_svg(False, standalone=False)}
+      </figure>
+      <pre><code>/goal-workflow-setup (one-time)
+  ↓
+/prd (frontier grilling) → /spec (optional: seams + tradeoffs) → /to-issues (vertical slices + edges)
+  ↓
+/implement-it (single TDD+seams)  OR  /loop-it (serial batch)  OR  /graph (parallel -> integration branch)
+  ↓
+/review-it (independent Two-Axis + optional adversarial) → /ship-it (evidence + Merge Danger)
+  ↓
+Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · /understand · /code-to-spec · /smell · /refactor</code></pre>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Task Size</th><th>Recommended Path</th><th>Isolation &amp; Merge Model</th></tr></thead>
@@ -1067,6 +1137,8 @@ def main() -> int:
         ),
         ROOT / "docs" / "index_en.html": render_html_doc(skills, fm_map, "en"),
         ROOT / "docs" / "index_cn.html": render_html_doc(skills, fm_map, "cn"),
+        ROOT / "docs" / "workflow_en.svg": _workflow_svg(False, standalone=True) + "\n",
+        ROOT / "docs" / "workflow_cn.svg": _workflow_svg(True, standalone=True) + "\n",
     }
 
     stale: list[Path] = []
