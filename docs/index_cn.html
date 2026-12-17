@@ -331,40 +331,40 @@
       <article class="skill-doc" id="skill-prd">
         <div class="skill-head">
           <div>
-            <h3><code>/prd</code> — 决策树分轮追问生成 PRD（可选 <code>--strict</code> 启用 EARS + 契约式设计）</h3>
+            <h3><code>/prd</code> — 仓库取证 + 决策树分轮拷问 + 领域建模生成 PRD（可选 <code>--strict</code> EARS/DbC）</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
         </div>
-        <p>将模糊想法转化为清晰、可验证的 PRD，强制包含可证伪验收标准与端到端测试用户故事，且在确认前绝不擅自写代码。</p>
+        <p>先自查代码库与术语表并复述问题，再按决策树 frontier 分轮拷问、澄清领域状态并坦诚挑战冗余范围，最终生成含可证伪验收标准与端到端测试故事的 PRD（不擅自写实现）。</p>
         <div class="meta-grid">
           <div><span class="meta-k">触发方式：</span> <code>/prd</code>, <code>create a prd</code>, <code>写PRD</code>, <code>需求文档</code>, <code>--strict</code></div>
-          <div><span class="meta-k">输入与产出：</span> 需求描述 + 仓库探索 → <code>tasks/prd-&lt;feature&gt;.md</code></div>
+          <div><span class="meta-k">输入与产出：</span> 需求描述 + 仓库探索 → <code>tasks/prd-&lt;feature&gt;.md</code>（及确认后的 <code>GLOSSARY.md</code>）</div>
         </div>
         <h4>关键约束</h4>
         <ul>
-          <li>能从仓库看出来的事实由 Agent 自查，不拿现成事实反问用户。</li>
-          <li>按决策树 frontier 分轮追问真正需要人拍板的分叉，每题附带默认推荐项。</li>
-          <li>传入 <code>--strict</code> 或涉及高可靠场景时加载 <code>references/formal-spec.md</code>，启用 EARS 句式与契约式设计（前置/后置/不变式）。</li>
+          <li>仓库事实由 Agent 自查，开局先复述核心问题与约束，对需求膨胀或与代码/术语冲突处坦诚提出裁剪建议。</li>
+          <li>按决策树 frontier 分轮拷问直至分叉收敛（复杂场景加载 <code>references/grilling-guide.md</code>），同步澄清领域术语与状态流转。</li>
+          <li>按 <code>references/prd-template.md</code> 输出并通过 <code>references/unslop-guide.md</code> 去废话自检（剔除空洞目标、冗余故事与 AI 套话）；<code>--strict</code> 启用 EARS + 契约式设计。</li>
         </ul>
         <pre><code>/prd Add task priority filtering   # or: /prd --strict Payment idempotency</code></pre>
       </article>
       <article class="skill-doc" id="skill-spec">
         <div class="skill-head">
           <div>
-            <h3><code>/spec</code> — 技术 SPEC 与设计取舍（含测试接缝、被放弃方案及兼容性代价）</h3>
+            <h3><code>/spec</code> — 去 AI 废话的技术 SPEC 与设计取舍（含测试接缝、备选方案及兼容性代价）</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/spec/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
         </div>
-        <p>合并原技术规格与 Go 风格设计提案：编码前一次锁定数据结构、接口契约、公共测试接缝（Test Seams）、被放弃的备选方案（Rationale）与兼容性迁移代价（Compatibility）。</p>
+        <p>生成克制、无 AI 废话的技术 SPEC：编码前锁定数据结构、接口契约、公共测试接缝（Test Seams）、真实被放弃方案（Rationale）与兼容性迁移代价，并剔除推测性抽象与重复描述。</p>
         <div class="meta-grid">
           <div><span class="meta-k">触发方式：</span> <code>/spec</code>, <code>prd-to-spec</code>, <code>to-design</code>, <code>技术方案</code>, <code>设计文档</code></div>
           <div><span class="meta-k">输入与产出：</span> <code>tasks/prd-*.md</code> 或对话上下文 + 代码库扫描 → <code>tasks/spec-&lt;feature&gt;.md</code></div>
         </div>
         <h4>关键约束</h4>
         <ul>
-          <li>先对齐 1–2 个最高层公共测试接缝（说明捕获与盲区），确认后再落盘。</li>
-          <li>契约正文不写易腐烂的源码行号；仅在原型精确编码了状态机/Schema 时内联关键片段。</li>
-          <li>有真实取舍时必须列出至少一个被放弃的方案及理由，不允许遗留 <code>TBD</code>。</li>
+          <li>遇到真实架构分叉先对比两种形态，对齐 1–2 个最高层公共测试接缝（捕获与盲区），确认后再落盘。</li>
+          <li>用类型、Schema 和状态表直接编码约束而非复述 PRD；拒绝单调用方包装层、推测性扩展与稻草人备选方案。</li>
+          <li>提交审阅前必跑 <code>references/unslop-guide.md</code> 去废话自检，清除 AI 套话、同义词漂移与 <code>TBD</code>。</li>
         </ul>
         <pre><code>/spec tasks/prd-priority-system.md</code></pre>
       </article>

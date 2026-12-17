@@ -39,8 +39,8 @@ npx skills add smallnest/goal-workflow
 | Command | Description |
 |---------|-------------|
 | [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | One-time repo setup: tracker, default branch, build/test/lint commands |
-| [`/prd`](./skills/prd/SKILL.md) | Decision-tree frontier grilling -> PRD + optional `--strict` EARS/DbC |
-| [`/spec`](./skills/spec/SKILL.md) | Technical SPEC + test seams + rejected alternatives & compatibility |
+| [`/prd`](./skills/prd/SKILL.md) | Codebase-grounded frontier grilling + domain sharpening -> PRD (`--strict` EARS/DbC) |
+| [`/spec`](./skills/spec/SKILL.md) | Unslopped technical SPEC + test seams + rejected alternatives & compatibility |
 | [`/to-issues`](./skills/to-issues/SKILL.md) | Vertically-sliced tracer-bullet Issues with blocking edges |
 | [`/implement-it`](./skills/implement-it/SKILL.md) | Single-issue seam-first vertical TDD implementation + review handoff |
 | [`/loop-it`](./skills/loop-it/SKILL.md) | Checkpointed sequential runner delegating each issue to fresh subagents |

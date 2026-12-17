@@ -1,39 +1,43 @@
 ---
 name: spec
-description: "Turn a PRD or conversation into a technical SPEC and design decision doc — architecture, data shapes, API contracts, pre-agreed test seams, rejected alternatives (Rationale), and Compatibility/migration costs. Consolidates technical specification and Go-style design proposals. Triggers on: /spec, prd-to-spec, to-design, to-spec, technical spec, design doc, 设计文档, 技术方案, 规格说明."
+description: "Turn a PRD or conversation into a concise, unslopped technical SPEC and design decision doc covering architecture, data shapes, API contracts, public test seams, rejected alternatives, and compatibility costs. Triggers on: /spec, prd-to-spec, to-design, to-spec, technical spec, design doc, 设计文档, 技术方案, 规格说明."
 user-invocable: true
 ---
 
-# spec — Technical Specification & Design Rationale
+# spec: Technical Specification and Design Rationale
 
-Bridge the PRD (*what*) and implementation (*how*) with one crisp artifact covering contracts, test seams, and architectural tradeoffs.
+Bridge the PRD (*what*) and implementation (*how*) with one crisp, concrete artifact covering data shapes, contracts, public test seams, and real architectural trade-offs.
 
-## Step 1: Load Context & Ground in Reality
+## Step 1: Ground in reality
 
-1. Read `docs/agents/workflow.md` (if missing, suggest `/goal-workflow-setup` and probe the repo directly), `GLOSSARY.md`, and `docs/adr/`.
-2. Locate the source PRD (`tasks/prd-*.md`, an issue URL/ID, or current conversation context).
-3. For existing codebases, scan relevant modules, schemas, API conventions, test patterns, and real pain-point code so the spec fits the system and cites reality rather than hypotheticals.
+1. Read `docs/agents/workflow.md` (if missing, suggest `/goal-workflow-setup` and probe the repo directly), `GLOSSARY.md`, and `docs/adr/` if present.
+2. Locate the source PRD (`tasks/prd-*.md`), linked issue, or current conversation context.
+3. Scan affected modules, schemas, API conventions, test patterns, and pain-point code so every claim cites repository reality rather than guesses.
 
-## Step 2: Settle Genuine Design Forks & Test Seams
+## Step 2: Settle design forks and test seams
 
-Ask only about real engineering forks not settled by the PRD or codebase (max 3–5 questions, recommended option first). Explicitly agree on **test seams** before specifying details:
+When a genuine architectural fork exists, sketch two distinct shapes (types, module boundaries, state ownership) and favor the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
 
-- Propose the highest public seam(s) where behavior can be tested without mocking internals (ideal count: 1–2 seams).
-- For each seam, note **what it catches** and **what it misses**.
-- Wait for user confirmation on seams and major design forks before finalizing.
+Ask only about real engineering forks not settled by the PRD or codebase (maximum 3 to 5 questions, recommended option first). Propose public **test seams** before specifying details:
 
-## Step 3: Author the SPEC
+- Propose 1 to 2 highest public seams where tests verify behavior without mocking internals.
+- State **what each seam catches** and **what it misses**.
+- Wait for user confirmation on seams and major design forks before authoring the SPEC.
 
-Follow [references/spec-template.md](./references/spec-template.md). Omit sections that don't apply (e.g., pure additive features need only one line for Compatibility). Enforce these rules:
+## Step 3: Author the SPEC (zero slop)
 
-- **Name data shapes & boundaries first:** specify entities, state machines, API schemas, and error taxonomy clearly enough to code against.
-- **Keep file paths and code snippets out** (paths rot fast). Exception: inline a short prototype snippet if it encodes a state machine, reducer, or type shape more precisely than prose.
-- **Make Rationale honest:** list at least one **rejected alternative** and why it lost (for trivial CRUD, omit Rationale bloat).
-- **Own Compatibility & migration:** if breaking, state the blast radius, migration steps, and rollout order upfront.
-- **No `TBD` / `TODO`:** either resolve or place in `Open Questions`.
+Follow [references/spec-template.md](./references/spec-template.md) and omit sections that do not apply (for example, pure additive features need one line for Compatibility). Enforce these rules:
 
-## Step 4: Review & Save
+- **Encode constraints in shapes, not prose:** specify entities, state machines, schemas, and error taxonomy so illegal states are unrepresentable; delete prose that merely restates types or the PRD.
+- **No speculative layers:** reject extra one-caller wrappers, future-proofing hooks, or defensive guards on trusted internal paths.
+- **Keep brittle file paths and code out:** paths rot fast. Exception: inline a short snippet only when it encodes a state machine, reducer, schema, or type shape more precisely than prose.
+- **Make Rationale honest:** list at least one plausible rejected alternative with its concrete cost or mechanism (no strawmen); omit Rationale for trivial CRUD.
+- **Own Compatibility and migration:** if breaking, state the blast radius, migration steps, and rollout order upfront.
+- **No `TBD` or `TODO`:** resolve each item or move it to `Open Questions`.
 
-1. Present the draft focusing on: chosen **test seams**, **rejected alternatives**, and **compatibility risks**.
-2. Save on confirmation to `tasks/spec-<feature-name>.md` (or publish to the configured issue tracker if requested).
-3. Suggest next step: `/to-issues tasks/spec-<feature-name>.md` (or `/implement-it` directly if the whole spec fits one session).
+## Step 4: Unslop audit, review, and save
+
+1. Before presenting, run an explicit unslop pass against [references/unslop-guide.md](./references/unslop-guide.md) and the **Pre-Review Unslop Gate** in [references/spec-template.md](./references/spec-template.md). Delete generic filler, PRD restatements, AI vocabulary, synonym drift, and unnamed actors.
+2. Present the draft focusing on chosen **test seams**, **rejected alternatives**, and **compatibility risks**.
+3. Save on confirmation to `tasks/spec-<feature-name>.md` (or publish to the configured issue tracker if requested).
+4. Suggest the next step: `/to-issues tasks/spec-<feature-name>.md` (or `/implement-it tasks/spec-<feature-name>.md` if the whole spec fits one session).

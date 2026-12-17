@@ -331,40 +331,40 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-prd">
         <div class="skill-head">
           <div>
-            <h3><code>/prd</code> — Decision-tree frontier grilling -&gt; PRD + optional <code>--strict</code> EARS/DbC</h3>
+            <h3><code>/prd</code> — Codebase-grounded frontier grilling + domain sharpening -&gt; PRD (<code>--strict</code> EARS/DbC)</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Turns a raw feature idea into an unambiguous PRD with falsifiable acceptance criteria and a mandatory E2E test story, without jumping into implementation.</p>
+        <p>Grounds in the codebase first, restates the problem, runs relentless dependency-frontier grilling with active domain/glossary sharpening and candid pushback, then authors a falsifiable PRD with a mandatory E2E story.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/prd</code>, <code>create a prd</code>, <code>写PRD</code>, <code>需求文档</code>, <code>--strict</code></div>
-          <div><span class="meta-k">Inputs & Output:</span> Feature idea + codebase exploration → <code>tasks/prd-&lt;feature&gt;.md</code></div>
+          <div><span class="meta-k">Inputs & Output:</span> Feature idea + codebase exploration → <code>tasks/prd-&lt;feature&gt;.md</code> (+ <code>GLOSSARY.md</code> if confirmed)</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Settles observable codebase facts itself instead of quizzing the user.</li>
-          <li>Grills unresolved decisions by dependency frontier in rounds, leading each question with a recommended default.</li>
-          <li>Opt-in <code>--strict</code> loads <code>references/formal-spec.md</code> for 5-pattern EARS syntax and Preconditions/Postconditions/Invariants contracts.</li>
+          <li>Settles codebase facts itself, frames the problem upfront, and pushes back candidly against scope bloat or code/glossary contradictions.</li>
+          <li>Grills unresolved decisions by dependency frontier in rounds (with <code>references/grilling-guide.md</code>) until empty, sharpening domain terms and state models inline.</li>
+          <li>Authors from <code>references/prd-template.md</code>, runs a <code>references/unslop-guide.md</code> pass to cut vanity goals and AI filler, and supports <code>--strict</code> EARS + DbC.</li>
         </ul>
         <pre><code>/prd Add task priority filtering   # or: /prd --strict Payment idempotency</code></pre>
       </article>
       <article class="skill-doc" id="skill-spec">
         <div class="skill-head">
           <div>
-            <h3><code>/spec</code> — Technical SPEC + test seams + rejected alternatives &amp; compatibility</h3>
+            <h3><code>/spec</code> — Unslopped technical SPEC + test seams + rejected alternatives &amp; compatibility</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/spec/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Consolidates technical specification and Go-proposal design docs: locks data shapes, API contracts, pre-agreed public test seams, rejected alternatives (<code>Rationale</code>), and <code>Compatibility</code> migration costs before coding.</p>
+        <p>Produces a dry, unslopped technical SPEC locking data shapes, API contracts, public test seams, plausible rejected alternatives (<code>Rationale</code>), and <code>Compatibility</code> migration costs without speculative layers.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/spec</code>, <code>prd-to-spec</code>, <code>to-design</code>, <code>技术方案</code>, <code>设计文档</code></div>
           <div><span class="meta-k">Inputs & Output:</span> <code>tasks/prd-*.md</code> or conversation + codebase → <code>tasks/spec-&lt;feature&gt;.md</code></div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Proposes 1–2 highest public test seams (what each catches and misses) and waits for confirmation.</li>
-          <li>Keeps brittle file paths and line numbers out of long-lived contracts.</li>
-          <li>Lists at least one rejected alternative whenever real design tradeoffs exist; drops <code>TBD</code> items.</li>
+          <li>Sketches two shapes for real design forks, proposes 1–2 highest public test seams (catches/misses), and waits for confirmation.</li>
+          <li>Encodes rules in types, schemas, and state tables rather than restating PRD prose; rejects speculative wrappers and strawman rationale.</li>
+          <li>Runs a mandatory <code>references/unslop-guide.md</code> pass before review to strip AI filler, synonym drift, and <code>TBD</code>s.</li>
         </ul>
         <pre><code>/spec tasks/prd-priority-system.md</code></pre>
       </article>

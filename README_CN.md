@@ -39,8 +39,8 @@ npx skills add smallnest/goal-workflow
 | 命令 | 说明 |
 |------|------|
 | [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | 仓库一次初始化：探测 Issue 平台、默认分支与构建/测试/Lint 命令 |
-| [`/prd`](./skills/prd/SKILL.md) | 决策树分轮追问生成 PRD（可选 `--strict` 启用 EARS + 契约式设计） |
-| [`/spec`](./skills/spec/SKILL.md) | 技术 SPEC 与设计取舍（含测试接缝、被放弃方案及兼容性代价） |
+| [`/prd`](./skills/prd/SKILL.md) | 仓库取证 + 决策树分轮拷问 + 领域建模生成 PRD（可选 `--strict` EARS/DbC） |
+| [`/spec`](./skills/spec/SKILL.md) | 去 AI 废话的技术 SPEC 与设计取舍（含测试接缝、备选方案及兼容性代价） |
 | [`/to-issues`](./skills/to-issues/SKILL.md) | 按垂直追踪弹切片拆解 Issue 并显式声明依赖边（GitHub/GitLab/Local） |
 | [`/implement-it`](./skills/implement-it/SKILL.md) | 单 Issue 接缝优先垂直 TDD 实现，完成后交由独立上下文评审 |
 | [`/loop-it`](./skills/loop-it/SKILL.md) | 带检查点恢复的串行批处理循环（实现与评审均在独立新鲜上下文运行） |

@@ -31,11 +31,11 @@ Spawn **two parallel fresh subagents** plus your repo's test & static-check comm
 - **Standards subagent** checks: (a) breaches of documented repo standards (cite file + rule), and (b) Fowler baseline smells (*Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*). Repo standards always override the baseline; skip anything linters/CI enforce.
 - **Spec subagent** checks the diff against the Spec/Issue: (a) missing or partial requirements, (b) unasked scope creep, (c) behavior contradicting the spec (quote spec lines). Skip with `"no spec available"` if none exists.
 
-Report `## Standards` and `## Spec` separately — **never merge or rerank across axes**, so clean style cannot hide missing behavior (or vice versa).
+Report `## Standards` and `## Spec` separately — **never merge or rerank across axes**, so clean style cannot hide missing behavior (or vice versa). Default Two-Axis review stays read-only and does not author new tests; if critical invariants lack boundary or property coverage, report that gap under `## Spec`.
 
 ## Step 3: Optional Modes
 
-- **Adversarial Proof-by-Run (`--adversarial` / *"try to break this"*):** frame intended behavior, then dispatch fresh adversary subagent(s) briefed to **break the change and prove every finding with an executed test, repro script, or command output**. Re-run each claimed repro yourself; drop all unproven speculation and merge shared root causes.
+- **Adversarial Proof-by-Run (`--adversarial` / *"try to break this"*):** frame intended behavior, then dispatch fresh adversary subagent(s) briefed to **break the change and prove every finding with an executed test, repro script, or command output**. When targeting contract invariants (round-trip, idempotency, state transitions, bounds), prefer temporary property-based or fuzz probes to uncover edge cases, shrink failures to a minimal deterministic counterexample, and turn confirmed bugs into ordinary deterministic regression tests on fix without adding new repo dependencies. Re-run each claimed repro yourself; drop all unproven speculation and merge shared root causes.
 - **Strict Formal Gate (`--strict` / safety-critical):** read [references/formal-gate.md](./references/formal-gate.md) and attach a bidirectional traceability matrix, formal evidence verdicts, problem report disposition log, and residual risk register.
 
 ## Output

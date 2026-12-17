@@ -21,7 +21,8 @@ Deliver one Issue or focused SPEC cleanly in a single session, ending with real 
 Work one acceptance criterion at a time in vertical slices — never write all tests upfront against imagined shapes:
 1. **Red:** write one behavioral test at the seam for the next criterion (or minimal repro script if no test harness fits) and **watch it fail** for the right reason.
 2. **Green:** write the minimal production code to pass that test without speculative abstractions or dead config knobs.
-3. **Anti-patterns to reject:**
+3. **Property-based tests (conditional):** add focused, fixed-seed property/fuzz tests **only** when the slice has real invariants (e.g. parser/codec round-trip, idempotency, state-machine invariants, conservation/monotonicity in pure logic) and the repo already has a PBT library or native fuzz/quick support. Do not force PBT on plain CRUD/IO glue, do not add new dependencies just for PBT, and never restate implementation logic as a property.
+4. **Anti-patterns to reject:**
    - Tests that mock internal collaborators or reach into private state.
    - Tautological assertions that recompute the expected value using the implementation's own logic (derive expectations from the spec/worked examples).
 
