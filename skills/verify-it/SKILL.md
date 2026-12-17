@@ -29,7 +29,7 @@ Write the generated skill for a future agent reading it cold mid-task, not for a
 
 ### Step 1: Interview the Repo, Not the User
 
-Answer these from `docs/agents/workflow.md` and the codebase first; ask the user *only* for facts you cannot observe (e.g., staging credentials):
+Answer these from `docs/agents/workflow.md` and the codebase first; ask the user *only* for facts you cannot observe (e.g., staging URL or the environment variable name holding auth — never ask for raw secret values):
 - **Surface:** Web UI, CLI/TUI, HTTP/gRPC API, desktop app, mobile app, or library? Pick the primary user surface and note secondary ones.
 - **Run:** Exact local build/start command (prefer `package.json`, `Makefile`, `go.mod`, `pyproject.toml`, `README` quickstart), ports, env vars, migrations, and seed data.
 - **Drive:** Existing test harnesses first (Playwright, Cypress, expect/PTY scripts, curl collections, debug endpoints); otherwise choose the cleanest generic recipe (browser/CDP for Web/Electron, isolated PTY/tmux for CLI/TUI, HTTP client for services).

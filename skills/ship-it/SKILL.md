@@ -31,7 +31,8 @@ Draft a concise PR/MR body (skip empty optional sections rather than padding):
 ## Step 4: Verify Checks & Merge
 
 1. Check CI status (`gh pr checks` / `glab mr view` pipeline). On failure, inspect logs, fix locally, push, and re-verify. On conflict, rebase onto `origin/<default_branch>` and retest.
-2. Merge with squash and branch cleanup (`gh pr merge --squash --delete-branch` or `glab mr merge --squash --remove-source-branch --yes`).
+2. **Confirmation gate:** unless the user explicitly requested end-to-end auto-merge in the current command (e.g., *"commit and merge"* or `/loop-it --ship`), show the PR/MR URL, CI status, and `Merge Danger` assessment and wait for confirmation before merging or posting public Issue comments (always pause for confirmation on `One-way` changes).
+3. Merge with squash and branch cleanup (`gh pr merge --squash --delete-branch` or `glab mr merge --squash --remove-source-branch --yes`).
    *(For `local` tracker: merge/fast-forward to `<default_branch>` locally.)*
 
 ## Step 5: Post Issue Summary & Clean Up

@@ -20,7 +20,7 @@ Inspect systematically, citing only observed files and behavior:
 1. **Identity & Stack:** manifests (`package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`), build/CI scripts, entry points.
 2. **Architecture & Dependencies:** directory layout, module boundaries, import graph, DI/middleware/plugin wiring.
 3. **API Surface & Data Model:** routes/CLI/RPC/exported APIs, validation schemas, DB schemas/migrations/ORMs, state transitions.
-4. **Business Rules & Ops:** guard clauses, error codes/messages, test assertions, env/config schemas, external services, CI/health checks.
+4. **Business Rules & Ops:** guard clauses, error codes/messages, test assertions, env/config schemas (example and schema files only; never read `.env` or secret value files), external services, CI/health checks.
 
 *Large repos (>1,000 files):* trace from entry points through key flows rather than reading every file.
 

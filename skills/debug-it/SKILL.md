@@ -14,10 +14,9 @@ Before exploring, read `docs/agents/workflow.md`, `GLOSSARY.md`, and relevant `d
 
 ## Redact First
 
-Never print raw secrets, tokens, cookies, or PII in commands, logs, or captured artifacts:
-- Replace credentials with `<REDACTED>` before quoting.
-- Drive reproduction loops via environment variables (`$API_TOKEN`), never inline secrets.
-- Quote only the lines of captured headers/traces that carry diagnostic signal.
+Never read raw `.env` files, raw secret values, or unredacted `Authorization`/`Cookie` headers into context, and never print secrets or PII in commands, logs, or artifacts:
+- Reference credentials strictly via shell environment variables without echoing or expanding them into output.
+- Scrub captured headers, traces, or HAR files in shell scripts (or ask the user for pre-redacted artifacts) before reading them into context, quoting only diagnostic lines.
 
 If redacted output strips the signal needed to diagnose, tell the user explicitly instead of guessing.
 
