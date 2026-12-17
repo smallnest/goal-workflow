@@ -56,7 +56,11 @@ For every mistake class and mechanical finding, climb this ladder from top to bo
 
 ## Step 3: Present Proposal & Wait for Approval
 
-Present a concise, actionable report before editing repo files:
+Open the response with a one-line recap (mimicking Claude Code's built-in recap, in the user's language): `recap: <under 40 words, 1–2 plain sentences, no markdown>.`
+
+- Lead with the overall goal and current task, then the one next action.
+- Skip root-cause narrative, fix internals, secondary to-dos, and em-dash tangents.
+- Then present the concise, actionable report before editing repo files:
 
 1. **Summary Verdict:** severity-ranked list of mistake classes & environment findings.
    - For each item: evidence (commit/session/file), chosen enforcement level (1–5), and **why a higher level wasn't viable**.
