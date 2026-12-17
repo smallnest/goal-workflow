@@ -1325,6 +1325,12 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     header.hero {{ border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 34px; }}
     header.hero h1 {{ font-size: 32px; letter-spacing: -0.02em; margin-bottom: 8px; }}
     header.hero p {{ color: var(--ink-soft); font-size: 15.5px; max-width: 780px; }}
+    .hero-cta {{ margin-top: 14px; margin-bottom: 0; }}
+    .cta-btn {{
+      display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--accent);
+      color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none;
+    }}
+    .cta-btn:hover {{ background: #B85C3B; color: #fff; }}
     section {{ margin-bottom: 46px; scroll-margin-top: 24px; }}
     h2 {{
       font-size: 21px; margin-bottom: 16px; padding-bottom: 8px;
@@ -1388,6 +1394,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     <div class="brand">Goal Workflow</div>
     <div class="brand-sub">{'v2.0 · 17 个工程技能' if is_cn else 'v2.0 · 17 Engineering Skills'}</div>
     <div class="rail-actions">
+      <a class="pill-btn" href="quickstart.html">{'⚡ 快速上手' if is_cn else '⚡ Quickstart'}</a>
       <a class="pill-btn" href="{switch_href}">{switch_label}</a>
       <a class="pill-btn" href="https://github.com/smallnest/goal-workflow" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -1400,6 +1407,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <header class="hero">
         <h1>Goal Workflow</h1>
         <p>{html.escape(subtitle)}</p>
+        <p class="hero-cta"><a class="cta-btn" href="quickstart.html">{'⚡ 5 分钟快速上手 · Matt\'s / pstack 迁移指南 →' if is_cn else '⚡ 5-minute Quickstart · Matt\'s / pstack migration guide →'}</a></p>
       </header>
 {body_sections}
       <footer>{footer_text}</footer>
@@ -1432,6 +1440,241 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
 """
 
 
+def _quickstart_flow_svg(is_cn: bool) -> str:
+    """Render the polished 5-tier delivery pipeline diagram for quickstart.html."""
+    if is_cn:
+        t = {
+            "meta": "GOAL WORKFLOW · v2.0 PIPELINE",
+            "legend": "9 核心主链 · 8 配套",
+            "setup_sub": "一次初始化 · 生成 docs/agents/workflow.md",
+            "setup_tag": "每仓库一次",
+            "rail1": "初始化",
+            "rail2": "规划拆解",
+            "rail3": "实现执行",
+            "rail4": "评审交付",
+            "rail5": "按需配套",
+            "prd_sub": "决策树追问",
+            "spec_sub": "可选 · 契约 + 取舍",
+            "spec_tag": "可选",
+            "issues_sub": "垂直切片 + 依赖边",
+            "impl_sub": "单任务 TDD + 接缝",
+            "loop_sub": "串行批处理",
+            "graph_sub": "并发 → 集成支路",
+            "review_sub": "独立双轴 + 可选对抗实证",
+            "ship_sub": "轻量证据 + 风险评估",
+            "or": "或",
+            "comp_head": "按需调用，不绑死主链 · 随时介入排障、验证、复盘与重构",
+            "row1_label": "日常配套",
+            "row2_label": "审阅与重构",
+            "comp_stat_label": "工程配套技能",
+        }
+        setup_tag_w, spec_tag_w = 86, 40
+    else:
+        t = {
+            "meta": "GOAL WORKFLOW · v2.0 PIPELINE",
+            "legend": "9 core + 8 companions",
+            "setup_sub": "One-time setup · writes docs/agents/workflow.md",
+            "setup_tag": "once per repo",
+            "rail1": "Setup",
+            "rail2": "Plan & slice",
+            "rail3": "Execute",
+            "rail4": "Review & ship",
+            "rail5": "Companions",
+            "prd_sub": "Frontier grilling",
+            "spec_sub": "Optional · seams & tradeoffs",
+            "spec_tag": "Optional",
+            "issues_sub": "Vertical slices + blockers",
+            "impl_sub": "Single-task TDD + seams",
+            "loop_sub": "Checkpointed serial",
+            "graph_sub": "Parallel → integration",
+            "review_sub": "Two-axis + adversarial proof",
+            "ship_sub": "Evidence + Merge Danger",
+            "or": "or",
+            "comp_head": "On demand — never blocks the main chain",
+            "row1_label": "Daily",
+            "row2_label": "Insight & refactor",
+            "comp_stat_label": "companions",
+        }
+        setup_tag_w, spec_tag_w = 108, 64
+
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif"
+
+    palettes = {
+        "setup": {"border": "#D97757", "fill": "url(#g-setup)", "icon_bg": "#F7DDCC", "icon": "#B85C3B", "sw": "1.8", "sub": "#8A624F"},
+        "neutral": {"border": "#D8D2C8", "fill": "url(#g-neutral)", "icon_bg": "#F3F1EA", "icon": "#7C7770", "sw": "1.4", "sub": "#7C7770"},
+        "dashed": {"border": "#C7BFB4", "fill": "url(#g-neutral)", "icon_bg": "#F3F1EA", "icon": "#7C7770", "sw": "1.4", "sub": "#7C7770"},
+        "coral": {"border": "#D97757", "fill": "url(#g-coral)", "icon_bg": "#FBE3D5", "icon": "#C2603F", "sw": "1.5", "sub": "#8B6A5A"},
+        "green": {"border": "#3D7A5A", "fill": "url(#g-green)", "icon_bg": "#DCEFE3", "icon": "#2F6F4E", "sw": "1.5", "sub": "#5D7E6C"},
+        "blue": {"border": "#2B6CB0", "fill": "url(#g-blue)", "icon_bg": "#DAE9F8", "icon": "#2B6CB0", "sw": "1.5", "sub": "#5C7796"},
+    }
+
+    icons = {
+        "setup": '<path d="M4 7h5M13 7h7M4 12h10M18 12h2M4 17h2M10 17h10"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
+        "prd": '<path d="M4.5 4.5h15a2.2 2.2 0 0 1 2.2 2.2v7.1a2.2 2.2 0 0 1-2.2 2.2h-6.3L9 19.6v-3.6H4.5a2.2 2.2 0 0 1-2.2-2.2V6.7a2.2 2.2 0 0 1 2.2-2.2Z"/><path d="M9.9 8.4a2.2 2.2 0 1 1 3.2 2c-.7.5-1.1.9-1.1 1.8"/><circle cx="12" cy="14.7" r="0.7" fill="{c}" stroke="none"/>',
+        "spec": '<path d="M12 3.5 20.5 8 12 12.5 3.5 8 12 3.5Z"/><path d="M3.5 12.2 12 16.7l8.5-4.5"/><path d="M3.5 16.2 12 20.7l8.5-4.5"/>',
+        "issues": '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.2l1.2 1.2 2.3-2.3"/><path d="M8 14.2l1.2 1.2 2.3-2.3"/><path d="M14 8.5h3"/><path d="M14 14.5h3"/>',
+        "code": '<path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.6 5.5l-3.2 13"/>',
+        "loop": '<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/>',
+        "graph": '<circle cx="5" cy="6.5" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="12.5" cy="12" r="1.8"/><circle cx="19" cy="12" r="2"/><path d="M6.8 7.6 10.8 11M6.8 16.4l4-3.4M14.2 12h2.8"/>',
+        "review": '<path d="M12 3.2 19 6v5.6c0 4.2-2.8 7.3-7 9.2-4.2-1.9-7-5-7-9.2V6l7-2.8Z"/><path d="m8.7 12.1 2.2 2.2 4.4-4.5"/>',
+        "ship": '<path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4 7.7-15.7Z"/><path d="m10.2 12.8 4.9-4.9"/>',
+    }
+
+    def icon_svg(name: str, color: str) -> str:
+        body = icons[name].replace("{c}", color)
+        return (
+            f'<g fill="none" stroke="{color}" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round">{body}</g>'
+        )
+
+    def card(x, y, w, h, cmd, sub, icon_name, palette, tag=None, tag_w=0, big=False):
+        p = palettes[palette]
+        cy = y + h / 2
+        irc = 21 if big else 18
+        icx = x + (46 if big else 34)
+        title_size = 20.5 if big else 18
+        title_x = icx + irc + (15 if big else 12)
+        ty = cy - (3 if big else 2)
+        sy = cy + (19 if big else 18)
+        dash = ' stroke-dasharray="6 5"' if palette == "dashed" else ""
+        out = [
+            f'<g filter="url(#card-shadow)"><rect x="{x}" y="{y}" width="{w}" height="{h}" '
+            f'rx="14" fill="{p["fill"]}" stroke="{p["border"]}" stroke-width="{p["sw"]}"{dash}/></g>',
+            f'<circle cx="{icx}" cy="{cy}" r="{irc}" fill="{p["icon_bg"]}"/>',
+            f'<g transform="translate({icx - 12},{cy - 12})">{icon_svg(icon_name, p["icon"])}</g>',
+            f'<text x="{title_x}" y="{ty}" font-family="{mono}" font-size="{title_size}" '
+            f'font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">{html.escape(cmd)}</text>',
+            f'<text x="{title_x}" y="{sy}" font-family="{font}" font-size="{13.2 if big else 12.5}" '
+            f'font-weight="{500 if big else 400}" fill="{p["sub"]}">{html.escape(sub)}</text>',
+        ]
+        if tag:
+            if big:
+                tx = x + w - tag_w - 16
+                out.append(
+                    f'<rect x="{tx}" y="{cy - 13}" width="{tag_w}" height="26" rx="13" '
+                    f'fill="#FFF5EE" stroke="#EAC9B8" stroke-width="1"/>'
+                    f'<text x="{tx + tag_w / 2}" y="{cy + 4}" text-anchor="middle" font-family="{font}" '
+                    f'font-size="11.5" font-weight="600" fill="#A94E2E">{html.escape(tag)}</text>'
+                )
+            else:
+                tx = x + w - tag_w - 12
+                out.append(
+                    f'<rect x="{tx}" y="{y + 10}" width="{tag_w}" height="20" rx="10" fill="#F3F1EA"/>'
+                    f'<text x="{tx + tag_w / 2}" y="{y + 24}" text-anchor="middle" font-family="{font}" '
+                    f'font-size="10.5" font-weight="600" fill="#7C7770">{html.escape(tag)}</text>'
+                )
+        return "\n  ".join(out)
+
+    def rail(cy, num, label, color, soft, border):
+        return (
+            f'<rect x="34" y="{cy - 22}" width="130" height="44" rx="12" fill="{soft}" '
+            f'stroke="{border}" stroke-width="1.2"/>'
+            f'<circle cx="56" cy="{cy}" r="10" fill="{color}"/>'
+            f'<text x="56" y="{cy + 4.2}" text-anchor="middle" font-family="{mono}" font-size="11" '
+            f'font-weight="700" fill="#FFFFFF">{html.escape(num)}</text>'
+            f'<text x="73" y="{cy + 4.3}" font-family="{font}" font-size="12.5" font-weight="600" '
+            f'fill="#4A4641">{html.escape(label)}</text>'
+        )
+
+    def chip(x, cy, w, cmd):
+        return (
+            f'<rect x="{x}" y="{cy - 13}" width="{w}" height="26" rx="8" fill="#FFFFFF" '
+            f'stroke="#E1DBD1" stroke-width="1.1"/>'
+            f'<circle cx="{x + 14}" cy="{cy}" r="2.5" fill="#D97757"/>'
+            f'<text x="{x + 24}" y="{cy + 4.2}" font-family="{mono}" font-size="12.2" '
+            f'font-weight="600" fill="#4E4B46">{html.escape(cmd)}</text>'
+        )
+
+    legend_w = 164
+    legend_x = 1166 - legend_w
+    sc = []
+    sc.append(f'''<svg width="1200" height="720" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow 5-tier pipeline">
+  <defs>
+    <clipPath id="frame"><rect x="0.5" y="0.5" width="1199" height="719" rx="24"/></clipPath>
+    <linearGradient id="g-setup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFCF9"/><stop offset="1" stop-color="#FBEEE3"/></linearGradient>
+    <linearGradient id="g-neutral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBFAF7"/></linearGradient>
+    <linearGradient id="g-coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCFA"/><stop offset="1" stop-color="#FDF2EA"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFEFC"/><stop offset="1" stop-color="#EAF5EE"/></linearGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFDFF"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient>
+    <radialGradient id="blob-warm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6DFD1" stop-opacity="0.7"/><stop offset="1" stop-color="#F6DFD1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blob-cool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#DDEAF3" stop-opacity="0.65"/><stop offset="1" stop-color="#DDEAF3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blob-sage" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E3EFE6" stop-opacity="0.7"/><stop offset="1" stop-color="#E3EFE6" stop-opacity="0"/></radialGradient>
+    <filter id="card-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#3A2F27" flood-opacity="0.07"/></filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.4 9 5 1 8.6Z" fill="#A39B90"/></marker>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect x="0.5" y="0.5" width="1199" height="719" rx="24" fill="#FDFCFA"/>
+    <ellipse cx="620" cy="10" rx="500" ry="200" fill="url(#blob-warm)"/>
+    <ellipse cx="1130" cy="620" rx="310" ry="230" fill="url(#blob-cool)"/>
+    <ellipse cx="90" cy="640" rx="240" ry="190" fill="url(#blob-sage)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="24" fill="none" stroke="#ECE6DE"/>
+  <text x="36" y="34" font-family="{mono}" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A948B">{html.escape(t["meta"])}</text>
+  <rect x="{legend_x}" y="18" width="{legend_w}" height="24" rx="12" fill="#F3F1EA" stroke="#E4DED5"/>
+  <circle cx="{legend_x + 15}" cy="30" r="3" fill="#D97757"/>
+  <text x="{legend_x + 25}" y="34" font-family="{font}" font-size="11" font-weight="600" fill="#6E6A64">{html.escape(t["legend"])}</text>
+  <line x1="99" y1="106" x2="99" y2="637" stroke="#E4DED5" stroke-width="1.5" stroke-dasharray="3 6"/>''')
+
+    # Tier 1: Setup
+    sc.append("  " + card(376, 64, 592, 84, "/goal-workflow-setup", t["setup_sub"], "setup", "setup", t["setup_tag"], setup_tag_w, big=True))
+    sc.append(f'  <path d="M672 148 V174" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+
+    # Tier 2: Plan & Slice
+    sc.append("  " + card(176, 184, 300, 96, "/prd", t["prd_sub"], "prd", "neutral"))
+    sc.append("  " + card(532, 184, 280, 96, "/spec", t["spec_sub"], "spec", "dashed", t["spec_tag"], spec_tag_w))
+    sc.append("  " + card(868, 184, 300, 96, "/to-issues", t["issues_sub"], "issues", "neutral"))
+    sc.append('  <path d="M478 232 H524" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+    sc.append('  <path d="M814 232 H860" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+    sc.append('  <path d="M672 280 V306" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+
+    # Tier 3: Execute
+    sc.append("  " + card(176, 316, 300, 96, "/implement-it", t["impl_sub"], "code", "coral"))
+    sc.append("  " + card(532, 316, 280, 96, "/loop-it", t["loop_sub"], "loop", "coral"))
+    sc.append("  " + card(868, 316, 300, 96, "/graph", t["graph_sub"], "graph", "coral"))
+    for cx in (504, 840):
+        sc.append(
+            f'  <circle cx="{cx}" cy="364" r="16" fill="#F3F1EA" stroke="#E0DBD3" stroke-width="1.1"/>'
+            f'<text x="{cx}" y="368.2" text-anchor="middle" font-family="{font}" font-size="11" font-weight="600" fill="#7C7770">{html.escape(t["or"])}</text>'
+        )
+    sc.append('  <path d="M672 412 V429 Q672 434 664 434 H454 Q446 434 446 439 V441" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+
+    # Tier 4: Review & Ship
+    sc.append("  " + card(246, 448, 400, 96, "/review-it", t["review_sub"], "review", "green"))
+    sc.append("  " + card(698, 448, 400, 96, "/ship-it", t["ship_sub"], "ship", "blue"))
+    sc.append('  <path d="M648 496 H690" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>')
+    sc.append('  <path d="M898 544 V574" fill="none" stroke="#A39B90" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" marker-end="url(#arr)"/>')
+
+    # Tier 5: On-demand companions
+    sc.append(f'''  <rect x="176" y="580" width="992" height="114" rx="16" fill="#F8F5EF" stroke="#DCD5CA" stroke-width="1.3" stroke-dasharray="6 5"/>
+  <text x="204" y="606" font-family="{font}" font-size="12.5" font-weight="600" fill="#6E6A64">{html.escape(t["comp_head"])}</text>
+  <line x1="968" y1="596" x2="968" y2="678" stroke="#DCD5CA" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="204" y="637" font-family="{font}" font-size="12" font-weight="600" fill="#8A847C">{html.escape(t["row1_label"])}</text>
+  <text x="204" y="671" font-family="{font}" font-size="12" font-weight="600" fill="#8A847C">{html.escape(t["row2_label"])}</text>
+  <text x="1068" y="640" text-anchor="middle" font-family="{font}" font-size="32" font-weight="700" fill="#D97757">8</text>
+  <text x="1068" y="662" text-anchor="middle" font-family="{font}" font-size="11" font-weight="600" fill="#8A847C">{html.escape(t["comp_stat_label"])}</text>''')
+
+    row1 = [("/debug-it", 122), ("/verify-it", 114), ("/retro-it", 108), ("/walkthrough", 146)]
+    row2 = [("/understand", 136), ("/code-to-spec", 152), ("/smell", 100), ("/refactor", 122)]
+    cx = 328
+    for cmd, w in row1:
+        sc.append("  " + chip(cx, 633, w, cmd))
+        cx += w + 10
+    cx = 328
+    for cmd, w in row2:
+        sc.append("  " + chip(cx, 667, w, cmd))
+        cx += w + 10
+
+    # Rail labels
+    sc.append("  " + rail(106, "1", t["rail1"], "#D97757", "#FBF0E9", "#E9C7B6"))
+    sc.append("  " + rail(232, "2", t["rail2"], "#7C7770", "#F4F2ED", "#E0DBD3"))
+    sc.append("  " + rail(364, "3", t["rail3"], "#D97757", "#FDF2EC", "#E9C7B6"))
+    sc.append("  " + rail(496, "4", t["rail4"], "#3D7A5A", "#ECF5EF", "#C6DFCE"))
+    sc.append("  " + rail(637, "+", t["rail5"], "#8A847C", "#F4F1EA", "#DCD6CC"))
+    sc.append("</svg>")
+    return "\n".join(sc) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Exit non-zero if docs are stale")
@@ -1451,6 +1694,8 @@ def main() -> int:
         ROOT / "docs" / "index_cn.html": render_html_doc(skills, fm_map, "cn"),
         ROOT / "docs" / "workflow_en.svg": _workflow_svg(False, standalone=True) + "\n",
         ROOT / "docs" / "workflow_cn.svg": _workflow_svg(True, standalone=True) + "\n",
+        ROOT / "docs" / "quickstart-flow_cn.svg": _quickstart_flow_svg(True),
+        ROOT / "docs" / "quickstart-flow_en.svg": _quickstart_flow_svg(False),
     }
 
     stale: list[Path] = []

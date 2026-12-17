@@ -20,6 +20,8 @@ A lean, cohesive AI software engineering workflow — from repo setup and PRD to
 
 ## Quick Start
 
+> ⚡ **5-minute Quickstart + Matt's Skills / pstack migration guide:** [docs/quickstart.html](docs/quickstart.html)
+
 ```bash
 npx skills add smallnest/goal-workflow
 ```

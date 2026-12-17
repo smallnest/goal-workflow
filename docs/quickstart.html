@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quickstart — Goal Workflow</title>
+  <meta name="description" content="5 分钟上手 Goal Workflow，并从 Matt's Skills 与 pstack 平滑迁移到一条完整的 AI 研发主链。">
+  <style>
+    :root {
+      --bg: #FAF9F6; --surface: #FFFFFF; --rail: #F3F1EA; --ink: #1F1E1D;
+      --ink-soft: #5C5A56; --muted: #7C7770; --border: #E8E4DE;
+      --accent: #D97757; --accent-ink: #A94E2E; --accent-soft: #F7EAE4;
+      --green: #2F6F4E; --green-soft: #EAF4EE; --blue: #2B6CB0; --blue-soft: #EAF1FA;
+      --amber-ink: #8A5A12; --amber-soft: #FBF1DF; --code-bg: #F3F1EA;
+      --term-bg: #1D1C1A; --term-border: #302E2B; --term-ink: #E9E5DE;
+      --term-dim: #948E85; --term-accent: #F0A07E; --term-ok: #8FD0AA;
+      --term-warn: #E7C57C; --term-red: #E98C77; --term-blue: #8EBBE8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    code {
+      background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+      font: 13px/1.45 var(--mono); color: #8A3D23;
+    }
+    [hidden] { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 249, 246, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 10px 22px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .brand-tag { font-weight: 600; font-size: 11px; color: var(--accent-ink); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; letter-spacing: .02em; }
+    .topnav { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .topnav::-webkit-scrollbar { display: none; }
+    .topnav a {
+      text-decoration: none; font-size: 13px; color: var(--ink-soft); padding: 6px 9px;
+      border-radius: 7px; white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .topnav a:hover { background: var(--rail); color: var(--accent-ink); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-link { font-size: 13px; color: var(--ink-soft); text-decoration: none; padding: 6px 9px; border-radius: 7px; white-space: nowrap; }
+    .top-link:hover { color: var(--accent-ink); background: var(--rail); }
+    .lang-btn {
+      font: 600 12px/1 var(--mono); padding: 7px 10px; border-radius: 7px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft);
+    }
+    .lang-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero {
+      padding: 66px 22px 46px; text-align: center;
+      background: radial-gradient(760px 340px at 50% -100px, rgba(217, 119, 87, 0.16), transparent 72%);
+    }
+    .hero-inner { max-width: 880px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-block; font: 600 11.5px/1.4 var(--mono); letter-spacing: .12em;
+      color: var(--accent-ink); background: var(--accent-soft); border: 1px solid #EDD3C6;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(30px, 4.8vw, 46px); line-height: 1.16; letter-spacing: -0.025em; margin-bottom: 16px; }
+    .hero h1 .accent { display: block; font-size: clamp(19px, 2.5vw, 26px); font-weight: 600; color: var(--accent-ink); margin-top: 10px; letter-spacing: -0.01em; }
+    .lead { font-size: 16px; color: var(--ink-soft); max-width: 760px; margin: 0 auto 24px; }
+    .install-box {
+      display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto;
+      background: var(--term-bg); border: 1px solid var(--term-border); border-radius: 12px;
+      padding: 11px 12px 11px 16px; text-align: left; box-shadow: 0 10px 30px rgba(29, 28, 26, 0.12);
+    }
+    .install-box .dollar { color: var(--term-accent); font-family: var(--mono); font-size: 13.5px; }
+    .install-box code {
+      flex: 1; background: none; color: var(--term-ink); padding: 0; font-size: 13.5px;
+      white-space: nowrap; overflow-x: auto;
+    }
+    .install-hint { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .install-hint code { font-size: 12.5px; }
+    .hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 600; font-size: 13.5px;
+      padding: 9px 16px; border-radius: 9px; border: 1px solid transparent; transition: all .15s;
+    }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-ink); }
+    .btn.ghost { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn.ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
+    .stats {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+      margin-top: 32px; text-align: left;
+    }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .stat b { display: block; font-size: 22px; line-height: 1.25; color: var(--accent-ink); letter-spacing: -0.02em; }
+    .stat span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+
+    /* Copy buttons */
+    .copy-btn {
+      flex-shrink: 0; font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      padding: 7px 10px; border-radius: 7px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft);
+      transition: all .15s;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+    .copy-btn.copied { background: var(--green-soft); border-color: #BFDCCB; color: var(--green); }
+    .install-box .copy-btn { background: #2C2A27; border-color: #3D3A36; color: #D8D3CB; }
+    .install-box .copy-btn:hover { border-color: var(--term-accent); color: var(--term-accent); }
+    .install-box .copy-btn.copied { background: #233A2D; border-color: #3C6A50; color: var(--term-ok); }
+
+    .copy-block {
+      display: flex; align-items: stretch; gap: 8px; margin: 12px 0 0;
+    }
+    .copy-block pre {
+      flex: 1; min-width: 0; margin: 0; background: var(--term-bg); border: 1px solid var(--term-border);
+      border-radius: 10px; padding: 11px 14px; overflow-x: auto;
+    }
+    .copy-block pre code { background: none; padding: 0; color: var(--term-ink); font-size: 12.5px; line-height: 1.55; }
+    .copy-block .copy-btn { background: #2C2A27; border-color: #3D3A36; color: #D8D3CB; align-self: center; }
+    .copy-block .copy-btn:hover { border-color: var(--term-accent); color: var(--term-accent); }
+    .copy-block .copy-btn.copied { background: #233A2D; border-color: #3C6A50; color: var(--term-ok); }
+
+    /* Sections */
+    .section { padding: 38px 0 10px; scroll-margin-top: 78px; }
+    .sec-head { margin-bottom: 18px; }
+    .section h2 {
+      font-size: 25px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 11px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .section h2::before { content: ""; width: 5px; height: 21px; border-radius: 3px; background: var(--accent); flex-shrink: 0; }
+    .sec-lede { color: var(--ink-soft); font-size: 14.5px; max-width: 820px; }
+    .sub-h { font-size: 17px; margin: 26px 0 6px; letter-spacing: -0.01em; }
+    .sub-note { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .section-figure {
+      max-width: 900px; margin: 4px auto 18px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 10px;
+    }
+    .section-figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .section-figure.wide { max-width: 1000px; }
+    .section-figure figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* Path tabs */
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      font: 600 13px/1.3 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      padding: 8px 13px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft);
+      transition: all .15s;
+    }
+    .tab-btn:hover { border-color: #D7BDAC; color: var(--accent-ink); }
+    .tab-btn.active { background: var(--accent-soft); border-color: #E4BEA9; color: var(--accent-ink); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .panel-card, .tab-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .chain code { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+    .chain .arrow { color: var(--muted); font-size: 13px; }
+    .chain .opt { font-size: 11.5px; color: var(--muted); border: 1px dashed var(--border); padding: 1px 6px; border-radius: 999px; }
+    .eta {
+      font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-soft);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .panel-card p, .tab-panel p { color: var(--ink-soft); font-size: 14px; }
+    .ticks { list-style: none; margin: 10px 0 0; display: grid; gap: 5px; }
+    .ticks li { position: relative; padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+    .ticks li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--green); font-weight: 700; font-size: 12.5px; }
+    .setup-strip {
+      margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: var(--rail); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      font-size: 13px; color: var(--ink-soft);
+    }
+    .setup-strip strong { color: var(--ink); }
+
+    /* Showcase cards */
+    .showcase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 17px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .feature-card:hover { border-color: #DCC2B2; box-shadow: 0 6px 18px rgba(31, 30, 29, 0.05); }
+    .feature-card .cmds { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .cmd-chip {
+      font: 600 12px/1.3 var(--mono); color: var(--accent-ink); background: var(--accent-soft);
+      padding: 3px 7px; border-radius: 6px;
+    }
+    .feature-card h3 { font-size: 15px; line-height: 1.4; margin-bottom: 6px; }
+    .feature-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.65; }
+    .feature-card .replaces {
+      display: inline-block; margin-top: 10px; font-size: 11.5px; color: var(--muted);
+      border-top: 1px dashed var(--border); padding-top: 8px; width: 100%;
+    }
+    .feature-card .replaces b { color: var(--ink-soft); font-weight: 600; }
+
+    /* Terminal */
+    .term {
+      background: var(--term-bg); border: 1px solid var(--term-border); border-radius: 13px;
+      overflow: hidden; box-shadow: 0 12px 30px rgba(29, 28, 26, 0.14);
+    }
+    .term-bar {
+      display: flex; align-items: center; gap: 6px; padding: 9px 13px;
+      border-bottom: 1px solid var(--term-border); background: #232220;
+    }
+    .term-dot { width: 9px; height: 9px; border-radius: 50%; background: #4A4743; }
+    .term-dot.r { background: #D97362; } .term-dot.y { background: #D9AE5F; } .term-dot.g { background: #6FAF86; }
+    .term-title { margin-left: 6px; font: 500 11.5px/1 var(--mono); color: var(--term-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .term pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+    .term pre code { background: none; padding: 0; color: var(--term-ink); font: 12.3px/1.65 var(--mono); display: block; white-space: pre; }
+    .t-prompt { color: var(--term-accent); font-weight: 700; }
+    .t-ok { color: var(--term-ok); }
+    .t-warn { color: var(--term-warn); }
+    .t-red { color: var(--term-red); }
+    .t-blue { color: var(--term-blue); }
+    .t-dim { color: var(--term-dim); }
+    .t-bold { color: #FFFFFF; font-weight: 600; }
+    .term-tabs .tab-panel { background: none; border: 0; padding: 0; }
+
+    /* Migration mapping */
+    .cheat-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px;
+    }
+    .cheat-item {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+    }
+    .cheat-item .to { color: var(--accent-ink); font-weight: 600; }
+    .migrate-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(250px, 0.85fr); gap: 16px; align-items: start; }
+    .map-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
+    .map-group-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 15px; background: var(--rail); border-bottom: 1px solid var(--border);
+    }
+    .map-group-head h3 { font-size: 13.5px; letter-spacing: -0.01em; }
+    .map-group-head span { font-size: 11.5px; color: var(--muted); }
+    .map-row {
+      display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start;
+      padding: 10px 15px; border-bottom: 1px solid #F0EDE7; cursor: pointer;
+      transition: background .12s;
+    }
+    .map-row:last-child { border-bottom: 0; }
+    .map-row:hover { background: #FCFBF9; }
+    .map-check { margin-top: 3px; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .map-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .map-src { font: 600 12.5px/1.45 var(--mono); color: var(--ink); word-break: break-word; }
+    .map-arrow { color: var(--muted); font-size: 12px; }
+    .map-dst { font: 600 12.5px/1.45 var(--mono); color: var(--accent-ink); }
+    .badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: .02em; white-space: nowrap; }
+    .badge.full { color: var(--green); background: var(--green-soft); }
+    .badge.partial { color: var(--blue); background: var(--blue-soft); }
+    .badge.keep { color: var(--amber-ink); background: var(--amber-soft); }
+    .map-note { display: block; font-size: 12.3px; color: var(--muted); line-height: 1.55; margin-top: 3px; }
+    .score-panel {
+      position: sticky; top: 66px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .score-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .score-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    .score-num { font: 700 34px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--accent-ink); letter-spacing: -0.03em; }
+    .score-bar { height: 8px; background: var(--rail); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .score-fill { height: 100%; width: 95%; background: linear-gradient(90deg, #E39A7D, var(--accent)); border-radius: 999px; transition: width .25s ease; }
+    .score-sub { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .score-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .score-counts div { background: var(--rail); border-radius: 9px; padding: 8px 6px; text-align: center; }
+    .score-counts b { display: block; font-size: 17px; line-height: 1.25; color: var(--ink); }
+    .score-counts span { font-size: 10.5px; color: var(--muted); }
+    .score-verdict { font-size: 13px; color: var(--ink-soft); line-height: 1.6; min-height: 62px; }
+    .preset-row { display: flex; gap: 6px; margin-top: 10px; }
+    .preset-btn {
+      flex: 1; font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      padding: 7px 8px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft);
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* Why grid + table */
+    .why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0 18px; }
+    .why-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; }
+    .why-card h4 { font-size: 14.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .why-card h4 span.ic { font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .why-card p { font-size: 13.2px; color: var(--ink-soft); line-height: 1.65; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--rail); font-weight: 600; color: var(--ink-soft); font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+    td.gw { background: #FDFAF8; }
+    .more-link { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+    .more-link:hover { text-decoration: underline; }
+
+    /* Migration plan */
+    .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 17px 18px; }
+    .step-num { font: 700 12px/1 var(--mono); color: var(--accent-ink); background: var(--accent-soft); display: inline-block; padding: 4px 8px; border-radius: 6px; letter-spacing: .05em; }
+    .step-card h3 { font-size: 16px; margin: 10px 0 6px; }
+    .step-card p { font-size: 13.2px; color: var(--ink-soft); line-height: 1.65; }
+    .callout {
+      margin-top: 14px; background: var(--blue-soft); border: 1px solid #CFE0F2; border-radius: 12px;
+      padding: 12px 15px; font-size: 13px; color: #264C77; line-height: 1.65;
+    }
+    .callout b { color: #1E3F63; }
+
+    /* FAQ */
+    .faq-list details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 16px; margin-bottom: 9px;
+    }
+    .faq-list summary { font-weight: 600; font-size: 14px; cursor: pointer; }
+    .faq-list details p { margin-top: 7px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
+
+    footer.site-footer {
+      margin-top: 46px; border-top: 1px solid var(--border); padding: 22px 0 40px;
+      font-size: 13px; color: var(--muted);
+    }
+    footer.site-footer .container { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; align-items: center; }
+    footer.site-footer a { color: var(--accent-ink); text-decoration: none; margin-right: 12px; }
+    footer.site-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 920px) {
+      .topnav { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .showcase-grid { grid-template-columns: repeat(2, 1fr); }
+      .migrate-layout { grid-template-columns: 1fr; }
+      .score-panel { position: static; }
+      .step-grid { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+      .hero { padding: 44px 18px 34px; }
+      .container { padding: 0 16px; }
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .top-link { display: none; }
+      .install-box { flex-wrap: wrap; }
+      .install-box code { white-space: normal; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-dot"></span>Goal Workflow<span class="brand-tag">Quickstart</span></a>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#" data-sec="start" data-i18n="nav_start">60 秒上手</a>
+        <a href="#" data-sec="show" data-i18n="nav_show">能力秀</a>
+        <a href="#" data-sec="migrate" data-i18n="nav_migrate">迁移对照</a>
+        <a href="#" data-sec="why" data-i18n="nav_why">为什么留下</a>
+        <a href="#" data-sec="plan" data-i18n="nav_plan">三步迁移</a>
+        <a href="#" data-sec="faq" data-i18n="nav_faq">常见顾虑</a>
+      </nav>
+      <div class="top-actions">
+        <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">EN</button>
+        <a class="top-link doc-link" href="index_cn.html" data-i18n="nav_guide">完整指南</a>
+        <a class="top-link" href="https://github.com/smallnest/goal-workflow" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================= 简体中文 ============================= -->
+    <article class="lang-block" data-lang="zh">
+      <section class="hero" data-sec="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 17 SKILLS</div>
+          <h1>5 分钟上手 Goal Workflow
+            <span class="accent">一条主链，接住你从 Matt's Skills 与 pstack 带来的日常。</span>
+          </h1>
+          <p class="lead">Goal Workflow 把需求深挖、设计取舍、垂直切片、TDD 实现、并发编排、独立评审与规范交付串成 17 个精简技能。仓库契约只写一次，不需要模型路由表，GitHub / 自建 GitLab / 本地任务开箱即用。</p>
+          <div class="install-box">
+            <span class="dollar">$</span>
+            <code>npx skills add smallnest/goal-workflow</code>
+            <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+          </div>
+          <p class="install-hint">装好后进入任意仓库，说一句 <code>/goal-workflow-setup</code> 完成一次初始化。</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#" data-scroll-sec="start">60 秒按场景选对路径 ↓</a>
+            <a class="btn ghost" href="#" data-scroll-sec="migrate">查看 Matt's / pstack 迁移对照 ↓</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>17</b><span>精简技能<br>单文件 ≤160 行</span></div>
+            <div class="stat"><b>1</b><span>仓库契约<br><code>docs/agents/workflow.md</code></span></div>
+            <div class="stat"><b>0</b><span>模型路由表<br>专属 Hook</span></div>
+            <div class="stat"><b>3</b><span>Tracker 原生支持<br>GitHub · GitLab · Local</span></div>
+            <div class="stat"><b>9 + 8</b><span>核心交付主链<br>工程配套技能</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. 60 秒按场景选对路径 -->
+      <section class="section" data-sec="start">
+        <div class="container">
+          <div class="sec-head">
+            <h2>60 秒按场景选对路径</h2>
+            <p class="sec-lede">不用背 17 个命令。按任务大小选一条路，复制起手式就能开工。每条路径的收尾都是独立评审门禁。</p>
+          </div>
+          <figure class="section-figure">
+            <img src="quickstart-paths.webp" width="1672" height="941" alt="60 秒按场景选对路径：单任务直出 /implement-it、多卡片串行 /loop-it、多模块并发 /graph、排障与老仓 /debug-it">
+            <figcaption>按任务规模选一条路：单任务直出、多卡片串行、多模块并发、排障与老仓。</figcaption>
+          </figure>
+          <div class="tabs" data-tabs>
+            <div class="tab-bar" role="tablist" aria-label="任务路径">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="zh-p1">① 单任务直出</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-p2">② 多卡片串行</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-p3">③ 多模块并发</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-p4">④ 排障 / 老仓</button>
+            </div>
+            <div class="tab-panel active" data-panel="zh-p1">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="opt">可选</span><span class="arrow">→</span>
+                  <code>/implement-it</code><span class="arrow">→</span><code>/ship-it</code>
+                </div>
+                <span class="eta">单个小功能 · 约 15–30 分钟</span>
+              </div>
+              <p>一个上下文窗口能做完的任务直接交给 <code>/implement-it</code>：先对齐数据形状与公共测试接缝，再按验收标准垂直红→绿推进，全量构建/静态检查/测试通过后，由独立子 Agent 跑 <code>/review-it</code>，通过才提交。</p>
+              <ul class="ticks">
+                <li>禁止内部 mock 与照抄实现逻辑的自证断言；先跑出红灯再写最小实现。</li>
+                <li>实现上下文不许自审放行；无法拉起独立评审就明确报 <code>BLOCKED: independent review</code>。</li>
+                <li><code>/ship-it</code> 自动生成带 Evidence 与 Merge Danger 的 PR，并在合入前默认停下等确认。</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/implement-it 42</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-p2">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="arrow">→</span><code>/spec</code><span class="arrow">→</span>
+                  <code>/to-issues</code><span class="arrow">→</span><code>/loop-it</code>
+                </div>
+                <span class="eta">多张依赖卡片 · 可断点续跑</span>
+              </div>
+              <p>适合有真实依赖边的多张 Issue。<code>/loop-it</code> 按 <code>Blocked by</code> 拓扑序逐单推进，每一单的实现与评审都在全新子 Agent 上下文中完成，每步状态落盘 <code>.loop-state.json</code>，中断后可以恢复。</p>
+              <ul class="ticks">
+                <li>默认停在每单已评审的功能分支，不擅自推送；显式 <code>/loop-it --ship</code> 才逐单交付。</li>
+                <li>实现子 Agent 与评审子 Agent 严格隔离，最多 2 轮修复。</li>
+                <li>同时解析 GitHub 原生 <code>blockedBy</code> 与 <code>Blocked by:</code> / <code>Depends on:</code> 文本边。</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/prd Add invoice export filtering</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-p3">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="arrow">→</span><code>/spec</code><span class="arrow">→</span>
+                  <code>/to-issues</code><span class="arrow">→</span><code>/graph</code>
+                </div>
+                <span class="eta">多模块大特性 · 波次并发</span>
+              </div>
+              <p>把任务拆成无环依赖图，按 Kahn 算法分层：同波次节点在各自 <code>git worktree</code> 中并发实现；波次屏障处依次合入同一条集成支路并跑全量测试，不再让 N 个并发子 Agent 各自向 <code>main</code> 提 PR 撞车。全波次结束后统一做一次独立 <code>/review-it</code>。</p>
+              <ul class="ticks">
+                <li>实时看板 <code>graph.html</code> 显示每个节点状态；<code>scope_hint</code> 自动识别同文件同逻辑冲突并串行化。</li>
+                <li>子 Agent 上报 <code>NEW_WORK:</code> 可动态重排剩余波次；失败节点自动阻塞下游。</li>
+                <li>默认停在干净的集成分支 <code>feat/&lt;task-slug&gt;</code>，只有明确要求才交付。</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/graph tasks/spec-billing.md</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-p4">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/debug-it</code><span class="arrow">→</span><code>/review-it</code><span class="arrow">→</span><code>/retro-it</code>
+                </div>
+                <span class="eta">Bug / 性能退化 / 遗留项目</span>
+              </div>
+              <p>先造确定性红灯复现并最小化，再列 3–5 个可证伪假设逐一测量，定位根因后修复并锁定回归测试。性能问题会先分清 CPU / I/O / 锁 / 外部依赖 / 测试自身，再动代码。接手陌生老仓则先 <code>/code-to-spec</code> → <code>/smell --audit</code> → <code>/verify-it</code> 摸清家底，再 <code>/refactor</code> 小步改造。</p>
+              <ul class="ticks">
+                <li>同一前提连续两次修复失败立即推翻前提，不做猜测式打补丁。</li>
+                <li>临时探针统一打 <code>[DEBUG-&lt;4hex&gt;]</code> 标签，收尾验证零剩余并脱敏输出。</li>
+                <li><code>/smell --audit</code> 结合提交历史查惯性坏习惯、Say-Do Gap 与 6 个月腐化风险。</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/debug-it Checkout returns 500 when discount equals subtotal</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="setup-strip">
+            <strong>每个仓库只做一次初始化：</strong>
+            <code>/goal-workflow-setup</code>
+            <span>探测默认分支、Tracker 与构建/测试/Lint 命令，写入唯一契约 <code>docs/agents/workflow.md</code>。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 能力秀 -->
+      <section class="section" data-sec="show">
+        <div class="container">
+          <div class="sec-head">
+            <h2>能力秀：17 个技能怎么打穿一条交付线</h2>
+            <p class="sec-lede">不是互不相干的提示词碎片，而是共享同一份仓库契约的完整引擎：规划、切片、实现、评审、交付、排障、复盘各有明确落点。</p>
+          </div>
+          <figure class="section-figure wide">
+            <img src="quickstart-flow_cn.svg" width="1200" height="720" alt="Goal Workflow 五层交付流水线：初始化、规划拆解、实现执行、评审交付与按需配套技能">
+            <figcaption>五层交付流水线：初始化 → 规划拆解 → 实现执行 → 评审交付；底部为按需配套技能。</figcaption>
+          </figure>
+          <div class="showcase-grid">
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/goal-workflow-setup</span></div>
+              <h3>一次初始化，一份仓库契约</h3>
+              <p>先探测 <code>git remote</code>、默认分支、构建/测试/Lint 与 domain docs，只问真正没定的事。支持 GitHub（<code>gh</code>）、GitLab（<code>glab</code>，含自建实例）与 Local Markdown（<code>.goal-workflow/issues/</code>）；已有 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 就地更新，绝不重复创建。</p>
+              <span class="replaces">对应：<b>setup-matt-pocock-skills</b> · <b>pstack setup-pstack</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/prd</span><span class="cmd-chip">/prd --strict</span></div>
+              <h3>先查仓库，再分轮拷问</h3>
+              <p>开局先复述核心问题并对需求膨胀坦诚说不；按决策树 frontier 分轮追问直到分叉收敛，同步澄清 <code>GLOSSARY.md</code> 术语与状态模型。产出可证伪的 <code>US-001…</code>、<code>FR-1…</code> 与强制端到端故事；<code>--strict</code> 切换 EARS 五种句式 + 契约式设计。</p>
+              <span class="replaces">对应：<b>grilling</b> · <b>domain-modeling</b> · <b>wayfinder</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/spec</span></div>
+              <h3>把设计分叉定在写码之前</h3>
+              <p>提出 1–2 个最高层公共测试接缝，并明说每个接缝捕获什么、漏掉什么。用类型、Schema、状态表直接编码约束；诚实列出被放弃方案的真实代价与兼容性迁移影响，提交前强制跑一遍去废话自检，禁止 <code>TBD</code>。</p>
+              <span class="replaces">对应：<b>to-spec</b> · <b>pstack architect / statechart</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/to-issues</span></div>
+              <h3>垂直追踪弹，不是水平切层</h3>
+              <p>拒绝「全建表 / 全写接口 / 全做界面」。每个 Issue 必须回答「合入后能演示什么用户行为」，带可证伪验收标准与显式 <code>Blocked by</code> 依赖边；前置重构排在前面，按 GitHub / GitLab / Local 拓扑序先建阻塞项。</p>
+              <span class="replaces">对应：<b>to-tickets</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/implement-it</span><span class="cmd-chip">/loop-it</span><span class="cmd-chip">/graph</span></div>
+              <h3>执行三档：单件、串行、波次并发</h3>
+              <p>单任务接缝优先垂直 TDD；多卡片串行带 <code>.loop-state.json</code> 检查点；多模块用 worktree 波次并发，屏障处依次合入<strong>同一条集成支路</strong>并跑全量测试，避免并发 PR 抢 <code>main</code>，<code>graph.html</code> 实时看板。</p>
+              <span class="replaces">对应：<b>implement / implement-spec</b> · <b>pstack swarm / feature</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/review-it</span><span class="cmd-chip">--adversarial</span><span class="cmd-chip">--strict</span></div>
+              <h3>不可自审的独立评审门禁</h3>
+              <p>两个新鲜子 Agent 并行跑「规范轴」与「需求轴」，分开汇报绝不混排打分。默认只读核对；<code>--adversarial</code> 要求每条缺陷都有实跑复现或最小反例，猜测全部丢弃；<code>--strict</code> 输出需求↔代码↔验证双向追溯矩阵与遗留风险台账。</p>
+              <span class="replaces">对应：<b>code-review</b> · <b>pstack 独立门禁 / interrogate</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/debug-it</span></div>
+              <h3>先红灯，再谈修复</h3>
+              <p>没跑出确定性红灯复现前不猜修复。最小化复现 → 排 3–5 个可证伪假设 → 测量定位真实根因 → 根因修复 + 回归测试。性能退化单独分支，先确认瓶颈在 CPU / I/O / 锁 / 外部依赖还是测试自身。</p>
+              <span class="replaces">对应：<b>diagnosing-bugs</b> · <b>pstack figure-it-out 的实证闭环</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/verify-it</span><span class="cmd-chip">/walkthrough</span><span class="cmd-chip">/understand</span></div>
+              <h3>可验证、可读、可交接的交付物</h3>
+              <p><code>/verify-it</code> 生成并实跑项目级 <code>verify-&lt;app&gt;</code> 技能与用户视角特性地图；<code>/walkthrough</code> 产出零依赖 HTML 走查，每条结论标注「已实测 / 代码推断 / 未验证」；<code>/understand</code> 渲染交互式双栏 diff 网页，附需求解释、伪代码与调用树。</p>
+              <span class="replaces">对应：<b>pstack show-me-your-work / 验证技能</b> · <b>pr 证据</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/smell --audit</span><span class="cmd-chip">/refactor</span><span class="cmd-chip">/retro-it</span><span class="cmd-chip">/code-to-spec</span></div>
+              <h3>长期演进与防复发工具</h3>
+              <p><code>--audit</code> 结合 git 历史查重复退化习惯、言行落差与高变更×高耦合风险；<code>/refactor</code> 先补特征测试再小步提交，拒绝过度抽象；<code>/retro-it</code> 把重复失误固化到架构/类型/Lint/CI 最高杠杆层；<code>/code-to-spec</code> 逆向提炼老仓真实规格。</p>
+              <span class="replaces">对应：<b>retro</b> · <b>pstack reflect / 坏味道审计</b></span>
+            </div>
+          </div>
+
+          <h3 class="sub-h">真实会话长什么样</h3>
+          <p class="sub-note">以下为示意输出，实际步骤与命令输出随仓库配置而定；所有命令都读取 <code>docs/agents/workflow.md</code>。</p>
+          <div class="tabs term-tabs" data-tabs>
+            <div class="tab-bar" role="tablist" aria-label="终端演示">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="zh-t1">单张 Issue 直出</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-t2">并发特性 /graph</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-t3">疑难 Bug /debug-it</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="zh-t4">对抗评审 /review-it</button>
+            </div>
+            <div class="tab-panel active" data-panel="zh-t1">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /implement-it 42</span>
+<span class="t-dim">读取 docs/agents/workflow.md → tracker: github · test: go test ./...</span>
+<span class="t-dim">读取 Issue #42 · 关联 tasks/spec-invoice-export.md</span>
+接缝对齐：OrderService.Export(ctx, filter)
+<span class="t-dim">  → 从公共接口断言行为，不 mock 内部协作对象</span>
+
+红 → 绿 切片 1/3：空筛选返回全部订单
+  <span class="t-red">✗ TestExport_EmptyFilter   expected 12, got 0</span>
+  <span class="t-ok">✓ TestExport_EmptyFilter</span>
+红 → 绿 切片 2/3：按状态 / 日期筛选
+  <span class="t-ok">✓ TestExport_FilterByStatusAndDate</span>
+红 → 绿 切片 3/3：非法区间返回 ErrInvalidRange
+  <span class="t-ok">✓ TestExport_InvalidRange</span>
+
+全量校验：go build ./... · golangci-lint run · go test ./...  <span class="t-ok">✓</span>
+独立评审（全新子 Agent）：
+  <span class="t-bold">## Standards</span>  <span class="t-ok">CLEAN</span>
+  <span class="t-bold">## Spec</span>       1 finding → 已修复并复测 (round 1/2)
+final verdict: <span class="t-ok">CLEAN</span>
+提交：feat/issue-42-export-filter  a1b2c3d  feat: export invoice filter (#42)
+
+<span class="t-prompt">&gt; /ship-it #42</span>
+PR #128 · Evidence: 前 500 → 后 200 · Merge Danger: Two-way / Isolated
+CI <span class="t-ok">✓</span> → <span class="t-warn">默认暂停等待确认合入…</span>
+<span class="t-dim">确认后 squash merge、回写 Issue 总结并切回默认分支</span></code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-t2">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /graph tasks/spec-billing.md</span>
+DAG：6 节点 · 3 波次 · 并发上限 3
+  Wave 1: [T1 schema] [T2 pricing-rules]
+  Wave 2: [T3 invoice-render] [T4 refund-flow]
+  Wave 3: [T5 e2e-harness] → [T6 docs-contract]
+已创建集成支路 feat/billing-v2 · 实时看板 graph.html
+
+Wave 1 worktrees 并发实现 → 屏障依次合入 feat/billing-v2
+  <span class="t-ok">✓</span> T1 merged (scope: db/invoice.go)
+  <span class="t-ok">✓</span> T2 merged (scope: pricing/*.go)
+  go test ./... <span class="t-ok">✓</span>
+Wave 2
+  <span class="t-ok">✓</span> T3 merged    <span class="t-ok">✓</span> T4 merged
+  <span class="t-blue">NEW_WORK: T5 依赖 T4 → 已重排剩余波次</span>
+  go test ./... <span class="t-ok">✓</span>
+Wave 3
+  <span class="t-ok">✓</span> T5 merged    <span class="t-ok">✓</span> T6 merged
+
+统一独立评审：/review-it origin/main...feat/billing-v2
+  <span class="t-bold">## Standards</span> <span class="t-ok">CLEAN</span> · <span class="t-bold">## Spec</span> <span class="t-ok">CLEAN</span>
+feat/billing-v2 就绪，等待你决定是否 /ship-it</code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-t3">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /debug-it Checkout returns 500 when discount equals subtotal</span>
+红灯闭环：go test ./checkout -run TestDiscountEqualsSubtotal → 500 <span class="t-ok">✓</span> (0.8s)
+最小化：仅 amount=100, discount=100 触发
+假设排序：
+  H1 金额守卫用了 &gt; 而非 &gt;=   … 证据不足
+  H2 分摊除法除零 → 500        … <span class="t-red">复现成功 ← 根因</span>
+  H3 序列化空指针               … 已排除
+修复：total == 0 时跳过按比例分摊，直接返回 0 分摊 <span class="t-ok">✓</span>
+回归：TestDiscountEqualsSubtotal <span class="t-ok">✓</span>
+探针审计：[DEBUG-7f3a] 清理完毕，0 剩余</code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="zh-t4">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /review-it --adversarial</span>
+并行新鲜子 Agent：Standards 轴 · Spec 轴 · Adversary
+Adversary："幂等键重复提交"构造并发复现 → 实际插入两行 <span class="t-red">✓ 已证实</span>
+主评审复跑该复现脚本：2/2 失败 <span class="t-ok">✓</span> → 转为确定性回归测试
+修复后复测：test_idempotency_race <span class="t-ok">✓</span>
+
+<span class="t-bold">## Standards</span>  <span class="t-ok">CLEAN</span>
+<span class="t-bold">## Spec</span>       1 finding resolved · 无未证实猜测残留
+final verdict: <span class="t-ok">CLEAN</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 迁移对照 -->
+      <section class="section" data-sec="migrate">
+        <div class="container">
+          <div class="sec-head">
+            <h2>迁移对照：你在用的，90% 都有落点</h2>
+            <p class="sec-lede">勾选你正在用的技能，实时查看覆盖关系。核心日常可整体迁移；少数边缘能力诚实标注为「部分对应」或「建议共存」，不硬凑 1:1。</p>
+          </div>
+          <div class="cheat-strip" aria-label="命令替换口诀">
+            <span class="cheat-item"><code>grill me</code><span>→</span><span class="to">/prd</span></span>
+            <span class="cheat-item"><code>domain terms</code><span>→</span><span class="to">/prd + /spec</span></span>
+            <span class="cheat-item"><code>break this</code><span>→</span><span class="to">/review-it --adversarial</span></span>
+            <span class="cheat-item"><code>show me your work</code><span>→</span><span class="to">/walkthrough</span></span>
+            <span class="cheat-item"><code>ship it</code><span>→</span><span class="to">/ship-it</span></span>
+            <span class="cheat-item"><code>retro</code><span>→</span><span class="to">/retro-it</span></span>
+            <span class="cheat-item"><code>setup</code><span>→</span><span class="to">/goal-workflow-setup</span></span>
+          </div>
+          <div class="migrate-layout" data-map>
+            <div class="map-table">
+              <div class="map-group">
+                <div class="map-group-head"><h3>Matt's Skills → Goal Workflow</h3><span>15 项常见用法</span></div>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-setup" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">setup-matt-pocock-skills</span><span class="map-arrow">→</span><span class="map-dst">/goal-workflow-setup</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">一次写入 docs/agents/workflow.md；GitHub / 自建 GitLab / Local 三选一，不动你已有的 docs/agents/*.md。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-grilling" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">grilling</span><span class="map-arrow">→</span><span class="map-dst">/prd</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">frontier 分轮追问直到分叉收敛，支持「yes」接受推荐项。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-domain" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">domain-modeling</span><span class="map-arrow">→</span><span class="map-dst">/prd + /spec</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">同步澄清术语与 GLOSSARY.md、状态模型与类型形状。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-wayfinder" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">wayfinder</span><span class="map-arrow">→</span><span class="map-dst">/prd → /spec → /to-issues</span><span class="badge partial">部分对应</span></span>
+                    <span class="map-note">常规规划链完整覆盖；跨多会话的超长迷雾探索可保留原技能。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-tospec" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">to-spec</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">锁定数据形状、接口契约、测试接缝、真实备选方案与兼容代价。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-totickets" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">to-tickets</span><span class="map-arrow">→</span><span class="map-dst">/to-issues</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">强制垂直追踪弹切片 + 可演示路径 + 显式 Blocked by 依赖边。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-implement" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">implement</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">接缝优先垂直 TDD，跑通全量校验后强制独立评审。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-implementspec" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">implement-spec</span><span class="map-arrow">→</span><span class="map-dst">/loop-it 或 /graph</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">串行断点续跑或 worktree 波次并发，统一合入单条集成支路。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-tdd" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">tdd</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">一次一条验收标准的红→绿切片；禁止内部 mock 与自证断言。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-review" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">code-review</span><span class="map-arrow">→</span><span class="map-dst">/review-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">并行双轴（规范 vs 需求）不混排；可加 --adversarial / --strict。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-diag" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">diagnosing-bugs</span><span class="map-arrow">→</span><span class="map-dst">/debug-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">先红灯复现与最小化，再排 3–5 个可证伪假设，根因修复 + 回归测试。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-pr" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">pr</span><span class="map-arrow">→</span><span class="map-dst">/ship-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">Summary / Evidence / Merge Danger + 合入 + 回写 Issue 总结。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-retro" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">retro</span><span class="map-arrow">→</span><span class="map-dst">/retro-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">重复失误按 架构→类型→Lint/CI→测试→文档 的最高杠杆层级固化。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-prototype" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">prototype</span><span class="map-arrow">→</span><span class="map-dst">留在 Matt's（探索性原型）</span><span class="badge keep">建议共存</span></span>
+                    <span class="map-note">一次性验证想法的尖刺原型不属于主链，继续用原技能更顺手。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-conflict" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">resolving-merge-conflicts</span><span class="map-arrow">→</span><span class="map-dst">留在原技能</span><span class="badge keep">建议共存</span></span>
+                    <span class="map-note">/ship-it 内的常规 rebase 冲突可处理；复杂冲突解决继续用专用技能。</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="map-group">
+                <div class="map-group-head"><h3>pstack → Goal Workflow</h3><span>14 项常见用法</span></div>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-setup" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">setup-pstack</span><span class="map-arrow">→</span><span class="map-dst">/goal-workflow-setup</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">不再需要 pstack-models.md：Goal Workflow 宿主无关，不绑定角色模型与推理档位。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-architect" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">architect</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">写码前先定边界、数据形状、类型与状态归属。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-statechart" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">statechart</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">用状态表 / 状态机把非法状态变成不可表示。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-feature" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">feature playbook</span><span class="map-arrow">→</span><span class="map-dst">/implement-it + /loop-it + /graph</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">单任务、串行批处理、波次并发三档按任务规模切换。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-swarm" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">swarm</span><span class="map-arrow">→</span><span class="map-dst">/graph</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">worktree 并发 → 波次屏障依次合入同一条集成支路 → 统一评审。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-tdd" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">tdd</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">公共接缝行为测试；不引入多余依赖，仅真实不变量才用性质测试。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-review" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">独立评审门禁</span><span class="map-arrow">→</span><span class="map-dst">/review-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">严禁自审；无法拉起独立上下文就返回 BLOCKED: independent review。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-figure" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">figure-it-out</span><span class="map-arrow">→</span><span class="map-dst">/prd + /debug-it</span><span class="badge partial">部分对应</span></span>
+                    <span class="map-note">决策分叉实验与根因假设闭环已覆盖；开放型技术预研可继续用 pstack。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-interrogate" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">interrogate</span><span class="map-arrow">→</span><span class="map-dst">/review-it --adversarial</span><span class="badge partial">部分对应</span></span>
+                    <span class="map-note">实证对抗与复现复核完整保留；跨模型评委面板如需多家族评审请与 pstack 共存。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-show" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">show-me-your-work</span><span class="map-arrow">→</span><span class="map-dst">/walkthrough + /ship-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">证据溯源标注（已实测 / 代码推断 / 未验证）+ 零依赖 HTML 走查 + PR Evidence。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-verify" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">create / maintain verification skill</span><span class="map-arrow">→</span><span class="map-dst">/verify-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">Mode A 生成 verify-&lt;app&gt; 并强制实跑自证；Mode B 巡检防漂移。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-reflect" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">reflect / retro</span><span class="map-arrow">→</span><span class="map-dst">/retro-it</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">从会话与 git 历史挖掘重复失误，固化到最高杠杆层并先删冗余。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-arena" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">arena</span><span class="map-arrow">→</span><span class="map-dst">留在 pstack（多模型竞跑）</span><span class="badge keep">建议共存</span></span>
+                    <span class="map-note">竞争式多方案 bakeoff 无 1:1 等价物；需要时继续用 pstack，不在主链上。</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-models" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">模型路由 / pstack-models.md / Hooks</span><span class="map-arrow">→</span><span class="map-dst">直接删除</span><span class="badge full">直接对应</span></span>
+                    <span class="map-note">Goal Workflow 不需要按角色切模型或 PreToolUse Hook，少一份维护面。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <aside class="score-panel">
+              <div class="score-head">
+                <span class="score-label">你的迁移覆盖度</span>
+                <span class="score-num">95%</span>
+              </div>
+              <div class="score-bar"><div class="score-fill"></div></div>
+              <p class="score-sub">按等效度加权：直接对应 1.0 · 部分对应 0.6 · 建议共存 0</p>
+              <div class="score-counts">
+                <div><b class="score-full">23</b><span>直接对应</span></div>
+                <div><b class="score-partial">3</b><span>部分对应</span></div>
+                <div><b class="score-keep">0</b><span>建议共存</span></div>
+              </div>
+              <p class="score-verdict">主链可平滑迁移；留意部分对应项的差异备注。</p>
+              <div class="preset-row">
+                <button class="preset-btn" type="button" data-preset="typical">典型日常</button>
+                <button class="preset-btn" type="button" data-preset="all">全选</button>
+              </div>
+            </aside>
+          </div>
+          <p class="sec-lede" style="margin-top:12px;">典型日常（全部直接与部分对应项）覆盖度约 95%；即使把探索性原型、多模型 arena、复杂冲突解决也列为需求，Goal Workflow 仍承接完整主链，这几项与原生态共存即可。</p>
+        </div>
+      </section>
+
+      <!-- 4. 为什么留下 -->
+      <section class="section" data-sec="why">
+        <div class="container">
+          <div class="sec-head">
+            <h2>为什么值得把日常主链换过来</h2>
+            <p class="sec-lede">吸收了 Matt's Skills 的极简与仓库契约、pstack 的独立门禁与实证对抗，同时去掉重型运行时维护税。</p>
+          </div>
+          <div class="why-grid">
+            <div class="why-card">
+              <h4><span class="ic">1</span>少维护</h4>
+              <p>17 个技能、每份 SKILL.md ≤160 行，重型模板与形式化规范下沉到 <code>references/</code> 按需加载；不需要模型路由表、多宿主映射或专属 Hooks，换宿主照样用。</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">2</span>少撞车</h4>
+              <p><code>/graph</code> 让并发节点在各自 worktree 实现，波次屏障处依次合入<strong>同一条集成支路</strong>并跑全量测试，最后统一评审；不再让 N 个 PR 抢 <code>main</code>、半成品污染主干。</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">3</span>更难自欺</h4>
+              <p>独立双轴评审绝不混排；<code>--adversarial</code> 只认实跑复现与最小反例；<code>--strict</code> 双向追溯需求↔代码↔验证；实现上下文无法自审放行。</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">4</span>更好交接</h4>
+              <p><code>/walkthrough</code> 给每条结论标证据来源，<code>/understand</code> 出交互式 diff 网页，<code>graph.html</code> 实时看板，<code>.loop-state.json</code> 支持中断恢复，<code>/ship-it</code> 自动写出 Evidence 与 Merge Danger。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>维度</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
+              <tbody>
+                <tr><td>主链完整度</td><td class="gw">9 个核心技能 + 8 个配套，一条链从需求到合入</td><td>原子技能自由拼装，端到端靠个人习惯</td><td>Playbook 编排完整但体量与学习成本高</td></tr>
+                <tr><td>仓库契约</td><td class="gw"><code>docs/agents/workflow.md</code>，原生支持 GitHub / 自建 GitLab / Local</td><td><code>docs/agents/*.md</code>（Tracker、Triage、Domain）</td><td><code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
+                <tr><td>并发执行</td><td class="gw"><code>/graph</code> 波次 worktree → 单条集成支路 → 统一评审</td><td><code>implement-spec</code> worktree 合入集成支路</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> 竞跑</td></tr>
+                <tr><td>评审门禁</td><td class="gw">独立双轴 + <code>--adversarial</code> 实证 + <code>--strict</code> 追溯矩阵</td><td>并行双轴审查，偏重人类把关与 TDD 接缝</td><td>非绕过独立评审 + 多模型 <code>interrogate</code></td></tr>
+                <tr><td>维护税</td><td class="gw">0 模型路由 / 0 专属 Hook / 17 个 ≤160 行文件</td><td>极简纯提示词，几乎无脚本</td><td>70+ 技能、22 Playbook、多套宿主映射与 Hook</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <a class="more-link" href="index_cn.html#comparison">查看完整对比与选型建议 ↗</a>
+        </div>
+      </section>
+
+      <!-- 5. 三步迁移 -->
+      <section class="section" data-sec="plan">
+        <div class="container">
+          <div class="sec-head">
+            <h2>三步迁移，不卸载、不推倒</h2>
+            <p class="sec-lede">Goal Workflow 与 Matt's Skills / pstack 命令名不冲突，可以并存。先让主链跑起来，再慢慢替换肌肉记忆。</p>
+          </div>
+          <div class="step-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 01 · 1 分钟</span>
+              <h3>安装</h3>
+              <p>一条命令装进 Agent 技能目录；现有技能原样保留，两边命令互不覆盖。</p>
+              <div class="copy-block">
+                <pre><code>npx skills add smallnest/goal-workflow</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02 · 2 分钟</span>
+              <h3>初始化仓库</h3>
+              <p>确认 Tracker 与构建、Lint、测试命令；生成 <code>docs/agents/workflow.md</code>，并在 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 就地插入 <code>## Goal Workflow</code> 指针。已有 <code>docs/agents/*.md</code> 不会被覆盖。</p>
+              <div class="copy-block">
+                <pre><code>/goal-workflow-setup</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03 · 10 分钟</span>
+              <h3>拿一张真实卡片试跑</h3>
+              <p>观察它先定接缝、垂直红→绿、跑全量校验、派独立子 Agent 评审；通过后 <code>/ship-it #N</code> 合入（默认暂停等确认）。随后按口诀切换日常命令，一周内完成主链迁移。</p>
+              <div class="copy-block">
+                <pre><code>/implement-it 42</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="callout">
+            <b>留住这 3 样即可安心共存：</b> 多模型 <code>arena</code> 竞跑、跨模型 <code>interrogate</code> 评委面板、探索性 <code>prototype</code> 或复杂冲突解决继续用 Matt's / pstack。它们都不在主链上，互不干扰；Goal Workflow 不读取 <code>pstack-models.md</code>，无需迁移任何模型配置或 Hook。
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. FAQ -->
+      <section class="section" data-sec="faq">
+        <div class="container">
+          <div class="sec-head">
+            <h2>常见顾虑</h2>
+            <p class="sec-lede">迁移前最常被问到的 7 个问题。</p>
+          </div>
+          <div class="faq-list">
+            <details open>
+              <summary>需要卸载 Matt's Skills 或 pstack 吗？</summary>
+              <p>不需要。技能名不冲突，可以并存。建议把日常主链交给 Goal Workflow，边缘能力（arena、多模型对抗面板、尖刺原型）按需留用。</p>
+            </details>
+            <details>
+              <summary>会覆盖我已有的 <code>docs/agents/*.md</code> 吗？</summary>
+              <p>不会。<code>/goal-workflow-setup</code> 只写 <code>docs/agents/workflow.md</code>，并在 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 中就地插入或更新 <code>## Goal Workflow</code> 段，不扰动其他章节和其他文件。</p>
+            </details>
+            <details>
+              <summary>没有多模型路由，评审质量靠什么保证？</summary>
+              <p>靠结构性约束而不是模型表：实现与评审严格隔离在新鲜子上下文；双轴分开汇报；<code>--adversarial</code> 每条发现必须有实跑复现；<code>--strict</code> 输出双向追溯矩阵与遗留风险台账。无法拉起独立评审会直接报 <code>BLOCKED: independent review</code>，不会自审放行。</p>
+            </details>
+            <details>
+              <summary>小改动也必须从 <code>/prd</code> 开始吗？</summary>
+              <p>不必。单上下文能完成的任务可直接 <code>/implement-it &lt;Issue 或路径&gt;</code>，需要方案文档再补 <code>/prd</code> 或 <code>/spec</code>；微小或纯文档改动，<code>/ship-it</code> 会自动省略空模板段落。</p>
+            </details>
+            <details>
+              <summary>支持自建 GitLab 或离线本地仓库吗？</summary>
+              <p>支持。<code>/goal-workflow-setup</code> 可选 GitHub（<code>gh</code>）、GitLab（<code>glab</code>，记录自建 host）或 Local Markdown（<code>.goal-workflow/issues/&lt;feature&gt;/</code>），下游所有技能统一从 <code>docs/agents/workflow.md</code> 读取契约。</p>
+            </details>
+            <details>
+              <summary>哪些宿主可用？脚本需要额外安装依赖吗？</summary>
+              <p>Claude Code、Codex、OpenCode、Antigravity CLI 等支持技能目录的 Agent 均可；自带脚本只用 Python 3 标准库（<code>/walkthrough</code> HTML、<code>/understand</code>、<code>/graph</code> 看板），无需 pip 安装。</p>
+            </details>
+            <details>
+              <summary>为什么每个 <code>SKILL.md</code> 限制在 160 行以内？</summary>
+              <p>防止提示词过长稀释关键约束、升高执行方差；重型模板下沉到 <code>references/</code> 按需加载，并由 <code>scripts/validate.py</code> 与 CI 拦截超限、坏链、禁用词与文档漂移。</p>
+            </details>
+          </div>
+          <footer class="site-footer">
+            <div class="container" style="padding:0;">
+              <span>5 分钟够上手；完整 17 技能与可选模式见使用指南。</span>
+              <span>
+                <a href="index_cn.html">简体中文完整指南</a>
+                <a href="index_cn.html#comparison">完整对比</a>
+                <a href="https://github.com/smallnest/goal-workflow">GitHub</a>
+              </span>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </article>
+
+    <!-- ============================= English ============================= -->
+    <article class="lang-block" data-lang="en" hidden>
+      <section class="hero" data-sec="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 17 SKILLS</div>
+          <h1>Goal Workflow in 5 minutes
+            <span class="accent">One delivery spine that carries your daily Matt's Skills and pstack work.</span>
+          </h1>
+          <p class="lead">Goal Workflow turns discovery, design tradeoffs, vertical slicing, TDD, parallel execution, independent review, and shipping into 17 lean skills. One repo contract, zero model-routing sheets, and first-class GitHub / self-hosted GitLab / local trackers.</p>
+          <div class="install-box">
+            <span class="dollar">$</span>
+            <code>npx skills add smallnest/goal-workflow</code>
+            <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+          </div>
+          <p class="install-hint">Then open any repository and run <code>/goal-workflow-setup</code> once.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#" data-scroll-sec="start">Pick your path in 60 seconds ↓</a>
+            <a class="btn ghost" href="#" data-scroll-sec="migrate">See the Matt's / pstack migration map ↓</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>17</b><span>lean skills<br>≤160 lines per SKILL.md</span></div>
+            <div class="stat"><b>1</b><span>repo contract<br><code>docs/agents/workflow.md</code></span></div>
+            <div class="stat"><b>0</b><span>model routing sheets<br>or custom hooks</span></div>
+            <div class="stat"><b>3</b><span>native trackers<br>GitHub · GitLab · Local</span></div>
+            <div class="stat"><b>9 + 8</b><span>core delivery spine<br>engineering companions</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-sec="start">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Pick your path in 60 seconds</h2>
+            <p class="sec-lede">No need to memorize 17 commands. Choose a path by task size, copy the starter line, and go. Every path ends at an independent review gate.</p>
+          </div>
+          <figure class="section-figure">
+            <img src="quickstart-paths.webp" width="1672" height="941" alt="Pick a path by scenario: single task /implement-it, coupled backlog /loop-it, parallel modules /graph, bug or legacy repo /debug-it">
+            <figcaption>Illustration: pick a path by task scenario (diagram labels in Chinese).</figcaption>
+          </figure>
+          <div class="tabs" data-tabs>
+            <div class="tab-bar" role="tablist" aria-label="Task paths">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="en-p1">① Single task</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-p2">② Coupled backlog</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-p3">③ Parallel modules</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-p4">④ Bug / legacy</button>
+            </div>
+            <div class="tab-panel active" data-panel="en-p1">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="opt">optional</span><span class="arrow">→</span>
+                  <code>/implement-it</code><span class="arrow">→</span><code>/ship-it</code>
+                </div>
+                <span class="eta">Single feature · ~15–30 min</span>
+              </div>
+              <p>Anything that fits one context window goes straight to <code>/implement-it</code>: settle data shapes and public test seams first, build vertical red→green slices against acceptance criteria, pass full build/static checks/tests, then hand off to a fresh subagent running <code>/review-it</code> before committing.</p>
+              <ul class="ticks">
+                <li>No internal mocks or tautological assertions that mirror implementation logic; watch the test fail first.</li>
+                <li>Implementers never self-approve; without a fresh review context it reports <code>BLOCKED: independent review</code>.</li>
+                <li><code>/ship-it</code> drafts a PR with Evidence and Merge Danger, then pauses for confirmation by default.</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/implement-it 42</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-p2">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="arrow">→</span><code>/spec</code><span class="arrow">→</span>
+                  <code>/to-issues</code><span class="arrow">→</span><code>/loop-it</code>
+                </div>
+                <span class="eta">Dependent backlog · resumable</span>
+              </div>
+              <p>For multiple Issues with real blocking edges. <code>/loop-it</code> walks them in <code>Blocked by</code> topological order; every issue gets a fresh implementer subagent and a separate fresh reviewer subagent, and every transition is checkpointed to <code>.loop-state.json</code> for crash recovery.</p>
+              <ul class="ticks">
+                <li>Stops at a reviewed commit on each feature branch by default; opt into shipping with <code>/loop-it --ship</code>.</li>
+                <li>Implementer and reviewer contexts are strictly isolated, with at most 2 fix rounds.</li>
+                <li>Parses both native GitHub <code>blockedBy</code> links and <code>Blocked by:</code> / <code>Depends on:</code> text edges.</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/prd Add invoice export filtering</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-p3">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/prd</code><span class="arrow">→</span><code>/spec</code><span class="arrow">→</span>
+                  <code>/to-issues</code><span class="arrow">→</span><code>/graph</code>
+                </div>
+                <span class="eta">Large feature · parallel waves</span>
+              </div>
+              <p>Turns the task into a DAG and layers it with Kahn's algorithm: independent nodes build concurrently in isolated <code>git worktree</code> checkouts, then merge sequentially into <strong>one shared integration branch</strong> at each wave barrier with full tests. No more N parallel subagents racing PRs into <code>main</code>. One unified independent <code>/review-it</code> runs after the last wave.</p>
+              <ul class="ticks">
+                <li>Live <code>graph.html</code> board; <code>scope_hint</code> collisions add soft edges to serialize risky fan-out.</li>
+                <li>Subagents can report <code>NEW_WORK:</code> for dynamic re-planning; failed nodes block dependents automatically.</li>
+                <li>Leaves a clean <code>feat/&lt;task-slug&gt;</code> integration branch ready unless you explicitly ask to ship.</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/graph tasks/spec-billing.md</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-p4">
+              <div class="panel-top">
+                <div class="chain">
+                  <code>/debug-it</code><span class="arrow">→</span><code>/review-it</code><span class="arrow">→</span><code>/retro-it</code>
+                </div>
+                <span class="eta">Bugs · perf regressions · legacy repos</span>
+              </div>
+              <p>Build a deterministic red repro and minimise it first, rank 3–5 falsifiable hypotheses, confirm the root cause, fix it, and lock it down with a regression test. Performance work isolates the real limiter (CPU / I/O / lock / external dep / harness) before edits. On unfamiliar legacy repos, map ground truth first with <code>/code-to-spec</code> → <code>/smell --audit</code> → <code>/verify-it</code>, then step through <code>/refactor</code>.</p>
+              <ul class="ticks">
+                <li>If two fixes under the same premise fail, attack the premise instead of stacking patches.</li>
+                <li>Temporary probes are tagged <code>[DEBUG-&lt;4hex&gt;]</code>, redacted, and verified gone before closing.</li>
+                <li><code>/smell --audit</code> mines git habits, Say-Do gaps, and 6-month churn × coupling risk.</li>
+              </ul>
+              <div class="copy-block">
+                <pre><code>/debug-it Checkout returns 500 when discount equals subtotal</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="setup-strip">
+            <strong>Once per repo:</strong>
+            <code>/goal-workflow-setup</code>
+            <span>probes the default branch, tracker, and build/test/lint commands, then writes the single contract <code>docs/agents/workflow.md</code>.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-sec="show">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Capability tour: how 17 skills cover one delivery line</h2>
+            <p class="sec-lede">Not disconnected prompt fragments — one engine sharing a single repo contract, with a clear home for planning, slicing, implementation, review, shipping, debugging, and retrospection.</p>
+          </div>
+          <figure class="section-figure wide">
+            <img src="quickstart-flow_en.svg" width="1200" height="720" alt="Goal Workflow five-tier delivery pipeline: setup, plan and slice, execute, review and ship, with on-demand companions">
+            <figcaption>Five-tier delivery pipeline: setup → plan &amp; slice → execute → review &amp; ship; companions sit on demand below.</figcaption>
+          </figure>
+          <div class="showcase-grid">
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/goal-workflow-setup</span></div>
+              <h3>One setup, one repo contract</h3>
+              <p>Probes <code>git remote</code>, default branch, build/test/lint commands, and domain docs; asks only what cannot be inferred. Supports GitHub (<code>gh</code>), GitLab (<code>glab</code>, including self-hosted), and Local Markdown (<code>.goal-workflow/issues/</code>). Edits whichever of <code>CLAUDE.md</code> or <code>AGENTS.md</code> already exists.</p>
+              <span class="replaces">Replaces: <b>setup-matt-pocock-skills</b> · <b>pstack setup-pstack</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/prd</span><span class="cmd-chip">/prd --strict</span></div>
+              <h3>Ground in the repo, then grill in rounds</h3>
+              <p>Opens by restating the real problem and pushes back on scope bloat; interviews by decision dependency frontier until empty while sharpening <code>GLOSSARY.md</code> terms and state models. Produces falsifiable <code>US-001…</code>, <code>FR-1…</code>, and a mandatory E2E story; <code>--strict</code> enables five EARS patterns plus Design-by-Contract.</p>
+              <span class="replaces">Replaces: <b>grilling</b> · <b>domain-modeling</b> · <b>wayfinder</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/spec</span></div>
+              <h3>Settle design forks before code</h3>
+              <p>Proposes 1–2 highest public test seams with what each catches and misses. Encodes constraints in types, schemas, and state tables; lists a plausible rejected alternative with real cost plus compatibility blast radius; runs a mandatory unslop pass with zero <code>TBD</code>s.</p>
+              <span class="replaces">Replaces: <b>to-spec</b> · <b>pstack architect / statechart</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/to-issues</span></div>
+              <h3>Vertical tracer bullets, not layers</h3>
+              <p>Rejects horizontal slices (all DB / all API / all UI). Every Issue answers “what user behaviour can I demo when it lands?”, carries falsifiable criteria and explicit <code>Blocked by</code> edges, surfaces prefactoring first, and publishes blockers-first across GitHub / GitLab / Local.</p>
+              <span class="replaces">Replaces: <b>to-tickets</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/implement-it</span><span class="cmd-chip">/loop-it</span><span class="cmd-chip">/graph</span></div>
+              <h3>Three execution gears: single, serial, parallel</h3>
+              <p>Single-task seam-first vertical TDD; serial batch with <code>.loop-state.json</code> checkpoints; multi-module worktree waves that merge into <strong>one integration branch</strong> at each barrier with full tests, avoiding parallel PR races on <code>main</code>, plus a live <code>graph.html</code> board.</p>
+              <span class="replaces">Replaces: <b>implement / implement-spec</b> · <b>pstack swarm / feature</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/review-it</span><span class="cmd-chip">--adversarial</span><span class="cmd-chip">--strict</span></div>
+              <h3>A non-self-approved review gate</h3>
+              <p>Two fresh parallel subagents run the Standards axis and the Spec axis, reported separately and never reranked. Default review is read-only; <code>--adversarial</code> requires every finding to be proven by an executed repro or minimal counterexample; <code>--strict</code> adds a bidirectional requirement↔code↔verification traceability matrix and residual risk register.</p>
+              <span class="replaces">Replaces: <b>code-review</b> · <b>pstack review gate / interrogate</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/debug-it</span></div>
+              <h3>Red first, then fix</h3>
+              <p>No guessing before a deterministic red-capable command runs. Minimise the repro → rank 3–5 falsifiable hypotheses → measure to the real root cause → root-cause fix plus regression test. Performance regressions isolate CPU / I/O / lock / external dependency / harness first.</p>
+              <span class="replaces">Replaces: <b>diagnosing-bugs</b> · <b>pstack figure-it-out loop</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/verify-it</span><span class="cmd-chip">/walkthrough</span><span class="cmd-chip">/understand</span></div>
+              <h3>Verifiable, readable, handoff-ready artifacts</h3>
+              <p><code>/verify-it</code> builds and live-tests a project-local <code>verify-&lt;app&gt;</code> skill with a user-POV feature map; <code>/walkthrough</code> renders a zero-dependency HTML closeout labeling claims as <code>已实测</code> / <code>代码推断</code> / <code>未验证</code>; <code>/understand</code> builds an interactive two-column diff page with requirement notes, pseudocode, and call trees.</p>
+              <span class="replaces">Replaces: <b>pstack show-me-your-work / verify skills</b> · <b>pr evidence</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/smell --audit</span><span class="cmd-chip">/refactor</span><span class="cmd-chip">/retro-it</span><span class="cmd-chip">/code-to-spec</span></div>
+              <h3>Long-term evolution and mistake prevention</h3>
+              <p><code>--audit</code> mines git history for repeated degradation habits, say-do gaps, and churn × coupling risk; <code>/refactor</code> writes characterization tests first and commits in small verified steps; <code>/retro-it</code> encodes recurring mistakes at the highest leverage level (architecture/types/lint/CI); <code>/code-to-spec</code> reverse-engineers an honest SPEC from legacy code.</p>
+              <span class="replaces">Replaces: <b>retro</b> · <b>pstack reflect / smell audit</b></span>
+            </div>
+          </div>
+
+          <h3 class="sub-h">What a real session looks like</h3>
+          <p class="sub-note">Illustrative outputs below; actual steps and command output depend on your repo contract in <code>docs/agents/workflow.md</code>.</p>
+          <div class="tabs term-tabs" data-tabs>
+            <div class="tab-bar" role="tablist" aria-label="Terminal demos">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="en-t1">Single Issue</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-t2">Parallel /graph</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-t3">Hard bug /debug-it</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="en-t4">Adversarial /review-it</button>
+            </div>
+            <div class="tab-panel active" data-panel="en-t1">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /implement-it 42</span>
+<span class="t-dim">Read docs/agents/workflow.md → tracker: github · test: go test ./...</span>
+<span class="t-dim">Read Issue #42 · linked tasks/spec-invoice-export.md</span>
+Seam pinned: OrderService.Export(ctx, filter)
+<span class="t-dim">  → assert behavior through the public interface, no internal mocks</span>
+
+Red → green slice 1/3: empty filter returns all orders
+  <span class="t-red">✗ TestExport_EmptyFilter   expected 12, got 0</span>
+  <span class="t-ok">✓ TestExport_EmptyFilter</span>
+Red → green slice 2/3: filter by status / date
+  <span class="t-ok">✓ TestExport_FilterByStatusAndDate</span>
+Red → green slice 3/3: invalid range returns ErrInvalidRange
+  <span class="t-ok">✓ TestExport_InvalidRange</span>
+
+Full checks: go build ./... · golangci-lint run · go test ./...  <span class="t-ok">✓</span>
+Independent review (fresh subagent):
+  <span class="t-bold">## Standards</span>  <span class="t-ok">CLEAN</span>
+  <span class="t-bold">## Spec</span>       1 finding → fixed &amp; re-verified (round 1/2)
+final verdict: <span class="t-ok">CLEAN</span>
+Committed: feat/issue-42-export-filter  a1b2c3d  feat: export invoice filter (#42)
+
+<span class="t-prompt">&gt; /ship-it #42</span>
+PR #128 · Evidence: 500 before → 200 after · Merge Danger: Two-way / Isolated
+CI <span class="t-ok">✓</span> → <span class="t-warn">paused for merge confirmation by default…</span>
+<span class="t-dim">Then squash merge, post Issue summary, return to default branch</span></code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-t2">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /graph tasks/spec-billing.md</span>
+DAG: 6 nodes · 3 waves · max concurrency 3
+  Wave 1: [T1 schema] [T2 pricing-rules]
+  Wave 2: [T3 invoice-render] [T4 refund-flow]
+  Wave 3: [T5 e2e-harness] → [T6 docs-contract]
+Integration branch created: feat/billing-v2 · live board graph.html
+
+Wave 1 worktrees build concurrently → barrier merge into feat/billing-v2
+  <span class="t-ok">✓</span> T1 merged (scope: db/invoice.go)
+  <span class="t-ok">✓</span> T2 merged (scope: pricing/*.go)
+  go test ./... <span class="t-ok">✓</span>
+Wave 2
+  <span class="t-ok">✓</span> T3 merged    <span class="t-ok">✓</span> T4 merged
+  <span class="t-blue">NEW_WORK: T5 depends on T4 → remaining waves re-layered</span>
+  go test ./... <span class="t-ok">✓</span>
+Wave 3
+  <span class="t-ok">✓</span> T5 merged    <span class="t-ok">✓</span> T6 merged
+
+Unified independent review: /review-it origin/main...feat/billing-v2
+  <span class="t-bold">## Standards</span> <span class="t-ok">CLEAN</span> · <span class="t-bold">## Spec</span> <span class="t-ok">CLEAN</span>
+feat/billing-v2 ready — your call whether to /ship-it</code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-t3">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /debug-it Checkout returns 500 when discount equals subtotal</span>
+Red loop: go test ./checkout -run TestDiscountEqualsSubtotal → 500 <span class="t-ok">✓</span> (0.8s)
+Minimised: triggers only with amount=100, discount=100
+Ranked hypotheses:
+  H1 amount guard uses &gt; instead of &gt;=   … insufficient evidence
+  H2 proportional split divides by zero → 500  … <span class="t-red">reproduced ← root cause</span>
+  H3 nil pointer in serialisation               … ruled out
+Fix: skip proportional split when total == 0, return 0 shares <span class="t-ok">✓</span>
+Regression: TestDiscountEqualsSubtotal <span class="t-ok">✓</span>
+Probe audit: [DEBUG-7f3a] cleaned up, 0 remaining</code></pre>
+              </div>
+            </div>
+            <div class="tab-panel" data-panel="en-t4">
+              <div class="term">
+                <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">claude · ~/repo</span></div>
+                <pre><code><span class="t-prompt">&gt; /review-it --adversarial</span>
+Parallel fresh subagents: Standards axis · Spec axis · Adversary
+Adversary: concurrent duplicate idempotency key → two rows inserted <span class="t-red">✓ proven</span>
+Main reviewer re-runs the repro: 2/2 failures <span class="t-ok">✓</span> → becomes deterministic regression test
+Re-test after fix: test_idempotency_race <span class="t-ok">✓</span>
+
+<span class="t-bold">## Standards</span>  <span class="t-ok">CLEAN</span>
+<span class="t-bold">## Spec</span>       1 finding resolved · no unproven speculation left
+final verdict: <span class="t-ok">CLEAN</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-sec="migrate">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Migration map: 90% of what you use has a landing spot</h2>
+            <p class="sec-lede">Check the skills you actually use and see live coverage. Core daily work migrates as a whole; a few edge capabilities are honestly marked partial or coexist — no forced 1:1s.</p>
+          </div>
+          <div class="cheat-strip" aria-label="Command swap cheat sheet">
+            <span class="cheat-item"><code>grill me</code><span>→</span><span class="to">/prd</span></span>
+            <span class="cheat-item"><code>domain terms</code><span>→</span><span class="to">/prd + /spec</span></span>
+            <span class="cheat-item"><code>break this</code><span>→</span><span class="to">/review-it --adversarial</span></span>
+            <span class="cheat-item"><code>show me your work</code><span>→</span><span class="to">/walkthrough</span></span>
+            <span class="cheat-item"><code>ship it</code><span>→</span><span class="to">/ship-it</span></span>
+            <span class="cheat-item"><code>retro</code><span>→</span><span class="to">/retro-it</span></span>
+            <span class="cheat-item"><code>setup</code><span>→</span><span class="to">/goal-workflow-setup</span></span>
+          </div>
+          <div class="migrate-layout" data-map>
+            <div class="map-table">
+              <div class="map-group">
+                <div class="map-group-head"><h3>Matt's Skills → Goal Workflow</h3><span>15 common usages</span></div>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-setup" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">setup-matt-pocock-skills</span><span class="map-arrow">→</span><span class="map-dst">/goal-workflow-setup</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Writes docs/agents/workflow.md once; choose GitHub / self-hosted GitLab / Local without touching existing docs/agents/*.md.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-grilling" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">grilling</span><span class="map-arrow">→</span><span class="map-dst">/prd</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Frontier grilling round by round until forks converge; “yes” accepts recommendations.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-domain" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">domain-modeling</span><span class="map-arrow">→</span><span class="map-dst">/prd + /spec</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Sharpens terms into GLOSSARY.md, plus state models and type shapes.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-wayfinder" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">wayfinder</span><span class="map-arrow">→</span><span class="map-dst">/prd → /spec → /to-issues</span><span class="badge partial">Partial</span></span>
+                    <span class="map-note">Covers the normal planning chain; keep the original for very long multi-session fog-of-war exploration.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-tospec" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">to-spec</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Locks data shapes, contracts, test seams, real rejected alternatives, and compatibility cost.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-totickets" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">to-tickets</span><span class="map-arrow">→</span><span class="map-dst">/to-issues</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Vertical tracer-bullet slices, demo paths, and explicit Blocked by edges.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-implement" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">implement</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Seam-first vertical TDD, full verification, then mandatory independent review.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-implementspec" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">implement-spec</span><span class="map-arrow">→</span><span class="map-dst">/loop-it or /graph</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Serial resumable batch or worktree waves merged into one integration branch.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-tdd" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">tdd</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">One acceptance criterion per red→green slice; no internal mocks or tautological assertions.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-review" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">code-review</span><span class="map-arrow">→</span><span class="map-dst">/review-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Parallel Two-Axis (Standards vs Spec) never reranked; add --adversarial / --strict.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-diag" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">diagnosing-bugs</span><span class="map-arrow">→</span><span class="map-dst">/debug-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Red repro and minimisation, 3–5 falsifiable hypotheses, root-cause fix plus regression test.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-pr" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">pr</span><span class="map-arrow">→</span><span class="map-dst">/ship-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Summary / Evidence / Merge Danger + merge + Issue summary writeback.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-retro" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">retro</span><span class="map-arrow">→</span><span class="map-dst">/retro-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Encodes recurring mistakes at the highest leverage level: architecture → types → lint/CI → tests → docs.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-prototype" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">prototype</span><span class="map-arrow">→</span><span class="map-dst">Keep in Matt's (exploratory spikes)</span><span class="badge keep">Coexist</span></span>
+                    <span class="map-note">Throwaway spikes to test an idea are off the main chain — keep using it where it shines.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="m-conflict" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">resolving-merge-conflicts</span><span class="map-arrow">→</span><span class="map-dst">Keep original skill</span><span class="badge keep">Coexist</span></span>
+                    <span class="map-note">/ship-it handles routine rebase conflicts; keep the dedicated skill for gnarly conflict resolution.</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="map-group">
+                <div class="map-group-head"><h3>pstack → Goal Workflow</h3><span>14 common usages</span></div>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-setup" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">setup-pstack</span><span class="map-arrow">→</span><span class="map-dst">/goal-workflow-setup</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">No more pstack-models.md: Goal Workflow is runtime-agnostic and binds no per-role model or effort levels.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-architect" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">architect</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Boundaries, data shapes, types, and state ownership settled before code.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-statechart" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">statechart</span><span class="map-arrow">→</span><span class="map-dst">/spec</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">State tables and state machines make illegal states unrepresentable.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-feature" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">feature playbook</span><span class="map-arrow">→</span><span class="map-dst">/implement-it + /loop-it + /graph</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Switch between single task, serial batch, and parallel waves by task size.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-swarm" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">swarm</span><span class="map-arrow">→</span><span class="map-dst">/graph</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Worktree parallel → barrier merge into one integration branch → unified review.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-tdd" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">tdd</span><span class="map-arrow">→</span><span class="map-dst">/implement-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Behavior tests at public seams; PBT only for real invariants, never new dependencies.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-review" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">independent review gate</span><span class="map-arrow">→</span><span class="map-dst">/review-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">No self-approval; returns BLOCKED: independent review if a fresh context cannot be spawned.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-figure" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">figure-it-out</span><span class="map-arrow">→</span><span class="map-dst">/prd + /debug-it</span><span class="badge partial">Partial</span></span>
+                    <span class="map-note">Covers design-fork experiments and root-cause hypothesis loops; keep pstack for open-ended tech research.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-interrogate" data-weight="0.6" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">interrogate</span><span class="map-arrow">→</span><span class="map-dst">/review-it --adversarial</span><span class="badge partial">Partial</span></span>
+                    <span class="map-note">Keeps adversarial proof-by-run and repro verification; keep pstack if you need cross-model judge panels.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-show" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">show-me-your-work</span><span class="map-arrow">→</span><span class="map-dst">/walkthrough + /ship-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Provenance labeling (已实测 / 代码推断 / 未验证) + zero-dependency HTML + PR Evidence.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-verify" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">create / maintain verification skill</span><span class="map-arrow">→</span><span class="map-dst">/verify-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Mode A generates verify-&lt;app&gt; with a mandatory live self-proof; Mode B audits drift.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-reflect" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">reflect / retro</span><span class="map-arrow">→</span><span class="map-dst">/retro-it</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">Mines transcripts and git history, encodes at the highest leverage level, prunes stale rules first.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-arena" data-weight="0">
+                  <span>
+                    <span class="map-main"><span class="map-src">arena</span><span class="map-arrow">→</span><span class="map-dst">Keep in pstack (model bakeoffs)</span><span class="badge keep">Coexist</span></span>
+                    <span class="map-note">Competing multi-model bakeoffs have no 1:1 equivalent; keep pstack for it, off the main chain.</span>
+                  </span>
+                </label>
+                <label class="map-row">
+                  <input class="map-check" type="checkbox" data-item="p-models" data-weight="1" checked>
+                  <span>
+                    <span class="map-main"><span class="map-src">model routing / pstack-models.md / hooks</span><span class="map-arrow">→</span><span class="map-dst">Delete</span><span class="badge full">Direct</span></span>
+                    <span class="map-note">No per-role model switching or PreToolUse hooks to maintain — one less config surface.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <aside class="score-panel">
+              <div class="score-head">
+                <span class="score-label">Your migration coverage</span>
+                <span class="score-num">95%</span>
+              </div>
+              <div class="score-bar"><div class="score-fill"></div></div>
+              <p class="score-sub">Weighted by equivalence: direct 1.0 · partial 0.6 · coexist 0</p>
+              <div class="score-counts">
+                <div><b class="score-full">23</b><span>Direct</span></div>
+                <div><b class="score-partial">3</b><span>Partial</span></div>
+                <div><b class="score-keep">0</b><span>Coexist</span></div>
+              </div>
+              <p class="score-verdict">The main chain migrates smoothly; note the caveats on partial matches.</p>
+              <div class="preset-row">
+                <button class="preset-btn" type="button" data-preset="typical">Typical daily</button>
+                <button class="preset-btn" type="button" data-preset="all">Select all</button>
+              </div>
+            </aside>
+          </div>
+          <p class="sec-lede" style="margin-top:12px;">Typical daily usage (all direct and partial matches) scores about 95%. Even if exploratory prototypes, multi-model arena, and hard merge conflicts are on your list, Goal Workflow carries the full main chain; those few coexist with the original skills.</p>
+        </div>
+      </section>
+
+      <section class="section" data-sec="why">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Why move your daily main chain over</h2>
+            <p class="sec-lede">Takes the minimalism and repo contract from Matt's Skills plus the independent review gate and proof-by-run rigor from pstack — without the heavy runtime maintenance tax.</p>
+          </div>
+          <div class="why-grid">
+            <div class="why-card">
+              <h4><span class="ic">1</span>Less maintenance</h4>
+              <p>17 skills, every SKILL.md ≤160 lines, with heavy templates and formal specs disclosed into <code>references/</code> on demand. No model-routing sheets, host conversion tables, or custom hooks — works across hosts.</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">2</span>Fewer races</h4>
+              <p><code>/graph</code> builds concurrent nodes in isolated worktrees and merges them sequentially into <strong>one integration branch</strong> at each wave barrier with full tests, then reviews once. No N PRs fighting over <code>main</code> or half-baked states polluting it.</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">3</span>Harder to fool yourself</h4>
+              <p>Independent Two-Axis review never reranks across axes; <code>--adversarial</code> only accepts executed repros and minimal counterexamples; <code>--strict</code> traces requirement↔code↔verification; implementers cannot self-approve.</p>
+            </div>
+            <div class="why-card">
+              <h4><span class="ic">4</span>Better handoffs</h4>
+              <p><code>/walkthrough</code> labels every claim with provenance, <code>/understand</code> renders an interactive diff page, <code>graph.html</code> is a live board, <code>.loop-state.json</code> resumes after crashes, and <code>/ship-it</code> writes Evidence and Merge Danger.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
+              <tbody>
+                <tr><td>End-to-end spine</td><td class="gw">9 core + 8 companion skills on one chain from idea to merge</td><td>Atomic skills composed by personal habit</td><td>Complete playbooks, heavier footprint and ramp-up</td></tr>
+                <tr><td>Repo contract</td><td class="gw"><code>docs/agents/workflow.md</code> with GitHub / self-hosted GitLab / Local support</td><td><code>docs/agents/*.md</code> (tracker, triage, domain)</td><td><code>pstack-models.md</code> for per-role models and effort</td></tr>
+                <tr><td>Parallel execution</td><td class="gw"><code>/graph</code> wave worktrees → single integration branch → unified review</td><td><code>implement-spec</code> worktrees into an integration branch</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> bakeoffs</td></tr>
+                <tr><td>Review gate</td><td class="gw">Independent Two-Axis + <code>--adversarial</code> proof + <code>--strict</code> traceability</td><td>Parallel Two-Axis leaning on human judgment and TDD seams</td><td>Non-bypassable independent review + multi-model <code>interrogate</code></td></tr>
+                <tr><td>Maintenance tax</td><td class="gw">0 model routing / 0 custom hooks / 17 files ≤160 lines</td><td>Lean pure-prompt skills, almost no scripts</td><td>70+ skills, 22 playbooks, host maps and hooks</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <a class="more-link" href="index_en.html#comparison">Read the full comparison and selection guide ↗</a>
+        </div>
+      </section>
+
+      <section class="section" data-sec="plan">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Three steps to migrate — no uninstalling, no rewrite</h2>
+            <p class="sec-lede">Goal Workflow names do not collide with Matt's Skills or pstack, so they coexist. Get the main chain running first, then swap muscle memory at your own pace.</p>
+          </div>
+          <div class="step-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 01 · 1 MIN</span>
+              <h3>Install</h3>
+              <p>One command into your agent's skill directory; existing skills stay untouched and command names do not clash.</p>
+              <div class="copy-block">
+                <pre><code>npx skills add smallnest/goal-workflow</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02 · 2 MIN</span>
+              <h3>Initialise the repo</h3>
+              <p>Confirm the tracker and build/lint/test commands; writes <code>docs/agents/workflow.md</code> and inserts a <code>## Goal Workflow</code> pointer in whichever of <code>CLAUDE.md</code> or <code>AGENTS.md</code> exists. Existing <code>docs/agents/*.md</code> files stay intact.</p>
+              <div class="copy-block">
+                <pre><code>/goal-workflow-setup</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03 · 10 MIN</span>
+              <h3>Trial-run one real ticket</h3>
+              <p>Watch it settle the seam, go red→green vertically, run full checks, and dispatch an independent reviewer subagent; then merge via <code>/ship-it #N</code> (confirmation gate by default). Swap daily commands with the cheat sheet and finish migrating the main chain within a week.</p>
+              <div class="copy-block">
+                <pre><code>/implement-it 42</code></pre>
+                <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="callout">
+            <b>Keep these three for a clean coexistence:</b> multi-model <code>arena</code> bakeoffs, cross-model <code>interrogate</code> judge panels, and exploratory <code>prototype</code> spikes or gnarly conflict resolution can stay in Matt's / pstack. They sit off the main chain and do not interfere; Goal Workflow never reads <code>pstack-models.md</code>, so no model config or hooks need migrating.
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-sec="faq">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Common concerns</h2>
+            <p class="sec-lede">The seven questions people ask before migrating.</p>
+          </div>
+          <div class="faq-list">
+            <details open>
+              <summary>Do I need to uninstall Matt's Skills or pstack?</summary>
+              <p>No. Skill names do not collide and both can coexist. Hand the daily main chain to Goal Workflow and keep edge capabilities (arena, multi-model judge panels, spike prototypes) around as needed.</p>
+            </details>
+            <details>
+              <summary>Will it overwrite my existing <code>docs/agents/*.md</code>?</summary>
+              <p>No. <code>/goal-workflow-setup</code> only writes <code>docs/agents/workflow.md</code> and inserts or updates the <code>## Goal Workflow</code> block in <code>CLAUDE.md</code> or <code>AGENTS.md</code> in place, leaving other sections and files untouched.</p>
+            </details>
+            <details>
+              <summary>Without model routing, how is review quality guaranteed?</summary>
+              <p>Through structural constraints rather than a model sheet: implementation and review run in strictly isolated fresh subagents; the two axes report separately; <code>--adversarial</code> demands an executed repro for every finding; <code>--strict</code> outputs a bidirectional traceability matrix and residual risk register. If no independent context is available it reports <code>BLOCKED: independent review</code> instead of self-approving.</p>
+            </details>
+            <details>
+              <summary>Must every small change start with <code>/prd</code>?</summary>
+              <p>No. Anything that fits one context can go straight to <code>/implement-it &lt;issue or path&gt;</code>; add <code>/prd</code> or <code>/spec</code> when you want a written plan. For tiny or docs-only changes, <code>/ship-it</code> omits empty template sections automatically.</p>
+            </details>
+            <details>
+              <summary>Does it support self-hosted GitLab or offline local repos?</summary>
+              <p>Yes. <code>/goal-workflow-setup</code> offers GitHub (<code>gh</code>), GitLab (<code>glab</code>, recording your self-hosted host) or Local Markdown (<code>.goal-workflow/issues/&lt;feature&gt;/</code>); all downstream skills read the contract from <code>docs/agents/workflow.md</code>.</p>
+            </details>
+            <details>
+              <summary>Which hosts work, and do the scripts need extra packages?</summary>
+              <p>Any agent that supports skill directories works: Claude Code, Codex, OpenCode, Antigravity CLI, and others. Bundled scripts use Python 3 standard library only (<code>/walkthrough</code> HTML, <code>/understand</code>, <code>/graph</code> board), so no pip install is needed.</p>
+            </details>
+            <details>
+              <summary>Why cap every <code>SKILL.md</code> at 160 lines?</summary>
+              <p>Long prompts dilute key constraints and raise execution variance. Heavy templates live in <code>references/</code> and load on demand, while <code>scripts/validate.py</code> and CI block line-budget overruns, broken links, banned patterns, and doc drift.</p>
+            </details>
+          </div>
+          <footer class="site-footer">
+            <div class="container" style="padding:0;">
+              <span>Five minutes to get going; see the guide for all 17 skills and optional modes.</span>
+              <span>
+                <a href="index_en.html">Full English guide</a>
+                <a href="index_en.html#comparison">Full comparison</a>
+                <a href="https://github.com/smallnest/goal-workflow">GitHub</a>
+              </span>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      var I18N = {
+        zh: {
+          nav_start: '60 秒上手', nav_show: '能力秀', nav_migrate: '迁移对照',
+          nav_why: '为什么留下', nav_plan: '三步迁移', nav_faq: '常见顾虑',
+          nav_guide: '完整指南', copy: '复制', copied: '已复制 ✓',
+          verdict_none: '勾选左侧技能，看看你的日常有多少能搬进 Goal Workflow。',
+          verdict_full: '可全量迁移：你勾选的技能全部有直接落点。',
+          verdict_partial: '主链可平滑迁移；留意部分对应项的差异备注。',
+          verdict_keep: '主链可以迁移；另有 {n} 项建议留在原生态共存，不在主链上、互不干扰。',
+          verdict_keep_partial: '主链可迁移；留意部分对应项，{n} 项边缘能力建议与原技能共存。'
+        },
+        en: {
+          nav_start: '60-sec paths', nav_show: 'Tour', nav_migrate: 'Migration map',
+          nav_why: 'Why switch', nav_plan: '3-step plan', nav_faq: 'Concerns',
+          nav_guide: 'Full guide', copy: 'Copy', copied: 'Copied ✓',
+          verdict_none: 'Tick the skills you use to see how much of your daily work moves to Goal Workflow.',
+          verdict_full: 'Full migration: every skill you selected has a direct landing spot.',
+          verdict_partial: 'The main chain migrates smoothly; note the caveats on partial matches.',
+          verdict_keep: 'The main chain can migrate; keep {n} edge item(s) with the original skills — off the main chain and non-interfering.',
+          verdict_keep_partial: 'The main chain can migrate; note partial matches, and keep {n} edge capability item(s) with the original skills.'
+        }
+      };
+
+      var lang = 'zh';
+      try {
+        var saved = localStorage.getItem('gw-quickstart-lang');
+        if (saved === 'zh' || saved === 'en') lang = saved;
+        else if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) lang = 'en';
+      } catch (e) {
+        if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) lang = 'en';
+      }
+      var queryLang = new URLSearchParams(window.location.search).get('lang');
+      if (queryLang === 'zh' || queryLang === 'en') lang = queryLang;
+
+      var langToggle = document.getElementById('langToggle');
+      var docLink = document.querySelector('.doc-link');
+
+      function applyI18n(targetLang) {
+        var dict = I18N[targetLang];
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll('.copy-btn .copy-label').forEach(function (el) {
+          el.textContent = dict.copy;
+        });
+      }
+
+      function updateScores() {
+        document.querySelectorAll('.score-panel').forEach(function (panel) {
+          var scope = panel.closest('[data-map]');
+          if (!scope) return;
+          var checks = Array.prototype.slice.call(scope.querySelectorAll('.map-check'));
+          var selected = 0, weighted = 0, full = 0, partial = 0, keep = 0;
+          checks.forEach(function (c) {
+            if (!c.checked) return;
+            selected++;
+            var w = parseFloat(c.getAttribute('data-weight')) || 0;
+            weighted += w;
+            if (w >= 1) full++;
+            else if (w > 0) partial++;
+            else keep++;
+          });
+          var pct = selected > 0 ? Math.round((weighted / selected) * 100) : null;
+          panel.querySelector('.score-num').textContent = pct === null ? '—' : pct + '%';
+          panel.querySelector('.score-fill').style.width = (pct === null ? 0 : pct) + '%';
+          panel.querySelector('.score-full').textContent = full;
+          panel.querySelector('.score-partial').textContent = partial;
+          panel.querySelector('.score-keep').textContent = keep;
+          var dict = I18N[lang];
+          var verdict;
+          if (selected === 0) verdict = dict.verdict_none;
+          else if (keep > 0 && partial > 0) verdict = dict.verdict_keep_partial.replace('{n}', keep);
+          else if (keep > 0) verdict = dict.verdict_keep.replace('{n}', keep);
+          else if (partial > 0) verdict = dict.verdict_partial;
+          else verdict = dict.verdict_full;
+          panel.querySelector('.score-verdict').textContent = verdict;
+        });
+      }
+
+      function setLang(targetLang, persist) {
+        lang = targetLang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('.lang-block').forEach(function (block) {
+          if (block.getAttribute('data-lang') === lang) block.removeAttribute('hidden');
+          else block.setAttribute('hidden', '');
+        });
+        langToggle.textContent = lang === 'zh' ? 'EN' : '中文';
+        docLink.href = lang === 'zh' ? 'index_cn.html' : 'index_en.html';
+        docLink.setAttribute('target', '_self');
+        applyI18n(lang);
+        updateScores();
+        if (persist) {
+          try { localStorage.setItem('gw-quickstart-lang', lang); } catch (e) {}
+        }
+      }
+
+      langToggle.addEventListener('click', function () {
+        setLang(lang === 'zh' ? 'en' : 'zh', true);
+      });
+
+      // Tabs
+      document.querySelectorAll('[data-tabs]').forEach(function (group) {
+        var buttons = Array.prototype.slice.call(group.querySelectorAll('.tab-btn'));
+        var panels = Array.prototype.slice.call(group.querySelectorAll('.tab-panel'));
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = btn.getAttribute('data-tab');
+            buttons.forEach(function (b) {
+              var on = b === btn;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            panels.forEach(function (p) {
+              p.classList.toggle('active', p.getAttribute('data-panel') === target);
+            });
+          });
+        });
+      });
+
+      // Copy buttons
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.copy-btn');
+        if (!btn) return;
+        var scope = btn.parentElement;
+        var code = scope && scope.querySelector('code');
+        if (!code) return;
+        var text = code.textContent;
+        var label = btn.querySelector('.copy-label') || btn;
+        function done() {
+          label.textContent = I18N[lang].copied;
+          btn.classList.add('copied');
+          setTimeout(function () {
+            label.textContent = I18N[lang].copy;
+            btn.classList.remove('copied');
+          }, 1400);
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta);
+          done();
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      // Migration score interactions
+      document.addEventListener('change', function (e) {
+        var target = e.target;
+        if (target && target.classList && target.classList.contains('map-check')) {
+          var item = target.getAttribute('data-item');
+          document.querySelectorAll('.map-check[data-item="' + item + '"]').forEach(function (c) {
+            c.checked = target.checked;
+          });
+          updateScores();
+        }
+      });
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        var preset = btn.getAttribute('data-preset');
+        document.querySelectorAll('.map-check').forEach(function (c) {
+          var w = parseFloat(c.getAttribute('data-weight')) || 0;
+          c.checked = preset === 'all' ? true : w > 0;
+        });
+        updateScores();
+      });
+
+      // Section navigation & hero buttons
+      function scrollToSection(sec) {
+        var block = document.querySelector('.lang-block[data-lang="' + lang + '"]');
+        if (!block) return;
+        var target = block.querySelector('[data-sec="' + sec + '"]');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      document.querySelectorAll('.topnav a[data-sec]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          scrollToSection(a.getAttribute('data-sec'));
+        });
+      });
+      document.querySelectorAll('[data-scroll-sec]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          scrollToSection(a.getAttribute('data-scroll-sec'));
+        });
+      });
+
+      // Initial state: reflect checks already present and language
+      setLang(lang, false);
+      updateScores();
+    })();
+  </script>
+</body>
+</html>

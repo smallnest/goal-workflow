@@ -1,0 +1,103 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal Workflow 5-tier pipeline">
+  <defs>
+    <clipPath id="frame"><rect x="0.5" y="0.5" width="1199" height="719" rx="24"/></clipPath>
+    <linearGradient id="g-setup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFCF9"/><stop offset="1" stop-color="#FBEEE3"/></linearGradient>
+    <linearGradient id="g-neutral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBFAF7"/></linearGradient>
+    <linearGradient id="g-coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCFA"/><stop offset="1" stop-color="#FDF2EA"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFEFC"/><stop offset="1" stop-color="#EAF5EE"/></linearGradient>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFDFF"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient>
+    <radialGradient id="blob-warm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6DFD1" stop-opacity="0.7"/><stop offset="1" stop-color="#F6DFD1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blob-cool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#DDEAF3" stop-opacity="0.65"/><stop offset="1" stop-color="#DDEAF3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blob-sage" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E3EFE6" stop-opacity="0.7"/><stop offset="1" stop-color="#E3EFE6" stop-opacity="0"/></radialGradient>
+    <filter id="card-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#3A2F27" flood-opacity="0.07"/></filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.4 9 5 1 8.6Z" fill="#A39B90"/></marker>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect x="0.5" y="0.5" width="1199" height="719" rx="24" fill="#FDFCFA"/>
+    <ellipse cx="620" cy="10" rx="500" ry="200" fill="url(#blob-warm)"/>
+    <ellipse cx="1130" cy="620" rx="310" ry="230" fill="url(#blob-cool)"/>
+    <ellipse cx="90" cy="640" rx="240" ry="190" fill="url(#blob-sage)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="24" fill="none" stroke="#ECE6DE"/>
+  <text x="36" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A948B">GOAL WORKFLOW · v2.0 PIPELINE</text>
+  <rect x="1002" y="18" width="164" height="24" rx="12" fill="#F3F1EA" stroke="#E4DED5"/>
+  <circle cx="1017" cy="30" r="3" fill="#D97757"/>
+  <text x="1027" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#6E6A64">9 core + 8 companions</text>
+  <line x1="99" y1="106" x2="99" y2="637" stroke="#E4DED5" stroke-width="1.5" stroke-dasharray="3 6"/>
+  <g filter="url(#card-shadow)"><rect x="376" y="64" width="592" height="84" rx="14" fill="url(#g-setup)" stroke="#D97757" stroke-width="1.8"/></g>
+  <circle cx="422" cy="106.0" r="21" fill="#F7DDCC"/>
+  <g transform="translate(410,94.0)"><g fill="none" stroke="#B85C3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5M13 7h7M4 12h10M18 12h2M4 17h2M10 17h10"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></g></g>
+  <text x="458" y="103.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20.5" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/goal-workflow-setup</text>
+  <text x="458" y="125.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="13.2" font-weight="500" fill="#8A624F">One-time setup · writes docs/agents/workflow.md</text>
+  <rect x="844" y="93.0" width="108" height="26" rx="13" fill="#FFF5EE" stroke="#EAC9B8" stroke-width="1"/><text x="898.0" y="110.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="600" fill="#A94E2E">once per repo</text>
+  <path d="M672 148 V174" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <g filter="url(#card-shadow)"><rect x="176" y="184" width="300" height="96" rx="14" fill="url(#g-neutral)" stroke="#D8D2C8" stroke-width="1.4"/></g>
+  <circle cx="210" cy="232.0" r="18" fill="#F3F1EA"/>
+  <g transform="translate(198,220.0)"><g fill="none" stroke="#7C7770" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h15a2.2 2.2 0 0 1 2.2 2.2v7.1a2.2 2.2 0 0 1-2.2 2.2h-6.3L9 19.6v-3.6H4.5a2.2 2.2 0 0 1-2.2-2.2V6.7a2.2 2.2 0 0 1 2.2-2.2Z"/><path d="M9.9 8.4a2.2 2.2 0 1 1 3.2 2c-.7.5-1.1.9-1.1 1.8"/><circle cx="12" cy="14.7" r="0.7" fill="#7C7770" stroke="none"/></g></g>
+  <text x="240" y="230.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/prd</text>
+  <text x="240" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#7C7770">Frontier grilling</text>
+  <g filter="url(#card-shadow)"><rect x="532" y="184" width="280" height="96" rx="14" fill="url(#g-neutral)" stroke="#C7BFB4" stroke-width="1.4" stroke-dasharray="6 5"/></g>
+  <circle cx="566" cy="232.0" r="18" fill="#F3F1EA"/>
+  <g transform="translate(554,220.0)"><g fill="none" stroke="#7C7770" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20.5 8 12 12.5 3.5 8 12 3.5Z"/><path d="M3.5 12.2 12 16.7l8.5-4.5"/><path d="M3.5 16.2 12 20.7l8.5-4.5"/></g></g>
+  <text x="596" y="230.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/spec</text>
+  <text x="596" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#7C7770">Optional · seams &amp; tradeoffs</text>
+  <rect x="736" y="194" width="64" height="20" rx="10" fill="#F3F1EA"/><text x="768.0" y="208" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="10.5" font-weight="600" fill="#7C7770">Optional</text>
+  <g filter="url(#card-shadow)"><rect x="868" y="184" width="300" height="96" rx="14" fill="url(#g-neutral)" stroke="#D8D2C8" stroke-width="1.4"/></g>
+  <circle cx="902" cy="232.0" r="18" fill="#F3F1EA"/>
+  <g transform="translate(890,220.0)"><g fill="none" stroke="#7C7770" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.2l1.2 1.2 2.3-2.3"/><path d="M8 14.2l1.2 1.2 2.3-2.3"/><path d="M14 8.5h3"/><path d="M14 14.5h3"/></g></g>
+  <text x="932" y="230.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/to-issues</text>
+  <text x="932" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#7C7770">Vertical slices + blockers</text>
+  <path d="M478 232 H524" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <path d="M814 232 H860" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <path d="M672 280 V306" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <g filter="url(#card-shadow)"><rect x="176" y="316" width="300" height="96" rx="14" fill="url(#g-coral)" stroke="#D97757" stroke-width="1.5"/></g>
+  <circle cx="210" cy="364.0" r="18" fill="#FBE3D5"/>
+  <g transform="translate(198,352.0)"><g fill="none" stroke="#C2603F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.6 5.5l-3.2 13"/></g></g>
+  <text x="240" y="362.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/implement-it</text>
+  <text x="240" y="382.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#8B6A5A">Single-task TDD + seams</text>
+  <g filter="url(#card-shadow)"><rect x="532" y="316" width="280" height="96" rx="14" fill="url(#g-coral)" stroke="#D97757" stroke-width="1.5"/></g>
+  <circle cx="566" cy="364.0" r="18" fill="#FBE3D5"/>
+  <g transform="translate(554,352.0)"><g fill="none" stroke="#C2603F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></g></g>
+  <text x="596" y="362.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/loop-it</text>
+  <text x="596" y="382.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#8B6A5A">Checkpointed serial</text>
+  <g filter="url(#card-shadow)"><rect x="868" y="316" width="300" height="96" rx="14" fill="url(#g-coral)" stroke="#D97757" stroke-width="1.5"/></g>
+  <circle cx="902" cy="364.0" r="18" fill="#FBE3D5"/>
+  <g transform="translate(890,352.0)"><g fill="none" stroke="#C2603F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6.5" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="12.5" cy="12" r="1.8"/><circle cx="19" cy="12" r="2"/><path d="M6.8 7.6 10.8 11M6.8 16.4l4-3.4M14.2 12h2.8"/></g></g>
+  <text x="932" y="362.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/graph</text>
+  <text x="932" y="382.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#8B6A5A">Parallel → integration</text>
+  <circle cx="504" cy="364" r="16" fill="#F3F1EA" stroke="#E0DBD3" stroke-width="1.1"/><text x="504" y="368.2" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#7C7770">or</text>
+  <circle cx="840" cy="364" r="16" fill="#F3F1EA" stroke="#E0DBD3" stroke-width="1.1"/><text x="840" y="368.2" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#7C7770">or</text>
+  <path d="M672 412 V429 Q672 434 664 434 H454 Q446 434 446 439 V441" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <g filter="url(#card-shadow)"><rect x="246" y="448" width="400" height="96" rx="14" fill="url(#g-green)" stroke="#3D7A5A" stroke-width="1.5"/></g>
+  <circle cx="280" cy="496.0" r="18" fill="#DCEFE3"/>
+  <g transform="translate(268,484.0)"><g fill="none" stroke="#2F6F4E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.6c0 4.2-2.8 7.3-7 9.2-4.2-1.9-7-5-7-9.2V6l7-2.8Z"/><path d="m8.7 12.1 2.2 2.2 4.4-4.5"/></g></g>
+  <text x="310" y="494.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/review-it</text>
+  <text x="310" y="514.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#5D7E6C">Two-axis + adversarial proof</text>
+  <g filter="url(#card-shadow)"><rect x="698" y="448" width="400" height="96" rx="14" fill="url(#g-blue)" stroke="#2B6CB0" stroke-width="1.5"/></g>
+  <circle cx="732" cy="496.0" r="18" fill="#DAE9F8"/>
+  <g transform="translate(720,484.0)"><g fill="none" stroke="#2B6CB0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4 7.7-15.7Z"/><path d="m10.2 12.8 4.9-4.9"/></g></g>
+  <text x="762" y="494.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1F1E1D" letter-spacing="-0.3">/ship-it</text>
+  <text x="762" y="514.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#5C7796">Evidence + Merge Danger</text>
+  <path d="M648 496 H690" fill="none" stroke="#A39B90" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
+  <path d="M898 544 V574" fill="none" stroke="#A39B90" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="176" y="580" width="992" height="114" rx="16" fill="#F8F5EF" stroke="#DCD5CA" stroke-width="1.3" stroke-dasharray="6 5"/>
+  <text x="204" y="606" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#6E6A64">On demand — never blocks the main chain</text>
+  <line x1="968" y1="596" x2="968" y2="678" stroke="#DCD5CA" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="204" y="637" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" fill="#8A847C">Daily</text>
+  <text x="204" y="671" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" fill="#8A847C">Insight &amp; refactor</text>
+  <text x="1068" y="640" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="32" font-weight="700" fill="#D97757">8</text>
+  <text x="1068" y="662" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#8A847C">companions</text>
+  <rect x="328" y="620" width="122" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="342" cy="633" r="2.5" fill="#D97757"/><text x="352" y="637.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/debug-it</text>
+  <rect x="460" y="620" width="114" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="474" cy="633" r="2.5" fill="#D97757"/><text x="484" y="637.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/verify-it</text>
+  <rect x="584" y="620" width="108" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="598" cy="633" r="2.5" fill="#D97757"/><text x="608" y="637.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/retro-it</text>
+  <rect x="702" y="620" width="146" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="716" cy="633" r="2.5" fill="#D97757"/><text x="726" y="637.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/walkthrough</text>
+  <rect x="328" y="654" width="136" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="342" cy="667" r="2.5" fill="#D97757"/><text x="352" y="671.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/understand</text>
+  <rect x="474" y="654" width="152" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="488" cy="667" r="2.5" fill="#D97757"/><text x="498" y="671.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/code-to-spec</text>
+  <rect x="636" y="654" width="100" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="650" cy="667" r="2.5" fill="#D97757"/><text x="660" y="671.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/smell</text>
+  <rect x="746" y="654" width="122" height="26" rx="8" fill="#FFFFFF" stroke="#E1DBD1" stroke-width="1.1"/><circle cx="760" cy="667" r="2.5" fill="#D97757"/><text x="770" y="671.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.2" font-weight="600" fill="#4E4B46">/refactor</text>
+  <rect x="34" y="84" width="130" height="44" rx="12" fill="#FBF0E9" stroke="#E9C7B6" stroke-width="1.2"/><circle cx="56" cy="106" r="10" fill="#D97757"/><text x="56" y="110.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1</text><text x="73" y="110.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#4A4641">Setup</text>
+  <rect x="34" y="210" width="130" height="44" rx="12" fill="#F4F2ED" stroke="#E0DBD3" stroke-width="1.2"/><circle cx="56" cy="232" r="10" fill="#7C7770"/><text x="56" y="236.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">2</text><text x="73" y="236.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#4A4641">Plan &amp; slice</text>
+  <rect x="34" y="342" width="130" height="44" rx="12" fill="#FDF2EC" stroke="#E9C7B6" stroke-width="1.2"/><circle cx="56" cy="364" r="10" fill="#D97757"/><text x="56" y="368.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">3</text><text x="73" y="368.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#4A4641">Execute</text>
+  <rect x="34" y="474" width="130" height="44" rx="12" fill="#ECF5EF" stroke="#C6DFCE" stroke-width="1.2"/><circle cx="56" cy="496" r="10" fill="#3D7A5A"/><text x="56" y="500.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">4</text><text x="73" y="500.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#4A4641">Review &amp; ship</text>
+  <rect x="34" y="615" width="130" height="44" rx="12" fill="#F4F1EA" stroke="#DCD6CC" stroke-width="1.2"/><circle cx="56" cy="637" r="10" fill="#8A847C"/><text x="56" y="641.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">+</text><text x="73" y="641.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="600" fill="#4A4641">Companions</text>
+</svg>

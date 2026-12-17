@@ -20,6 +20,8 @@
 
 ## 快速开始
 
+> ⚡ **5 分钟快速上手 + Matt's Skills / pstack 迁移指南：**[docs/quickstart.html](docs/quickstart.html)
+
 ```bash
 npx skills add smallnest/goal-workflow
 ```

@@ -47,6 +47,12 @@
     header.hero { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 34px; }
     header.hero h1 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 8px; }
     header.hero p { color: var(--ink-soft); font-size: 15.5px; max-width: 780px; }
+    .hero-cta { margin-top: 14px; margin-bottom: 0; }
+    .cta-btn {
+      display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--accent);
+      color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none;
+    }
+    .cta-btn:hover { background: #B85C3B; color: #fff; }
     section { margin-bottom: 46px; scroll-margin-top: 24px; }
     h2 {
       font-size: 21px; margin-bottom: 16px; padding-bottom: 8px;
@@ -110,6 +116,7 @@
     <div class="brand">Goal Workflow</div>
     <div class="brand-sub">v2.0 · 17 个工程技能</div>
     <div class="rail-actions">
+      <a class="pill-btn" href="quickstart.html">⚡ 快速上手</a>
       <a class="pill-btn" href="index_en.html">English</a>
       <a class="pill-btn" href="https://github.com/smallnest/goal-workflow" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -163,6 +170,7 @@
       <header class="hero">
         <h1>Goal Workflow</h1>
         <p>17 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。</p>
+        <p class="hero-cta"><a class="cta-btn" href="quickstart.html">⚡ 5 分钟快速上手 · Matt's / pstack 迁移指南 →</a></p>
       </header>
     <section id="overview">
       <h2>1. 设计理念与核心原则</h2>
