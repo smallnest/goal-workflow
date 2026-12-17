@@ -143,7 +143,8 @@
           </ol>
         </li>
         <li class="toc-group"><a href="#scenarios">6. Common Scenarios</a></li>
-        <li class="toc-group"><a href="#faq">7. FAQ</a></li>
+        <li class="toc-group"><a href="#comparison">7. Comparison: Matt's Skills &amp; pstack</a></li>
+        <li class="toc-group"><a href="#faq">8. FAQ</a></li>
     </ol>
   </nav>
   <main class="page">
@@ -676,8 +677,42 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       </div>
     </section>
 
+    <section id="comparison">
+      <h2>7. Comparison: Matt's Skills &amp; pstack</h2>
+      <p><strong>Goal Workflow v2.0</strong> sits deliberately in the sweet spot between both ecosystems: borrowing <strong>Matt's Skills</strong>'s compact single-contract design and vertical slicing, plus <strong>pstack</strong>'s independent reviewer gate and proof-by-run rigor — without pstack's heavy multi-model runtime tax.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Philosophy</strong></td><td>Balanced end-to-end pipeline: cohesive spine + out-of-the-box guardrails</td><td>Minimalist Unix-style atomic skills + explicit context pointers</td><td>Strict engineering harness: playbooks + on-demand principle skills</td></tr>
+            <tr><td><strong>Footprint</strong></td><td>17 skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
+            <tr><td><strong>Repo Contract</strong></td><td><code>/goal-workflow-setup</code> writes <code>docs/agents/workflow.md</code> (GitHub/GitLab/Local + check commands)</td><td><code>setup-matt-pocock-skills</code> writes <code>docs/agents/*.md</code> (tracker, triage labels, domain docs)</td><td><code>/setup-pstack</code> writes <code>pstack-models.md</code> for per-role models &amp; effort levels</td></tr>
+            <tr><td><strong>Discovery &amp; Spec</strong></td><td><code>/prd</code> (frontier grilling + opt-in <code>--strict</code> EARS/DbC) → <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code> (fog-of-war map) → <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code> (boundaries/types first) + <code>figure-it-out</code> (open-ended lab loop)</td></tr>
+            <tr><td><strong>Execution &amp; Concurrency</strong></td><td><code>/implement-it</code> (single) / <code>/loop-it</code> (serial) / <code>/graph</code> (wave worktrees → single integration branch)</td><td><code>implement</code> / <code>implement-spec</code> (worktrees merging into one integration branch)</td><td><code>feature</code> playbook worktree delegation, <code>swarm</code> fan-out, and competing <code>arena</code> bakeoffs</td></tr>
+            <tr><td><strong>Review &amp; Verification</strong></td><td><code>/review-it</code> independent Two-Axis + opt-in <code>--adversarial</code> / <code>--strict</code>; <code>/verify-it</code></td><td><code>code-review</code> parallel Two-Axis + seam-based <code>tdd</code></td><td>Non-bypassable independent review (<code>BLOCKED: independent review</code>) + multi-model <code>interrogate</code></td></tr>
+            <tr><td><strong>Model Routing &amp; Hooks</strong></td><td>Runtime-agnostic; no model override sheet or PreToolUse hook needed</td><td>Runtime-agnostic; pure prompt skills</td><td>Per-role model/effort routing, diverse judge panels &amp; pre-tool hooks</td></tr>
+            <tr><td><strong>Artifacts &amp; Self-Checks</strong></td><td><code>/walkthrough</code> (HTML+provenance), <code>/understand</code> (diff web UI), <code>scripts/validate.py</code> + CI</td><td><code>pr</code> (Evidence / Merge Danger) + <code>retro</code></td><td><code>show-me-your-work</code>, <code>ketchup</code> + playbook/script validators</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>Choose Goal Workflow when</h4>
+          <p>You want a <strong>cohesive, batteries-included spine</strong> (PRD → SPEC → Issues → Implement → Review → Ship) supporting GitHub, self-hosted GitLab, and Local tickets without maintaining model-routing configs.</p>
+        </div>
+        <div class="pillar">
+          <h4>Choose Matt's Skills when</h4>
+          <p>You want <strong>ultra-minimal building blocks</strong> — especially <code>wayfinder</code> for multi-session fog-of-war planning and <code>domain-modeling</code> — to compose freely around your own habits.</p>
+        </div>
+        <div class="pillar">
+          <h4>Choose pstack when</h4>
+          <p>You want <strong>multi-model orchestration, competing <code>arena</code> bakeoffs, and cross-family adversarial <code>interrogate</code> panels</strong>, and are happy to maintain role/model sheets and runtime hooks.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="faq">
-      <h2>7. FAQ</h2>
+      <h2>8. FAQ</h2>
       <div class="faq-list">
         <details open>
           <summary>Why doesn't <code>/graph</code> let parallel subagents run <code>/ship-it</code> directly to <code>main</code>?</summary>

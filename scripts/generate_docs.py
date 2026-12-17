@@ -698,7 +698,8 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
           </ol>
         </li>
         <li class="toc-group"><a href="#scenarios">6. 典型实战场景</a></li>
-        <li class="toc-group"><a href="#faq">7. 常见问题 (FAQ)</a></li>"""
+        <li class="toc-group"><a href="#comparison">7. 与 Matt's Skills / pstack 对比</a></li>
+        <li class="toc-group"><a href="#faq">8. 常见问题 (FAQ)</a></li>"""
 
         body_sections = f"""    <section id="overview">
       <h2>1. 设计理念与核心原则</h2>
@@ -798,8 +799,42 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
       </div>
     </section>
 
+    <section id="comparison">
+      <h2>7. 与 Matt's Skills / pstack 对比</h2>
+      <p><strong>Goal Workflow v2.0</strong> 取两者之长并保持低维护税：吸收 <strong>Matt's Skills</strong> 的单文件极简、仓库契约（<code>setup</code>）与垂直切片思想，同时引入 <strong>pstack</strong> 的独立评审门禁、对抗实证与脚本化自检，但不照搬其重型多模型运行时。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>维度</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
+          <tbody>
+            <tr><td><strong>定位与设计哲学</strong></td><td>平衡型全链路研发工作流：轻量可组合 + 开箱即用门禁</td><td>Unix 风格超短原子技能 + 显式上下文指针（最低上下文负载）</td><td>强纪律研发编排框架：Playbook + 叶子原则按需加载</td></tr>
+            <tr><td><strong>体量与学习成本</strong></td><td>17 个技能（单文件均 ≤160 行，文档按需下沉 <code>references/</code>）</td><td>19+ 个独立核心技能（均长 ~75 行，极少脚本封装）</td><td>70+ 个技能、22 个 Playbook、多套宿主映射与 Hook</td></tr>
+            <tr><td><strong>仓库契约</strong></td><td><code>/goal-workflow-setup</code> 写入 <code>docs/agents/workflow.md</code>（GitHub/GitLab/Local + 验证命令）</td><td><code>setup-matt-pocock-skills</code> 写入 <code>docs/agents/*.md</code>（含 Triage 词表与 Domain 规则）</td><td><code>/setup-pstack</code> 生成 <code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
+            <tr><td><strong>需求与规划</strong></td><td><code>/prd</code>（决策树追问 + 可选 <code>--strict</code> EARS/DbC）→ <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code>（迷雾探索图）→ <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code>（边界/类型先定）+ <code>figure-it-out</code>（开放难题实验循环）</td></tr>
+            <tr><td><strong>实现与并发模型</strong></td><td><code>/implement-it</code>（单任务） / <code>/loop-it</code>（串行检查点） / <code>/graph</code>（波次 worktree 合入单条集成支路）</td><td><code>implement</code> / <code>implement-spec</code>（worktree 并发合入单条集成支路）</td><td><code>feature</code> Playbook 委派 worktree 子 Agent，支持 <code>swarm</code> 与多方案 <code>arena</code> 竞跑</td></tr>
+            <tr><td><strong>评审与验证门禁</strong></td><td><code>/review-it</code> 强制独立双轴（Standards vs Spec）+ 可选 <code>--adversarial</code> 实证 / <code>--strict</code>；配 <code>/verify-it</code></td><td><code>code-review</code> 并行双轴审查，偏重人类把关与 <code>tdd</code> 接缝</td><td>严禁自审放行（<code>BLOCKED: independent review</code>），<code>interrogate</code> 多模型实证对抗</td></tr>
+            <tr><td><strong>多模型调度与 Hook</strong></td><td>宿主无关，不绑定特定模型表或 PreToolUse Hook</td><td>宿主无关，纯技能组合</td><td>原生按角色路由模型/推理档位，带多宿主转换表与权限 Hook</td></tr>
+            <tr><td><strong>可观测交付与自检</strong></td><td>自带 <code>/walkthrough</code>（HTML+证据溯源）、<code>/understand</code>（交互 diff）、<code>scripts/validate.py</code> + CI</td><td>自带 <code>pr</code>（Evidence/Merge Danger）与 <code>retro</code></td><td>自带 <code>show-me-your-work</code>、<code>ketchup</code> 与脚本/Playbook 校验器</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>什么时候选 Goal Workflow</h4>
+          <p>想要一套<strong>开箱即用、有完整主链（PRD → SPEC → Issue → 实现 → 评审 → 交付）</strong>，同时支持 GitHub / 自建 GitLab / 本地任务、且不想折腾复杂多模型路由配置。</p>
+        </div>
+        <div class="pillar">
+          <h4>什么时候选 Matt's Skills</h4>
+          <p>偏爱<strong>极度克制的原子工具</strong>（尤其 <code>wayfinder</code> 长周期迷雾探索、<code>domain-modeling</code> 词汇表驱动），希望按自己习惯自由拼装提示词工作流。</p>
+        </div>
+        <div class="pillar">
+          <h4>什么时候选 pstack</h4>
+          <p>需要<strong>多模型/多推理档位编排、竞争式方案对比（<code>arena</code>）与多模型对抗审查（<code>interrogate</code>）</strong>，且愿意维护配套的模型路由配置与运行时 Hook。</p>
+        </div>
+      </div>
+    </section>
+
     <section id="faq">
-      <h2>7. 常见问题 (FAQ)</h2>
+      <h2>8. 常见问题 (FAQ)</h2>
       <div class="faq-list">
         <details open>
           <summary>为什么 <code>/graph</code> 不让并发子 Agent 各自直接跑 <code>/ship-it</code>？</summary>
@@ -834,7 +869,8 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
           </ol>
         </li>
         <li class="toc-group"><a href="#scenarios">6. Common Scenarios</a></li>
-        <li class="toc-group"><a href="#faq">7. FAQ</a></li>"""
+        <li class="toc-group"><a href="#comparison">7. Comparison: Matt's Skills &amp; pstack</a></li>
+        <li class="toc-group"><a href="#faq">8. FAQ</a></li>"""
 
         body_sections = f"""    <section id="overview">
       <h2>1. Overview &amp; Principles</h2>
@@ -934,8 +970,42 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       </div>
     </section>
 
+    <section id="comparison">
+      <h2>7. Comparison: Matt's Skills &amp; pstack</h2>
+      <p><strong>Goal Workflow v2.0</strong> sits deliberately in the sweet spot between both ecosystems: borrowing <strong>Matt's Skills</strong>'s compact single-contract design and vertical slicing, plus <strong>pstack</strong>'s independent reviewer gate and proof-by-run rigor — without pstack's heavy multi-model runtime tax.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Philosophy</strong></td><td>Balanced end-to-end pipeline: cohesive spine + out-of-the-box guardrails</td><td>Minimalist Unix-style atomic skills + explicit context pointers</td><td>Strict engineering harness: playbooks + on-demand principle skills</td></tr>
+            <tr><td><strong>Footprint</strong></td><td>17 skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
+            <tr><td><strong>Repo Contract</strong></td><td><code>/goal-workflow-setup</code> writes <code>docs/agents/workflow.md</code> (GitHub/GitLab/Local + check commands)</td><td><code>setup-matt-pocock-skills</code> writes <code>docs/agents/*.md</code> (tracker, triage labels, domain docs)</td><td><code>/setup-pstack</code> writes <code>pstack-models.md</code> for per-role models &amp; effort levels</td></tr>
+            <tr><td><strong>Discovery &amp; Spec</strong></td><td><code>/prd</code> (frontier grilling + opt-in <code>--strict</code> EARS/DbC) → <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code> (fog-of-war map) → <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code> (boundaries/types first) + <code>figure-it-out</code> (open-ended lab loop)</td></tr>
+            <tr><td><strong>Execution &amp; Concurrency</strong></td><td><code>/implement-it</code> (single) / <code>/loop-it</code> (serial) / <code>/graph</code> (wave worktrees → single integration branch)</td><td><code>implement</code> / <code>implement-spec</code> (worktrees merging into one integration branch)</td><td><code>feature</code> playbook worktree delegation, <code>swarm</code> fan-out, and competing <code>arena</code> bakeoffs</td></tr>
+            <tr><td><strong>Review &amp; Verification</strong></td><td><code>/review-it</code> independent Two-Axis + opt-in <code>--adversarial</code> / <code>--strict</code>; <code>/verify-it</code></td><td><code>code-review</code> parallel Two-Axis + seam-based <code>tdd</code></td><td>Non-bypassable independent review (<code>BLOCKED: independent review</code>) + multi-model <code>interrogate</code></td></tr>
+            <tr><td><strong>Model Routing &amp; Hooks</strong></td><td>Runtime-agnostic; no model override sheet or PreToolUse hook needed</td><td>Runtime-agnostic; pure prompt skills</td><td>Per-role model/effort routing, diverse judge panels &amp; pre-tool hooks</td></tr>
+            <tr><td><strong>Artifacts &amp; Self-Checks</strong></td><td><code>/walkthrough</code> (HTML+provenance), <code>/understand</code> (diff web UI), <code>scripts/validate.py</code> + CI</td><td><code>pr</code> (Evidence / Merge Danger) + <code>retro</code></td><td><code>show-me-your-work</code>, <code>ketchup</code> + playbook/script validators</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <h4>Choose Goal Workflow when</h4>
+          <p>You want a <strong>cohesive, batteries-included spine</strong> (PRD → SPEC → Issues → Implement → Review → Ship) supporting GitHub, self-hosted GitLab, and Local tickets without maintaining model-routing configs.</p>
+        </div>
+        <div class="pillar">
+          <h4>Choose Matt's Skills when</h4>
+          <p>You want <strong>ultra-minimal building blocks</strong> — especially <code>wayfinder</code> for multi-session fog-of-war planning and <code>domain-modeling</code> — to compose freely around your own habits.</p>
+        </div>
+        <div class="pillar">
+          <h4>Choose pstack when</h4>
+          <p>You want <strong>multi-model orchestration, competing <code>arena</code> bakeoffs, and cross-family adversarial <code>interrogate</code> panels</strong>, and are happy to maintain role/model sheets and runtime hooks.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="faq">
-      <h2>7. FAQ</h2>
+      <h2>8. FAQ</h2>
       <div class="faq-list">
         <details open>
           <summary>Why doesn't <code>/graph</code> let parallel subagents run <code>/ship-it</code> directly to <code>main</code>?</summary>
