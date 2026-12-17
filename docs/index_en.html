@@ -142,9 +142,20 @@
           <li><a href="#skill-refactor">/refactor</a></li>
           </ol>
         </li>
-        <li class="toc-group"><a href="#scenarios">6. Common Scenarios</a></li>
-        <li class="toc-group"><a href="#comparison">7. Comparison: Matt's Skills &amp; pstack</a></li>
-        <li class="toc-group"><a href="#faq">8. FAQ</a></li>
+        <li class="toc-group"><a href="#skill-modes">6. Skill Modes &amp; Flags (7)</a>
+          <ol>
+          <li><a href="#mode-prd-strict">/prd --strict</a></li>
+          <li><a href="#mode-loop-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-review-adversarial">/review-it --adversarial</a></li>
+          <li><a href="#mode-review-strict">/review-it --strict</a></li>
+          <li><a href="#mode-smell-audit">/smell --audit</a></li>
+          <li><a href="#mode-verify-modes">/verify-it (Mode A / Mode B)</a></li>
+          <li><a href="#mode-understand-flags">/understand --base / --out / --reset</a></li>
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">7. Common Scenarios</a></li>
+        <li class="toc-group"><a href="#comparison">8. Comparison: Matt's Skills &amp; pstack</a></li>
+        <li class="toc-group"><a href="#faq">9. FAQ</a></li>
     </ol>
   </nav>
   <main class="page">
@@ -655,8 +666,147 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       </article>
     </section>
 
+    <section id="skill-modes">
+      <h2>6. Skill Modes &amp; Flags (7)</h2>
+      <p>Several core and companion skills keep their default path fast and disclose heavier rigor or flags into on-demand modes and <code>references/</code> files only when requested.</p>
+      <article class="skill-doc" id="mode-prd-strict">
+        <div class="skill-head">
+          <div>
+            <h3><code>/prd --strict</code> — Formal 5-pattern EARS + Design-by-Contract (<code>Preconditions</code> / <code>Postconditions</code> / <code>Invariants</code>)</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/references/formal-spec.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Loads <code>references/formal-spec.md</code> so every <code>FR-N</code> uses one strict EARS sentence pattern (<code>Ubiquitous</code>, <code>Event-driven</code>, <code>State-driven</code>, <code>Unwanted behavior</code>, or <code>Complex</code>) paired with checkable Preconditions, Postconditions, and Invariants.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-prd"><code>/prd</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Safety-critical, financial, concurrency, or compliance-sensitive requirements where natural language invites ambiguity.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Replaces vague prose like <code>valid input</code> or <code>handled properly</code> with checkable assertions.</li>
+          <li>Forces explicit contract behavior when preconditions are unmet (reject with error code vs. undefined).</li>
+          <li>Pairs directly with <code>/review-it --strict</code> when end-to-end auditability is needed.</li>
+        </ul>
+        <pre><code>/prd --strict Payment webhook idempotency</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --ship</code> — Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close)</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Default <code>/loop-it</code> stops at a reviewed commit on each issue&#x27;s feature branch (<code>status: &quot;done&quot;</code>). Requesting <code>--ship</code> (or explicitly asking to ship) chains <code>/ship-it</code> per issue (<code>status: &quot;shipped&quot;</code>) and cleans up merged local branches.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Only when you explicitly want <code>/loop-it</code> to open PRs/MRs, merge, and close issues sequentially instead of stopping on local branches.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Keeps the default run safe and reversible until shipping is explicitly opted in.</li>
+          <li>Records each shipped PR/MR and commit SHA in <code>.loop-state.json</code> before advancing to the next issue.</li>
+        </ul>
+        <pre><code>/loop-it --ship</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-review-adversarial">
+        <div class="skill-head">
+          <div>
+            <h3><code>/review-it --adversarial</code> — Adversarial Proof-by-Run using repro scripts and property-based/fuzz probes</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Dispatches fresh adversary subagent(s) briefed to break the change and prove every finding with an executed test, repro script, or command output. Against contract invariants, prefers temporary property-based or fuzz probes to shrink minimal counterexamples before converting confirmed bugs into deterministic regression tests.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-review-it"><code>/review-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> High-risk diffs, tricky edge cases, state machines, parsers, or AI-written changes you want stress-tested beyond static reading.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Re-runs every claimed repro in the main review flow and drops all unproven speculation.</li>
+          <li>Avoids adding new repo dependencies or slow/flaky PBT suites unless the project already uses one.</li>
+        </ul>
+        <pre><code>/review-it --adversarial</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-review-strict">
+        <div class="skill-head">
+          <div>
+            <h3><code>/review-it --strict</code> — Strict formal acceptance gate with bidirectional traceability and risk log</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/references/formal-gate.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Loads <code>references/formal-gate.md</code> to attach a bidirectional <code>Requirement &lt;-&gt; Code &lt;-&gt; Verification</code> traceability matrix, deterministic/executable proof verdicts, a problem report disposition log, and an explicit residual risk register.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-review-it"><code>/review-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Safety-critical, regulated, or <code>--strict</code> PRD changes requiring full auditability across requirements, code, and proofs.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Flags both <code>unimplemented</code>/<code>unverified</code> requirements (forward) and <code>orphan</code>/<code>untested</code> changes (backward).</li>
+          <li>Blocks sign-off unless every finding is explicitly dispositioned (<code>corrected</code>, <code>deferred</code>, or <code>rejected</code> with reason).</li>
+        </ul>
+        <pre><code>/review-it --strict</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-smell-audit">
+        <div class="skill-head">
+          <div>
+            <h3><code>/smell --audit</code> — Trajectory &amp; Say-Do Gap audit: git habits, broken promises, and 6-month churn x coupling risk</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/smell/references/audit-trajectory.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Loads <code>references/audit-trajectory.md</code> to evaluate three history-backed dimensions while critiquing code and commit trajectory rather than people: recurring degradation habits across 2+ commits, Say-Do gaps between docs/refactor commits and real diffs, and top 2–3 6-month compounding risk points (<code>measured churn x structural coupling</code>).</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-smell"><code>/smell</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Onboarding onto a legacy repo, auditing long-lived AI-assisted codebases, or checking whether stated refactors/ADRs match commit reality.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Enforces a hard evidence gate: every claim must cite concrete <code>file:line</code> references plus <code>commit SHA</code>s or measured churn.</li>
+          <li>Routes structural cleanup to <code>/refactor</code> and recurring habit guardrails to <code>/retro-it</code>.</li>
+        </ul>
+        <pre><code>/smell --audit</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-verify-modes">
+        <div class="skill-head">
+          <div>
+            <h3><code>/verify-it (Mode A / Mode B)</code> — Mode A (Generate <code>verify-&lt;app&gt;</code>) vs. Mode B (Maintain &amp; audit live against source)</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/verify-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Automatically selects Mode A (interview the repo and generate a tested <code>verify-&lt;app&gt;</code> skill + user-POV <code>features/</code> map) or Mode B (verify every feature file against source and drive every feature live to eliminate stale steps).</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-verify-it"><code>/verify-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Mode A when a repo lacks a project-local <code>verify-*</code> skill; Mode B after features ship or when verification scripts drift from current code.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Auto-detects <code>.claude/skills/</code>, <code>.agents/skills/</code>, or <code>.cursor/skills/</code> as the target skill directory.</li>
+          <li>Produces live proof artifacts that <code>/walkthrough</code> and <code>/ship-it</code> cite directly.</li>
+        </ul>
+        <pre><code>/verify-it   # auto-selects Mode A (Generate) or Mode B (Maintain)</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-understand-flags">
+        <div class="skill-head">
+          <div>
+            <h3><code>/understand --base / --out / --reset</code> — Override diff base (<code>--base</code>), output directory (<code>--out</code>), or discard cached annotations (<code>--reset</code>)</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/understand/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Passes optional flags directly to <code>skills/understand/scripts/understand.py</code> so stacked branches, multi-commit reviews, and clean re-scans work without editing scripts.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-understand"><code>/understand</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Reviewing a stacked branch against a non-default base, exporting HTML outside <code>.understand/</code>, or forcing a fresh explanation pass.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li><code>--base &lt;ref&gt;</code>: override the default merge-base diff target against <code>main</code>/<code>master</code>.</li>
+          <li><code>--out &lt;dir&gt;</code> and <code>--reset</code>: redirect generated assets away from <code>.understand/</code> or drop prior annotations before re-explaining.</li>
+        </ul>
+        <pre><code>/understand --base origin/release --reset</code></pre>
+      </article>
+    </section>
+
     <section id="scenarios">
-      <h2>6. Common Scenarios</h2>
+      <h2>7. Common Scenarios</h2>
       <div class="scenarios">
         <div class="pillar">
           <h4>Scenario A: Non-trivial new feature</h4>
@@ -668,7 +818,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <div class="pillar">
           <h4>Scenario C: Onboarding onto an undocumented repo</h4>
-          <p><code>/code-to-spec</code> to map ground truth → <code>/smell</code> for hotspot diagnosis → <code>/verify-it</code> for live user-POV verification → <code>/refactor</code> in small steps.</p>
+          <p><code>/code-to-spec</code> to map ground truth → <code>/smell</code> / <code>/smell --audit</code> for hotspot, trajectory &amp; say-do diagnosis → <code>/verify-it</code> for live user-POV verification → <code>/refactor</code> in small steps.</p>
         </div>
         <div class="pillar">
           <h4>Scenario D: Reviewing fresh AI-generated changes</h4>
@@ -678,7 +828,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="comparison">
-      <h2>7. Comparison: Matt's Skills &amp; pstack</h2>
+      <h2>8. Comparison: Matt's Skills &amp; pstack</h2>
       <p><strong>Goal Workflow v2.0</strong> sits deliberately in the sweet spot between both ecosystems: borrowing <strong>Matt's Skills</strong>'s compact single-contract design and vertical slicing, plus <strong>pstack</strong>'s independent reviewer gate and proof-by-run rigor — without pstack's heavy multi-model runtime tax.</p>
       <div class="table-wrap">
         <table>
@@ -712,7 +862,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="faq">
-      <h2>8. FAQ</h2>
+      <h2>9. FAQ</h2>
       <div class="faq-list">
         <details open>
           <summary>Why doesn't <code>/graph</code> let parallel subagents run <code>/ship-it</code> directly to <code>main</code>?</summary>

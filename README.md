@@ -60,6 +60,18 @@ npx skills add smallnest/goal-workflow
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Reverse-engineer a grounded SPEC from an existing codebase |
 | [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, complexity & optional `--audit` trajectory |
 | [`/refactor`](./skills/refactor/SKILL.md) | Small-step Fowler refactoring with characterization tests & counter-pressures |
+
+### Optional Skill Modes
+
+| Mode | Base Skill | When to Use & What It Adds |
+|------|------------|----------------------------|
+| [`/prd --strict`](./skills/prd/references/formal-spec.md) | [`/prd`](./skills/prd/SKILL.md) | Formal 5-pattern EARS + Design-by-Contract (`Preconditions` / `Postconditions` / `Invariants`) |
+| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close) |
+| [`/review-it --adversarial`](./skills/review-it/SKILL.md) | [`/review-it`](./skills/review-it/SKILL.md) | Adversarial Proof-by-Run using repro scripts and property-based/fuzz probes |
+| [`/review-it --strict`](./skills/review-it/references/formal-gate.md) | [`/review-it`](./skills/review-it/SKILL.md) | Strict formal acceptance gate with bidirectional traceability and risk log |
+| [`/smell --audit`](./skills/smell/references/audit-trajectory.md) | [`/smell`](./skills/smell/SKILL.md) | Trajectory & Say-Do Gap audit: git habits, broken promises, and 6-month churn x coupling risk |
+| [`/verify-it (Mode A / Mode B)`](./skills/verify-it/SKILL.md) | [`/verify-it`](./skills/verify-it/SKILL.md) | Mode A (Generate `verify-<app>`) vs. Mode B (Maintain & audit live against source) |
+| [`/understand --base / --out / --reset`](./skills/understand/SKILL.md) | [`/understand`](./skills/understand/SKILL.md) | Override diff base (`--base`), output directory (`--out`), or discard cached annotations (`--reset`) |
 <!-- SKILLS:END -->
 
 ## Engineering Guardrails

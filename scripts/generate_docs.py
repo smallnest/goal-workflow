@@ -380,6 +380,158 @@ SKILL_DOCS: dict[str, dict[str, object]] = {
     },
 }
 
+SKILL_MODES: list[dict[str, object]] = [
+    {
+        "id": "prd-strict",
+        "command": "/prd --strict",
+        "base": "prd",
+        "ref_path": "skills/prd/references/formal-spec.md",
+        "en_short": "Formal 5-pattern EARS + Design-by-Contract (`Preconditions` / `Postconditions` / `Invariants`)",
+        "cn_short": "形式化 5 种 EARS 句式 + 契约式设计（前置 / 后置 / 不变式）",
+        "en_when": "Safety-critical, financial, concurrency, or compliance-sensitive requirements where natural language invites ambiguity.",
+        "cn_when": "涉及资金、并发、安全关键路径或高可靠要求，需要消除自然语言歧义时。",
+        "en_purpose": "Loads `references/formal-spec.md` so every `FR-N` uses one strict EARS sentence pattern (`Ubiquitous`, `Event-driven`, `State-driven`, `Unwanted behavior`, or `Complex`) paired with checkable Preconditions, Postconditions, and Invariants.",
+        "cn_purpose": "按需加载 `references/formal-spec.md`，强制每条 `FR-N` 使用 5 种标准 EARS 句式之一，并附上可断言校验的前置条件、后置条件与系统不变式。",
+        "en_bullets": [
+            "Replaces vague prose like `valid input` or `handled properly` with checkable assertions.",
+            "Forces explicit contract behavior when preconditions are unmet (reject with error code vs. undefined).",
+            "Pairs directly with `/review-it --strict` when end-to-end auditability is needed.",
+        ],
+        "cn_bullets": [
+            "禁用「合法输入」「妥善处理」等模糊措辞，每个契约条款都必须可写成断言。",
+            "强制声明前置条件不满足时的明确行为（如返回具体错误码拒绝）。",
+            "可与下游 `/review-it --strict` 形成完整的形式化需求到验证闭环。",
+        ],
+        "example": "/prd --strict Payment webhook idempotency",
+    },
+    {
+        "id": "loop-ship",
+        "command": "/loop-it --ship",
+        "base": "loop-it",
+        "ref_path": "skills/loop-it/SKILL.md",
+        "en_short": "Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close)",
+        "cn_short": "显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单）",
+        "en_when": "Only when you explicitly want `/loop-it` to open PRs/MRs, merge, and close issues sequentially instead of stopping on local branches.",
+        "cn_when": "仅当你明确要求批处理循环在每单评审通过后直接提 PR/MR、合入并关单时启用（默认不开启）。",
+        "en_purpose": "Default `/loop-it` stops at a reviewed commit on each issue's feature branch (`status: \"done\"`). Requesting `--ship` (or explicitly asking to ship) chains `/ship-it` per issue (`status: \"shipped\"`) and cleans up merged local branches.",
+        "cn_purpose": "默认 `/loop-it` 会在每张卡片的功能分支完成实现与独立评审后停下（`status: \"done\"`）；只有显式传入 `--ship` 或要求交付时，才会逐单调用 `/ship-it` 完成建单合入并清理本地分支。",
+        "en_bullets": [
+            "Keeps the default run safe and reversible until shipping is explicitly opted in.",
+            "Records each shipped PR/MR and commit SHA in `.loop-state.json` before advancing to the next issue.",
+        ],
+        "cn_bullets": [
+            "保证默认批处理不会擅自推远端或关闭 Issue，只有显式授权才触发交付。",
+            "每单合入后将状态记为 `shipped` 并落盘 `.loop-state.json`，再推进下一张依赖卡片。",
+        ],
+        "example": "/loop-it --ship",
+    },
+    {
+        "id": "review-adversarial",
+        "command": "/review-it --adversarial",
+        "base": "review-it",
+        "ref_path": "skills/review-it/SKILL.md",
+        "en_short": "Adversarial Proof-by-Run using repro scripts and property-based/fuzz probes",
+        "cn_short": "实证对抗审查：用复现脚本与性质/模糊测试探针直接击穿实现",
+        "en_when": "High-risk diffs, tricky edge cases, state machines, parsers, or AI-written changes you want stress-tested beyond static reading.",
+        "cn_when": "高风险改动、复杂边界、状态机/编解码逻辑，或想对 AI 生成代码做超越静态阅读的真刀实枪压力测试时。",
+        "en_purpose": "Dispatches fresh adversary subagent(s) briefed to break the change and prove every finding with an executed test, repro script, or command output. Against contract invariants, prefers temporary property-based or fuzz probes to shrink minimal counterexamples before converting confirmed bugs into deterministic regression tests.",
+        "cn_purpose": "派驻新鲜对抗子 Agent 专职「挑刺破防」：任何缺陷必须以实际跑通的测试、复现脚本或命令输出为证；针对契约不变量优先用临时性质/模糊测试探针压出最小反例，修复时再沉淀为快速确定性的回归单测。",
+        "en_bullets": [
+            "Re-runs every claimed repro in the main review flow and drops all unproven speculation.",
+            "Avoids adding new repo dependencies or slow/flaky PBT suites unless the project already uses one.",
+        ],
+        "cn_bullets": [
+            "所有对抗报告的复现都由评审主流程复核，无实证的空想猜测全部丢弃。",
+            "临时探针跑完即清理，不引入多余仓库依赖，只保留收缩后的最小确定性反例回归测试。",
+        ],
+        "example": "/review-it --adversarial",
+    },
+    {
+        "id": "review-strict",
+        "command": "/review-it --strict",
+        "base": "review-it",
+        "ref_path": "skills/review-it/references/formal-gate.md",
+        "en_short": "Strict formal acceptance gate with bidirectional traceability and risk log",
+        "cn_short": "严格形式化验收门禁：双向追溯矩阵、证据等级与遗留风险台账",
+        "en_when": "Safety-critical, regulated, or `--strict` PRD changes requiring full auditability across requirements, code, and proofs.",
+        "cn_when": "安全关键、合规审计或配合 `/prd --strict` 的高可靠交付，需要逐条对齐需求、代码与验证证据时。",
+        "en_purpose": "Loads `references/formal-gate.md` to attach a bidirectional `Requirement <-> Code <-> Verification` traceability matrix, deterministic/executable proof verdicts, a problem report disposition log, and an explicit residual risk register.",
+        "cn_purpose": "加载 `references/formal-gate.md`，输出双向可追溯矩阵（`Requirement <-> Code <-> Verification`）、确定性工具/可执行实证结论、缺陷处置记录以及遗留风险登记表。",
+        "en_bullets": [
+            "Flags both `unimplemented`/`unverified` requirements (forward) and `orphan`/`untested` changes (backward).",
+            "Blocks sign-off unless every finding is explicitly dispositioned (`corrected`, `deferred`, or `rejected` with reason).",
+        ],
+        "cn_bullets": [
+            "前向排查漏做/漏测需求，反向排查无需求来源的孤儿改动与未覆盖逻辑。",
+            "每条评审发现都必须明确处置状态，未闭环前不予给出验收通过结论。",
+        ],
+        "example": "/review-it --strict",
+    },
+    {
+        "id": "smell-audit",
+        "command": "/smell --audit",
+        "base": "smell",
+        "ref_path": "skills/smell/references/audit-trajectory.md",
+        "en_short": "Trajectory & Say-Do Gap audit: git habits, broken promises, and 6-month churn x coupling risk",
+        "cn_short": "演化轨迹与言行落差审计：Git 惯性坏习惯、说做不符与 6 个月腐化推演",
+        "en_when": "Onboarding onto a legacy repo, auditing long-lived AI-assisted codebases, or checking whether stated refactors/ADRs match commit reality.",
+        "cn_when": "接手遗留仓库、定期体检长期 AI 协作项目，或核查宣称的重构计划/ADR 是否真正落地时。",
+        "en_purpose": "Loads `references/audit-trajectory.md` to evaluate three history-backed dimensions while critiquing code and commit trajectory rather than people: recurring degradation habits across 2+ commits, Say-Do gaps between docs/refactor commits and real diffs, and top 2–3 6-month compounding risk points (`measured churn x structural coupling`).",
+        "cn_purpose": "加载 `references/audit-trajectory.md`，围绕提交历史展开三项深度审计（只评代码与演进轨迹不评人，严禁空口夸大）：跨 2+ 次提交重复出现的退化习惯、文档/ADR/重构提交与真实代码的落差（Say-Do Gap），以及高变更×高耦合下的未来 6 个月复合腐化风险点。",
+        "en_bullets": [
+            "Enforces a hard evidence gate: every claim must cite concrete `file:line` references plus `commit SHA`s or measured churn.",
+            "Routes structural cleanup to `/refactor` and recurring habit guardrails to `/retro-it`.",
+        ],
+        "cn_bullets": [
+            "强制硬证据门槛：每条结论必须同时给出 `file:line` 与 `commit SHA` / 实测 churn 数据。",
+            "将可重构的结构病灶路由给 `/refactor`，把反复踩坑的开发惯性路由给 `/retro-it` 固化为防呆规则。",
+        ],
+        "example": "/smell --audit",
+    },
+    {
+        "id": "verify-modes",
+        "command": "/verify-it (Mode A / Mode B)",
+        "base": "verify-it",
+        "ref_path": "skills/verify-it/SKILL.md",
+        "en_short": "Mode A (Generate `verify-<app>`) vs. Mode B (Maintain & audit live against source)",
+        "cn_short": "双模式切换：Mode A（首次生成 `verify-<app>`）与 Mode B（实测巡检防漂移）",
+        "en_when": "Mode A when a repo lacks a project-local `verify-*` skill; Mode B after features ship or when verification scripts drift from current code.",
+        "cn_when": "仓库尚未建立端到端验证脚手架时自动走 Mode A；已有 `verify-*` 技能且功能演进后跑 Mode B 巡检防漂移。",
+        "en_purpose": "Automatically selects Mode A (interview the repo and generate a tested `verify-<app>` skill + user-POV `features/` map) or Mode B (verify every feature file against source and drive every feature live to eliminate stale steps).",
+        "cn_purpose": "自动识别项目状态：无验证技能时执行 Mode A，探测服务/页面/CLI 入口并生成带用户视角特性地图的 `verify-<app>`；已存在时执行 Mode B，对照源码并真跑全量特性以消除脚本与现实漂移。",
+        "en_bullets": [
+            "Auto-detects `.claude/skills/`, `.agents/skills/`, or `.cursor/skills/` as the target skill directory.",
+            "Produces live proof artifacts that `/walkthrough` and `/ship-it` cite directly.",
+        ],
+        "cn_bullets": [
+            "自动探测 `.claude/skills/`、`.agents/skills/` 或 `.cursor/skills/` 作为落盘目录。",
+            "真实驱动与截图/输出产物可直接作为 `/walkthrough` 和 `/ship-it` 的一级实证。",
+        ],
+        "example": "/verify-it   # auto-selects Mode A (Generate) or Mode B (Maintain)",
+    },
+    {
+        "id": "understand-flags",
+        "command": "/understand --base / --out / --reset",
+        "base": "understand",
+        "ref_path": "skills/understand/SKILL.md",
+        "en_short": "Override diff base (`--base`), output directory (`--out`), or discard cached annotations (`--reset`)",
+        "cn_short": "自定义对比基准（`--base`）、产物目录（`--out`）或重置缓存标注（`--reset`）",
+        "en_when": "Reviewing a stacked branch against a non-default base, exporting HTML outside `.understand/`, or forcing a fresh explanation pass.",
+        "cn_when": "需要对比特定分支/提交（而非默认主干 merge-base）、更换 HTML 输出目录，或清空旧注解重来时。",
+        "en_bullets": [
+            "`--base <ref>`: override the default merge-base diff target against `main`/`master`.",
+            "`--out <dir>` and `--reset`: redirect generated assets away from `.understand/` or drop prior annotations before re-explaining.",
+        ],
+        "en_purpose": "Passes optional flags directly to `skills/understand/scripts/understand.py` so stacked branches, multi-commit reviews, and clean re-scans work without editing scripts.",
+        "cn_purpose": "透传参数给 `skills/understand/scripts/understand.py`，支持在不改脚本的情况下精准控制 diff 范围、导出路径与增量注解状态。",
+        "cn_bullets": [
+            "`--base <ref>`：指定对比基准分支或提交，适配特性分支套分支（stacked branch）场景。",
+            "`--out <dir>` 与 `--reset`：将审阅网页输出到指定目录，或丢弃历史标注重新生成解释。",
+        ],
+        "example": "/understand --base origin/release --reset",
+    },
+]
+
 
 def load_canonical_skills() -> list[str]:
     data = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
@@ -445,6 +597,18 @@ def render_readme_tables(skills: list[str], lang: str) -> str:
         ]
         for s in comp:
             lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+        mode_key = "en_short" if lang == "en" else "cn_short"
+        lines += [
+            "",
+            "### Optional Skill Modes",
+            "",
+            "| Mode | Base Skill | When to Use & What It Adds |",
+            "|------|------------|----------------------------|",
+        ]
+        for m in SKILL_MODES:
+            lines.append(
+                f"| [`{m['command']}`](./{m['ref_path']}) | [`/{m['base']}`](./skills/{m['base']}/SKILL.md) | {m[mode_key]} |"
+            )
     else:
         lines = [
             "### 核心交付主链",
@@ -463,6 +627,18 @@ def render_readme_tables(skills: list[str], lang: str) -> str:
         ]
         for s in comp:
             lines.append(f"| [`/{s}`](./skills/{s}/SKILL.md) | {SKILL_DOCS[s][key]} |")
+        mode_key = "en_short" if lang == "en" else "cn_short"
+        lines += [
+            "",
+            "### 技能可选模式",
+            "",
+            "| 模式 / 参数 | 所属技能 | 适用场景与增强能力 |",
+            "|-------------|----------|--------------------|",
+        ]
+        for m in SKILL_MODES:
+            lines.append(
+                f"| [`{m['command']}`](./{m['ref_path']}) | [`/{m['base']}`](./skills/{m['base']}/SKILL.md) | {m[mode_key]} |"
+            )
     return "\n".join(lines)
 
 
@@ -653,6 +829,44 @@ def _render_skill_block(name: str, is_cn: bool) -> str:
       </article>"""
 
 
+def _render_mode_block(mode: dict[str, object], is_cn: bool) -> str:
+    mid = str(mode["id"])
+    command = str(mode["command"])
+    base = str(mode["base"])
+    ref_path = str(mode["ref_path"])
+    rel_skills_path = ref_path[len("skills/") :] if ref_path.startswith("skills/") else ref_path
+    short = mode["cn_short"] if is_cn else mode["en_short"]
+    when = mode["cn_when"] if is_cn else mode["en_when"]
+    purpose = mode["cn_purpose"] if is_cn else mode["en_purpose"]
+    bullets = mode["cn_bullets"] if is_cn else mode["en_bullets"]
+    example = str(mode["example"])
+
+    lbl_base = "所属技能：" if is_cn else "Base Skill:"
+    lbl_when = "适用场景：" if is_cn else "When to Use:"
+    lbl_adds = "增强能力" if is_cn else "What It Adds"
+    lbl_src = "查看规范" if is_cn else "View Source"
+    bullets_li = "\n".join(f"          <li>{render_inline_md(str(b))}</li>" for b in bullets)
+
+    return f"""      <article class="skill-doc" id="mode-{html.escape(mid)}">
+        <div class="skill-head">
+          <div>
+            <h3><code>{html.escape(command)}</code> — {render_inline_md(str(short))}</h3>
+          </div>
+          <a class="src-link" href="{GITHUB_BLOB_BASE}/{html.escape(rel_skills_path)}" target="_blank" rel="noopener">{lbl_src} ↗</a>
+        </div>
+        <p>{render_inline_md(str(purpose))}</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">{lbl_base}</span> <a href="#skill-{html.escape(base)}"><code>/{html.escape(base)}</code></a></div>
+          <div><span class="meta-k">{lbl_when}</span> {render_inline_md(str(when))}</div>
+        </div>
+        <h4>{lbl_adds}</h4>
+        <ul>
+{bullets_li}
+        </ul>
+        <pre><code>{html.escape(example)}</code></pre>
+      </article>"""
+
+
 def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: str) -> str:
     is_cn = lang == "cn"
     core = [s for s in skills if SKILL_DOCS[s]["cat"] == "core"]
@@ -679,9 +893,15 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
         f'          <li><a href="#skill-{html.escape(s)}">/{html.escape(s)}</a></li>'
         for s in comp
     )
+    toc_mode_links = "\n".join(
+        f'          <li><a href="#mode-{html.escape(str(m["id"]))}">{html.escape(str(m["command"]))}</a></li>'
+        for m in SKILL_MODES
+    )
 
     core_blocks = "\n".join(_render_skill_block(s, is_cn) for s in core)
     comp_blocks = "\n".join(_render_skill_block(s, is_cn) for s in comp)
+    mode_blocks = "\n".join(_render_mode_block(m, is_cn) for m in SKILL_MODES)
+    mode_count = len(SKILL_MODES)
 
     if is_cn:
         toc_sections = f"""        <li class="toc-group"><a href="#overview">1. 设计理念与核心原则</a></li>
@@ -697,9 +917,14 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 {toc_comp_links}
           </ol>
         </li>
-        <li class="toc-group"><a href="#scenarios">6. 典型实战场景</a></li>
-        <li class="toc-group"><a href="#comparison">7. 与 Matt's Skills / pstack 对比</a></li>
-        <li class="toc-group"><a href="#faq">8. 常见问题 (FAQ)</a></li>"""
+        <li class="toc-group"><a href="#skill-modes">6. 技能可选模式详解 ({mode_count})</a>
+          <ol>
+{toc_mode_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">7. 典型实战场景</a></li>
+        <li class="toc-group"><a href="#comparison">8. 与 Matt's Skills / pstack 对比</a></li>
+        <li class="toc-group"><a href="#faq">9. 常见问题 (FAQ)</a></li>"""
 
         body_sections = f"""    <section id="overview">
       <h2>1. 设计理念与核心原则</h2>
@@ -777,8 +1002,14 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 {comp_blocks}
     </section>
 
+    <section id="skill-modes">
+      <h2>6. 技能可选模式详解 ({mode_count})</h2>
+      <p>部分核心与配套技能默认走轻量快速路径，只在传入特定 flag 或满足场景条件时加载更重的能力与 <code>references/</code> 规范，避免平时浪费上下文。</p>
+{mode_blocks}
+    </section>
+
     <section id="scenarios">
-      <h2>6. 典型实战场景</h2>
+      <h2>7. 典型实战场景</h2>
       <div class="scenarios">
         <div class="pillar">
           <h4>场景 A：从零做一个中等复杂新功能</h4>
@@ -790,7 +1021,7 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
         </div>
         <div class="pillar">
           <h4>场景 C：接手陌生或历史遗留项目</h4>
-          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> 找出热点坏味道与浅模块 → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
+          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> / <code>/smell --audit</code> 找出热点坏味道、演进惯性与 Say-Do Gap → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
         </div>
         <div class="pillar">
           <h4>场景 D：快速审阅 AI 刚写完的一批改动</h4>
@@ -800,7 +1031,7 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
     </section>
 
     <section id="comparison">
-      <h2>7. 与 Matt's Skills / pstack 对比</h2>
+      <h2>8. 与 Matt's Skills / pstack 对比</h2>
       <p><strong>Goal Workflow v2.0</strong> 取两者之长并保持低维护税：吸收 <strong>Matt's Skills</strong> 的单文件极简、仓库契约（<code>setup</code>）与垂直切片思想，同时引入 <strong>pstack</strong> 的独立评审门禁、对抗实证与脚本化自检，但不照搬其重型多模型运行时。</p>
       <div class="table-wrap">
         <table>
@@ -834,7 +1065,7 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
     </section>
 
     <section id="faq">
-      <h2>8. 常见问题 (FAQ)</h2>
+      <h2>9. 常见问题 (FAQ)</h2>
       <div class="faq-list">
         <details open>
           <summary>为什么 <code>/graph</code> 不让并发子 Agent 各自直接跑 <code>/ship-it</code>？</summary>
@@ -868,9 +1099,14 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 {toc_comp_links}
           </ol>
         </li>
-        <li class="toc-group"><a href="#scenarios">6. Common Scenarios</a></li>
-        <li class="toc-group"><a href="#comparison">7. Comparison: Matt's Skills &amp; pstack</a></li>
-        <li class="toc-group"><a href="#faq">8. FAQ</a></li>"""
+        <li class="toc-group"><a href="#skill-modes">6. Skill Modes &amp; Flags ({mode_count})</a>
+          <ol>
+{toc_mode_links}
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">7. Common Scenarios</a></li>
+        <li class="toc-group"><a href="#comparison">8. Comparison: Matt's Skills &amp; pstack</a></li>
+        <li class="toc-group"><a href="#faq">9. FAQ</a></li>"""
 
         body_sections = f"""    <section id="overview">
       <h2>1. Overview &amp; Principles</h2>
@@ -948,8 +1184,14 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
 {comp_blocks}
     </section>
 
+    <section id="skill-modes">
+      <h2>6. Skill Modes &amp; Flags ({mode_count})</h2>
+      <p>Several core and companion skills keep their default path fast and disclose heavier rigor or flags into on-demand modes and <code>references/</code> files only when requested.</p>
+{mode_blocks}
+    </section>
+
     <section id="scenarios">
-      <h2>6. Common Scenarios</h2>
+      <h2>7. Common Scenarios</h2>
       <div class="scenarios">
         <div class="pillar">
           <h4>Scenario A: Non-trivial new feature</h4>
@@ -961,7 +1203,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <div class="pillar">
           <h4>Scenario C: Onboarding onto an undocumented repo</h4>
-          <p><code>/code-to-spec</code> to map ground truth → <code>/smell</code> for hotspot diagnosis → <code>/verify-it</code> for live user-POV verification → <code>/refactor</code> in small steps.</p>
+          <p><code>/code-to-spec</code> to map ground truth → <code>/smell</code> / <code>/smell --audit</code> for hotspot, trajectory &amp; say-do diagnosis → <code>/verify-it</code> for live user-POV verification → <code>/refactor</code> in small steps.</p>
         </div>
         <div class="pillar">
           <h4>Scenario D: Reviewing fresh AI-generated changes</h4>
@@ -971,7 +1213,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="comparison">
-      <h2>7. Comparison: Matt's Skills &amp; pstack</h2>
+      <h2>8. Comparison: Matt's Skills &amp; pstack</h2>
       <p><strong>Goal Workflow v2.0</strong> sits deliberately in the sweet spot between both ecosystems: borrowing <strong>Matt's Skills</strong>'s compact single-contract design and vertical slicing, plus <strong>pstack</strong>'s independent reviewer gate and proof-by-run rigor — without pstack's heavy multi-model runtime tax.</p>
       <div class="table-wrap">
         <table>
@@ -1005,7 +1247,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="faq">
-      <h2>8. FAQ</h2>
+      <h2>9. FAQ</h2>
       <div class="faq-list">
         <details open>
           <summary>Why doesn't <code>/graph</code> let parallel subagents run <code>/ship-it</code> directly to <code>main</code>?</summary>

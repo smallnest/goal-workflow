@@ -60,6 +60,18 @@ npx skills add smallnest/goal-workflow
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | 从现有项目代码逆向提炼贴合实际的规格文档 |
 | [`/smell`](./skills/smell/SKILL.md) | 上下文校验的架构坏味道、复杂度与可选 `--audit` 演化审计 |
 | [`/refactor`](./skills/refactor/SKILL.md) | 特征测试护航的小步手术式重构（含反过度抽象检查） |
+
+### 技能可选模式
+
+| 模式 / 参数 | 所属技能 | 适用场景与增强能力 |
+|-------------|----------|--------------------|
+| [`/prd --strict`](./skills/prd/references/formal-spec.md) | [`/prd`](./skills/prd/SKILL.md) | 形式化 5 种 EARS 句式 + 契约式设计（前置 / 后置 / 不变式） |
+| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | 显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单） |
+| [`/review-it --adversarial`](./skills/review-it/SKILL.md) | [`/review-it`](./skills/review-it/SKILL.md) | 实证对抗审查：用复现脚本与性质/模糊测试探针直接击穿实现 |
+| [`/review-it --strict`](./skills/review-it/references/formal-gate.md) | [`/review-it`](./skills/review-it/SKILL.md) | 严格形式化验收门禁：双向追溯矩阵、证据等级与遗留风险台账 |
+| [`/smell --audit`](./skills/smell/references/audit-trajectory.md) | [`/smell`](./skills/smell/SKILL.md) | 演化轨迹与言行落差审计：Git 惯性坏习惯、说做不符与 6 个月腐化推演 |
+| [`/verify-it (Mode A / Mode B)`](./skills/verify-it/SKILL.md) | [`/verify-it`](./skills/verify-it/SKILL.md) | 双模式切换：Mode A（首次生成 `verify-<app>`）与 Mode B（实测巡检防漂移） |
+| [`/understand --base / --out / --reset`](./skills/understand/SKILL.md) | [`/understand`](./skills/understand/SKILL.md) | 自定义对比基准（`--base`）、产物目录（`--out`）或重置缓存标注（`--reset`） |
 <!-- SKILLS:END -->
 
 ## 仓库自检

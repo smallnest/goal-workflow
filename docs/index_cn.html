@@ -142,9 +142,20 @@
           <li><a href="#skill-refactor">/refactor</a></li>
           </ol>
         </li>
-        <li class="toc-group"><a href="#scenarios">6. 典型实战场景</a></li>
-        <li class="toc-group"><a href="#comparison">7. 与 Matt's Skills / pstack 对比</a></li>
-        <li class="toc-group"><a href="#faq">8. 常见问题 (FAQ)</a></li>
+        <li class="toc-group"><a href="#skill-modes">6. 技能可选模式详解 (7)</a>
+          <ol>
+          <li><a href="#mode-prd-strict">/prd --strict</a></li>
+          <li><a href="#mode-loop-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-review-adversarial">/review-it --adversarial</a></li>
+          <li><a href="#mode-review-strict">/review-it --strict</a></li>
+          <li><a href="#mode-smell-audit">/smell --audit</a></li>
+          <li><a href="#mode-verify-modes">/verify-it (Mode A / Mode B)</a></li>
+          <li><a href="#mode-understand-flags">/understand --base / --out / --reset</a></li>
+          </ol>
+        </li>
+        <li class="toc-group"><a href="#scenarios">7. 典型实战场景</a></li>
+        <li class="toc-group"><a href="#comparison">8. 与 Matt's Skills / pstack 对比</a></li>
+        <li class="toc-group"><a href="#faq">9. 常见问题 (FAQ)</a></li>
     </ol>
   </nav>
   <main class="page">
@@ -655,8 +666,147 @@
       </article>
     </section>
 
+    <section id="skill-modes">
+      <h2>6. 技能可选模式详解 (7)</h2>
+      <p>部分核心与配套技能默认走轻量快速路径，只在传入特定 flag 或满足场景条件时加载更重的能力与 <code>references/</code> 规范，避免平时浪费上下文。</p>
+      <article class="skill-doc" id="mode-prd-strict">
+        <div class="skill-head">
+          <div>
+            <h3><code>/prd --strict</code> — 形式化 5 种 EARS 句式 + 契约式设计（前置 / 后置 / 不变式）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/references/formal-spec.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>按需加载 <code>references/formal-spec.md</code>，强制每条 <code>FR-N</code> 使用 5 种标准 EARS 句式之一，并附上可断言校验的前置条件、后置条件与系统不变式。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-prd"><code>/prd</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 涉及资金、并发、安全关键路径或高可靠要求，需要消除自然语言歧义时。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>禁用「合法输入」「妥善处理」等模糊措辞，每个契约条款都必须可写成断言。</li>
+          <li>强制声明前置条件不满足时的明确行为（如返回具体错误码拒绝）。</li>
+          <li>可与下游 <code>/review-it --strict</code> 形成完整的形式化需求到验证闭环。</li>
+        </ul>
+        <pre><code>/prd --strict Payment webhook idempotency</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --ship</code> — 显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>默认 <code>/loop-it</code> 会在每张卡片的功能分支完成实现与独立评审后停下（<code>status: &quot;done&quot;</code>）；只有显式传入 <code>--ship</code> 或要求交付时，才会逐单调用 <code>/ship-it</code> 完成建单合入并清理本地分支。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 仅当你明确要求批处理循环在每单评审通过后直接提 PR/MR、合入并关单时启用（默认不开启）。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>保证默认批处理不会擅自推远端或关闭 Issue，只有显式授权才触发交付。</li>
+          <li>每单合入后将状态记为 <code>shipped</code> 并落盘 <code>.loop-state.json</code>，再推进下一张依赖卡片。</li>
+        </ul>
+        <pre><code>/loop-it --ship</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-review-adversarial">
+        <div class="skill-head">
+          <div>
+            <h3><code>/review-it --adversarial</code> — 实证对抗审查：用复现脚本与性质/模糊测试探针直接击穿实现</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>派驻新鲜对抗子 Agent 专职「挑刺破防」：任何缺陷必须以实际跑通的测试、复现脚本或命令输出为证；针对契约不变量优先用临时性质/模糊测试探针压出最小反例，修复时再沉淀为快速确定性的回归单测。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-review-it"><code>/review-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 高风险改动、复杂边界、状态机/编解码逻辑，或想对 AI 生成代码做超越静态阅读的真刀实枪压力测试时。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>所有对抗报告的复现都由评审主流程复核，无实证的空想猜测全部丢弃。</li>
+          <li>临时探针跑完即清理，不引入多余仓库依赖，只保留收缩后的最小确定性反例回归测试。</li>
+        </ul>
+        <pre><code>/review-it --adversarial</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-review-strict">
+        <div class="skill-head">
+          <div>
+            <h3><code>/review-it --strict</code> — 严格形式化验收门禁：双向追溯矩阵、证据等级与遗留风险台账</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/references/formal-gate.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>加载 <code>references/formal-gate.md</code>，输出双向可追溯矩阵（<code>Requirement &lt;-&gt; Code &lt;-&gt; Verification</code>）、确定性工具/可执行实证结论、缺陷处置记录以及遗留风险登记表。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-review-it"><code>/review-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 安全关键、合规审计或配合 <code>/prd --strict</code> 的高可靠交付，需要逐条对齐需求、代码与验证证据时。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>前向排查漏做/漏测需求，反向排查无需求来源的孤儿改动与未覆盖逻辑。</li>
+          <li>每条评审发现都必须明确处置状态，未闭环前不予给出验收通过结论。</li>
+        </ul>
+        <pre><code>/review-it --strict</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-smell-audit">
+        <div class="skill-head">
+          <div>
+            <h3><code>/smell --audit</code> — 演化轨迹与言行落差审计：Git 惯性坏习惯、说做不符与 6 个月腐化推演</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/smell/references/audit-trajectory.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>加载 <code>references/audit-trajectory.md</code>，围绕提交历史展开三项深度审计（只评代码与演进轨迹不评人，严禁空口夸大）：跨 2+ 次提交重复出现的退化习惯、文档/ADR/重构提交与真实代码的落差（Say-Do Gap），以及高变更×高耦合下的未来 6 个月复合腐化风险点。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-smell"><code>/smell</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 接手遗留仓库、定期体检长期 AI 协作项目，或核查宣称的重构计划/ADR 是否真正落地时。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>强制硬证据门槛：每条结论必须同时给出 <code>file:line</code> 与 <code>commit SHA</code> / 实测 churn 数据。</li>
+          <li>将可重构的结构病灶路由给 <code>/refactor</code>，把反复踩坑的开发惯性路由给 <code>/retro-it</code> 固化为防呆规则。</li>
+        </ul>
+        <pre><code>/smell --audit</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-verify-modes">
+        <div class="skill-head">
+          <div>
+            <h3><code>/verify-it (Mode A / Mode B)</code> — 双模式切换：Mode A（首次生成 <code>verify-&lt;app&gt;</code>）与 Mode B（实测巡检防漂移）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/verify-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>自动识别项目状态：无验证技能时执行 Mode A，探测服务/页面/CLI 入口并生成带用户视角特性地图的 <code>verify-&lt;app&gt;</code>；已存在时执行 Mode B，对照源码并真跑全量特性以消除脚本与现实漂移。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-verify-it"><code>/verify-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 仓库尚未建立端到端验证脚手架时自动走 Mode A；已有 <code>verify-*</code> 技能且功能演进后跑 Mode B 巡检防漂移。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>自动探测 <code>.claude/skills/</code>、<code>.agents/skills/</code> 或 <code>.cursor/skills/</code> 作为落盘目录。</li>
+          <li>真实驱动与截图/输出产物可直接作为 <code>/walkthrough</code> 和 <code>/ship-it</code> 的一级实证。</li>
+        </ul>
+        <pre><code>/verify-it   # auto-selects Mode A (Generate) or Mode B (Maintain)</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-understand-flags">
+        <div class="skill-head">
+          <div>
+            <h3><code>/understand --base / --out / --reset</code> — 自定义对比基准（<code>--base</code>）、产物目录（<code>--out</code>）或重置缓存标注（<code>--reset</code>）</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/understand/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>透传参数给 <code>skills/understand/scripts/understand.py</code>，支持在不改脚本的情况下精准控制 diff 范围、导出路径与增量注解状态。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-understand"><code>/understand</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 需要对比特定分支/提交（而非默认主干 merge-base）、更换 HTML 输出目录，或清空旧注解重来时。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li><code>--base &lt;ref&gt;</code>：指定对比基准分支或提交，适配特性分支套分支（stacked branch）场景。</li>
+          <li><code>--out &lt;dir&gt;</code> 与 <code>--reset</code>：将审阅网页输出到指定目录，或丢弃历史标注重新生成解释。</li>
+        </ul>
+        <pre><code>/understand --base origin/release --reset</code></pre>
+      </article>
+    </section>
+
     <section id="scenarios">
-      <h2>6. 典型实战场景</h2>
+      <h2>7. 典型实战场景</h2>
       <div class="scenarios">
         <div class="pillar">
           <h4>场景 A：从零做一个中等复杂新功能</h4>
@@ -668,7 +818,7 @@
         </div>
         <div class="pillar">
           <h4>场景 C：接手陌生或历史遗留项目</h4>
-          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> 找出热点坏味道与浅模块 → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
+          <p><code>/code-to-spec</code> 逆向摸清真实架构 → <code>/smell</code> / <code>/smell --audit</code> 找出热点坏味道、演进惯性与 Say-Do Gap → <code>/verify-it</code> 搭起端到端回归脚本 → 再用 <code>/refactor</code> 小步手术式改造。</p>
         </div>
         <div class="pillar">
           <h4>场景 D：快速审阅 AI 刚写完的一批改动</h4>
@@ -678,7 +828,7 @@
     </section>
 
     <section id="comparison">
-      <h2>7. 与 Matt's Skills / pstack 对比</h2>
+      <h2>8. 与 Matt's Skills / pstack 对比</h2>
       <p><strong>Goal Workflow v2.0</strong> 取两者之长并保持低维护税：吸收 <strong>Matt's Skills</strong> 的单文件极简、仓库契约（<code>setup</code>）与垂直切片思想，同时引入 <strong>pstack</strong> 的独立评审门禁、对抗实证与脚本化自检，但不照搬其重型多模型运行时。</p>
       <div class="table-wrap">
         <table>
@@ -712,7 +862,7 @@
     </section>
 
     <section id="faq">
-      <h2>8. 常见问题 (FAQ)</h2>
+      <h2>9. 常见问题 (FAQ)</h2>
       <div class="faq-list">
         <details open>
           <summary>为什么 <code>/graph</code> 不让并发子 Agent 各自直接跑 <code>/ship-it</code>？</summary>
