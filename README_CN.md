@@ -58,7 +58,7 @@ npx skills add smallnest/goal-workflow
 | [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 走查报告（先说人话、验证证据溯源标注、含目录侧栏 HTML） |
 | [`/understand`](./skills/understand/SKILL.md) | 将新生成的代码变更渲染为交互式双栏审阅网页（含伪代码/调用树视图） |
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | 从现有项目代码逆向提炼贴合实际的规格文档 |
-| [`/smell`](./skills/smell/SKILL.md) | 上下文校验的架构坏味道、浅模块、复杂度热点与可观测性审计 |
+| [`/smell`](./skills/smell/SKILL.md) | 上下文校验的架构坏味道、复杂度与可选 `--audit` 演化审计 |
 | [`/refactor`](./skills/refactor/SKILL.md) | 特征测试护航的小步手术式重构（含反过度抽象检查） |
 <!-- SKILLS:END -->
 

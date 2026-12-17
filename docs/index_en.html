@@ -616,22 +616,22 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-smell">
         <div class="skill-head">
           <div>
-            <h3><code>/smell</code> — Context-validated architecture smells, shallow modules, complexity &amp; observability</h3>
+            <h3><code>/smell</code> — Context-validated architecture smells, complexity &amp; optional <code>--audit</code> trajectory</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/smell/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Audits hotspots (or full repos) for architectural anti-patterns, Ousterhout shallow modules, complexity hotspots, critical-path observability gaps, and opt-in MISRA safety rules — validating every candidate against real callers and workload.</p>
+        <p>Audits hotspots (or full repos) for architectural anti-patterns, Ousterhout shallow modules, complexity hotspots, observability gaps, and opt-in MISRA safety rules — plus optional <code>--audit</code> mode for recurring git-history habits, say-do gaps, and compounding churn x coupling risk.</p>
         <div class="meta-grid">
-          <div><span class="meta-k">Triggers:</span> <code>/smell</code>, <code>architecture smell</code>, <code>架构坏味道</code>, <code>代码坏味道</code>, <code>复杂度分析</code></div>
+          <div><span class="meta-k">Triggers:</span> <code>/smell</code>, <code>architecture smell</code>, <code>--audit</code>, <code>架构坏味道</code>, <code>代码坏味道</code>, <code>演化审计</code></div>
           <div><span class="meta-k">Inputs & Output:</span> Codebase / <code>git diff</code> → <code>tasks/smell-report-&lt;timestamp&gt;.md</code></div>
         </div>
         <h4>Key Rules</h4>
         <ul>
           <li>Applies the Deletion Test for shallow pass-through wrappers and deduplicates overlapping principles into one primary finding.</li>
           <li>Separates unmeasured Big-O heuristics under <code>Candidates Requiring Measurement</code> (excluded from severity totals).</li>
-          <li>MISRA safety prohibitions apply strictly on safety-critical/deterministic paths (advisory elsewhere).</li>
+          <li><code>--audit</code> loads <code>references/audit-trajectory.md</code> to audit git habits, say-do gaps, and 6-month churn x coupling risk with strict <code>file:line</code> + <code>commit SHA</code> evidence.</li>
         </ul>
-        <pre><code>/smell   # defaults to Hotspot-first on active repos</code></pre>
+        <pre><code>/smell   # or: /smell --audit</code></pre>
       </article>
       <article class="skill-doc" id="skill-refactor">
         <div class="skill-head">

@@ -58,7 +58,7 @@ npx skills add smallnest/goal-workflow
 | [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 walkthrough (plain opening, provenance-labeled proof, HTML) |
 | [`/understand`](./skills/understand/SKILL.md) | Turn fresh changes into an interactive diff + explanation webpage |
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Reverse-engineer a grounded SPEC from an existing codebase |
-| [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, shallow modules, complexity & observability |
+| [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, complexity & optional `--audit` trajectory |
 | [`/refactor`](./skills/refactor/SKILL.md) | Small-step Fowler refactoring with characterization tests & counter-pressures |
 <!-- SKILLS:END -->
 

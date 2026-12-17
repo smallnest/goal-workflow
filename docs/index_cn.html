@@ -616,22 +616,22 @@
       <article class="skill-doc" id="skill-smell">
         <div class="skill-head">
           <div>
-            <h3><code>/smell</code> — 上下文校验的架构坏味道、浅模块、复杂度热点与可观测性审计</h3>
+            <h3><code>/smell</code> — 上下文校验的架构坏味道、复杂度与可选 <code>--audit</code> 演化审计</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/smell/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
         </div>
-        <p>围绕高频变更热点或指定范围审计架构反模式、Ousterhout 浅模块、算法复杂度、关键链路可观测性缺口以及可选 MISRA 安全禁令；所有启发式信号必须经调用方与负载上下文校验后才升级为正式发现。</p>
+        <p>围绕高频变更热点或指定范围审计架构反模式、Ousterhout 浅模块、算法复杂度、可观测性缺口与可选 MISRA 安全规则；传入 <code>--audit</code> 时进一步结合提交历史挖掘重复坏习惯、说做落差（Say-Do Gap）及高变更×高耦合复合风险。</p>
         <div class="meta-grid">
-          <div><span class="meta-k">触发方式：</span> <code>/smell</code>, <code>architecture smell</code>, <code>架构坏味道</code>, <code>代码坏味道</code>, <code>复杂度分析</code></div>
+          <div><span class="meta-k">触发方式：</span> <code>/smell</code>, <code>architecture smell</code>, <code>--audit</code>, <code>架构坏味道</code>, <code>代码坏味道</code>, <code>演化审计</code></div>
           <div><span class="meta-k">输入与产出：</span> 代码库 / <code>git diff</code> → <code>tasks/smell-report-&lt;timestamp&gt;.md</code></div>
         </div>
         <h4>关键约束</h4>
         <ul>
           <li>用「删除测试」识别无价值浅层透传封装；同一根因只记一条发现并归因到单个主原则，绝不重复刷数。</li>
           <li>未经过实测/Profile 的静态复杂度信号单列为「待测量候选项」，不计入严重级别总数。</li>
-          <li>MISRA 安全规则仅在安全关键/确定性路径作为硬禁令，普通业务代码仅作建议。</li>
+          <li><code>--audit</code> 加载 <code>references/audit-trajectory.md</code>，只评代码与演进轨迹不评人，强制每条带 <code>file:line</code> + <code>commit SHA</code> 实证。</li>
         </ul>
-        <pre><code>/smell   # defaults to Hotspot-first on active repos</code></pre>
+        <pre><code>/smell   # or: /smell --audit</code></pre>
       </article>
       <article class="skill-doc" id="skill-refactor">
         <div class="skill-head">
