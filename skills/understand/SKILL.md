@@ -19,14 +19,14 @@ python3 "$SKILL_DIR/understand.py" scan
 ```
 
 - Defaults to merge-base against main/master (pass `--base <ref>` to narrow, `--out <dir>` to override `.understand/`, `--reset` to discard prior annotations).
-- Covers committed (`base..HEAD`), staged, unstaged, and untracked files. The printed JSON records `scope.baseSha`, `scope.headSha`, and `scope.diffHash`. Re-running `scan` increments the snapshot while merging new/removed files into `.understand/annotations.json` and preserving existing annotations.
+- Covers committed (`base..HEAD`), staged, unstaged, and untracked files. The printed JSON records `scope.baseSha`, `scope.headSha`, `scope.diffHash`, `scope.layers` and `scope.snapshotHash`. Re-running `scan` increments the snapshot while merging new/removed files into `.understand/annotations.json` and preserving existing annotations.
 - Read the printed JSON (`paths`, line counts, scope identity, `.understand/data.json`, `.understand/annotations.json`). If empty, tell the user there are no changes and stop.
 
 ## Step 2: Read Diffs & Fill `.understand/annotations.json`
 
 Read the changed files + surrounding context, trace each change's unit requirement from commit messages, `tasks/prd-*.md`, `tasks/spec-*.md`, or code comments. If no documented requirement exists, state the inferred intent and set `"inferred": true`.
 
-Populate `.understand/annotations.json` (preserving `files[].path` order from `scan`), focusing 1–5 annotations per key file on non-obvious logic, edge cases, concurrency, transactions, and boundary pitfalls:
+Populate `.understand/annotations.json` (preserving each `(layer, path)` pair from `scan`, even when the same path appears twice), focusing 1–5 annotations per key file on non-obvious logic, edge cases, concurrency, transactions, and boundary pitfalls:
 
 ```json
 {
@@ -34,6 +34,7 @@ Populate `.understand/annotations.json` (preserving `files[].path` order from `s
   "summary": "整体做了什么、为什么（2~4 句，可用 **加粗** 与 `代码`）",
   "files": [
     {
+      "layer": "staged",
       "path": "src/orders/pricing.ts",
       "summary": "这个文件改了什么、为何改（1~3 句）",
       "annotations": [

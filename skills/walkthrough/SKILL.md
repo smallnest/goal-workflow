@@ -8,6 +8,10 @@ user-invocable: true
 
 Produce a verifiable closeout document (`tasks/walkthrough-<feature>.md` + `tasks/walkthrough-<feature>.html`) after `/implement-it` and `/review-it`, before `/ship-it`.
 
+## Verification records
+
+Before citing a passing record, run `python3 "$SKILL_DIR/scripts/evidence.py" <record.json> --require <id>` from the tested repository root (`SKILL_DIR` is this skill directory). Repeat `--require` for each expected check from the contract and acceptance criteria. Reject nonzero exits. Report failed or missing observations as unverified and rerun checks when possible. A valid record cannot replace independent review.
+
 ## Workflow
 
 1. **Scope & Repos:** determine the Issue/feature/branch and every repo spanned. (Multi-repo changes need one file list, verification block, and branch state per repo, plus an explicit *"must merge together"* warning.)

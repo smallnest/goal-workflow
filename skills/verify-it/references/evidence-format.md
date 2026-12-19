@@ -34,9 +34,11 @@ Write machine-readable proof to `tasks/verification/<slug>.json`. Use a unique r
 ## Rules
 
 - `source.head_sha` identifies the tested commit. A dirty worktree must be explicit and cannot be reused as proof for a later commit.
-- `status` values: `passed | failed | blocked`. An aggregate is `passed` only when every required check passed.
+- `status` values: `passed | failed | blocked`. A reusable `passed` record requires every listed and expected check to pass, a clean matching HEAD and an empty `unverified` list. Keep other records for diagnostics.
 - Check `kind` values: `command | browser | api | terminal | manual | analysis`.
 - Check `status` values: `passed | failed | blocked | not_run`.
 - `observed` records the actual result; `artifact` points to surviving evidence when one exists.
 - List missing prerequisites, skipped features, and unverified claims under `unverified`. Never omit a failed check from the file.
 - Consumers (`review-it`, `walkthrough`, `ship-it`) must reject evidence when its `head_sha` does not match the target snapshot, or when a required check is failed/blocked/not_run.
+
+Use full Git SHAs and ISO timestamps. Set `command` and `exit_code` to null together for manual or analysis observations without commands. Otherwise record a nonempty command and an integer exit code. Passing commands require zero. Artifact paths are absolute or relative to the tested repository root. Use unique check IDs. The validator checks consistency and file existence. It cannot authenticate reported observations.

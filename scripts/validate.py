@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from sync_skill_scripts import sync
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
@@ -29,8 +31,6 @@ BANNED_PATTERNS = [
     "via the `run` skill",
     "~/.claude/skills/",
     "skills/graph/scripts/",
-    "`/goal`",
-    "/goal ",
 ]
 
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -138,7 +138,7 @@ def check_banned_patterns(errors: list[str]) -> None:
 
 
 def check_scripts(errors: list[str]) -> None:
-    py_files = list((ROOT / "scripts").glob("*.py")) + list(SKILLS_DIR.rglob("*.py"))
+    py_files = list((ROOT / "scripts").rglob("*.py")) + list(SKILLS_DIR.rglob("*.py"))
     with tempfile.NamedTemporaryFile(suffix=".pyc") as tmp:
         for py in sorted(py_files):
             try:
@@ -176,6 +176,7 @@ def main() -> int:
     skill_dirs = check_skills(errors)
     check_banned_patterns(errors)
     check_scripts(errors)
+    errors.extend(f"Outdated helper {path}, run scripts/sync_skill_scripts.py" for path in sync(True))
     check_docs_sync(errors)
 
     if errors:

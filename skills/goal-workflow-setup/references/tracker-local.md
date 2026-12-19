@@ -34,7 +34,7 @@ verification:
 ## Contract Rules
 
 - `tracker.issues_dir` is the root for every feature folder.
-- `delivery.auto_merge` and `delivery.auto_close` default to `false`; an explicit user request overrides them for that run.
+- `delivery.auto_merge` and `delivery.auto_close` default to `false`; use these opt-ins only for bare `/ship-it`. Explicit actions replace both defaults. Commenting and deletion require separate permission.
 - Record generated verification skills in `verification.skills` and add a short `## Verification Skills` section under the contract.
 
 ## Local Issue Layout
@@ -79,4 +79,4 @@ requirement_ids:
 - `soft_order`: optional scheduling hints that reduce likely conflicts. They do not block execution.
 - `integrated` means merged into the feature integration branch; `shipped` means merged/delivered to the default branch.
 - **Frontier query:** `status: open` issues whose every `depends_on` ID is `integrated` or `shipped`.
-- **Closing:** set `status: shipped` and fill `## Summary` only after delivery to the default branch. For integration-only runs use `status: integrated` and keep the Issue open.
+- **Closing:** set `status: shipped` only after delivery and explicit closure permission. Fill `## Summary` only with separate comment permission. For integration-only runs use `status: integrated` and keep the Issue open.

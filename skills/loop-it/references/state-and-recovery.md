@@ -17,7 +17,10 @@ Use full commit SHAs at runtime. Examples abbreviate them for readability. Write
     "branch": "feat/login",
     "base_sha": "1111111",
     "head_sha": "aaaaaaa",
-    "reviewed_sha": "aaaaaaa"
+    "reviewed_sha": "aaaaaaa",
+    "review_verdict": "CLEAN",
+    "independent": true,
+    "checks": "passed"
   },
   "issues": {
     "login/01": {
@@ -82,3 +85,11 @@ Valid Issue states: `pending | blocked | in_progress | approved | integrated | s
 | `unknown` | Unmatched error | Log exact error, mark `failed`, continue unrelated Issues | 0 |
 
 Never retry auth indefinitely. Never force-push to the default or integration branch. Never reset a dirty worktree.
+
+## Shared v2 validation
+
+Use `nodes` for graph and `issues` for loop. Set `tracker.type` to `local` for namespaced IDs. Record `default_branch`, `integration.branch`, `base_sha`, `head_sha`, `reviewed_sha`, `review_verdict: CLEAN`, `independent: true` and `checks` (passed only after full verification). Use full commit IDs. Upgrade incomplete checkpoints from Git and fresh review before scheduling. Only pending or blocked plans can be previewed before initialization.
+
+Keep an absolute worker `worktree`, `branch`, `base_sha` and `head_sha`. Record phase `prepare`, `implement`, `review`, `integrate` or `verify`. Use a separate worker worktree so integration remains checked out. Before merging persist the approved worker SHA or graph worker result. If the worker tip already reached integration, resume verification without another merge. Preserve unexpected tips and dirty trees. Clear stale approval whenever HEAD changes. For graph approval record the worker head in `reviewed_sha` with `review_verdict: CLEAN` only after integrated review covers it. Record the reviewed integration tip separately.
+
+Completed nodes need `hard_deps`, `head_sha` and `integrated_sha`. For `shipped`, verify `delivery_sha` against the updated local default branch. Squash delivery also needs `squash_source_sha` with the delivered tree. Stop for reconciliation if concurrent target changes prevent this proof. Never mark an open Issue closed solely because its code merged.

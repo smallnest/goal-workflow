@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -83,34 +84,39 @@ def file_digest(path: Path) -> tuple[int, str]:
     if path.is_symlink():
         target = os.readlink(path).encode("utf-8", "surrogateescape")
         return len(target), sha256_bytes(b"symlink\0" + target)
+    if not path.is_file():
+        raise ValueError(f"unsupported file type: {path}")
     data = path.read_bytes()
     return len(data), sha256_bytes(data)
 
 
-def build_manifest(root: Path, base_ref: str, base_sha: str) -> dict[str, object]:
+def build_manifest(root: Path, base_ref: str, base_sha: str, pathspecs=(), patches=None) -> dict[str, object]:
     head_sha = resolve_head(root)
-    status = git_text(root, ["status", "--porcelain=v1", "--untracked-files=all"])
+    index_tree = git_text(root, ["write-tree"]).strip()
     layers = {"committed": [base_sha, head_sha], "staged": ["--cached", head_sha], "unstaged": []}
     paths = set()
     hashes = {}
     for name, refs in layers.items():
-        args = ["--no-ext-diff", "--no-textconv", "--no-color", *refs, "--"]
-        hashes[name] = sha256_bytes(git(root, ["diff", "--binary", *args]))
+        args = ["--no-ext-diff", "--no-textconv", "--no-color", *refs, "--", *pathspecs]
+        patch = git(root, ["diff", "--binary", *args])
+        hashes[name] = sha256_bytes(patch)
+        if patches is not None:
+            patches[name] = patch.decode("utf-8", "replace")
         names = git(root, ["diff", "--name-only", "-z", *args])
         paths.update(os.fsdecode(path) for path in names.split(b"\0") if path)
     tracked_paths = sorted(paths)
-    untracked_raw = git(root, ["ls-files", "--others", "--exclude-standard", "-z"])
+    untracked_raw = git(root, ["ls-files", "--others", "--exclude-standard", "-z", "--", *pathspecs])
     untracked_paths = sorted(os.fsdecode(p) for p in untracked_raw.split(b"\0") if p)
     untracked: list[dict[str, object]] = []
     for rel in untracked_paths:
         full = root / rel
-        if full.exists() or full.is_symlink():
-            size, digest = file_digest(full)
-        else:
-            size, digest = 0, sha256_bytes(b"missing")
-        untracked.append({"path": rel, "size": size, "sha256": digest})
+        size, digest = file_digest(full)
+        untracked.append({"path": rel, "size": size, "sha256": digest,
+                          "type": "symlink" if full.is_symlink() else "file",
+                          "mode": stat.S_IMODE(full.lstat().st_mode)})
 
     core = {
+        "index_tree": index_tree,
         "base_sha": base_sha,
         "head_sha": head_sha,
         "diff_sha256": sha256_bytes(json.dumps(hashes, sort_keys=True).encode()),
@@ -121,15 +127,12 @@ def build_manifest(root: Path, base_ref: str, base_sha: str) -> dict[str, object
         json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     )
     return {
-        "schema_version": 2,
+        **core,
+        "schema_version": 3,
         "layer_hashes": hashes,
         "base_ref": base_ref,
-        "base_sha": base_sha,
-        "head_sha": head_sha,
-        "worktree_dirty": bool(status.strip()) or bool(untracked),
-        "tracked_paths": tracked_paths,
-        "untracked": untracked,
-        "diff_sha256": core["diff_sha256"],
+        "worktree_dirty": bool(untracked or hashes["staged"] != sha256_bytes(b"")
+                               or hashes["unstaged"] != sha256_bytes(b"")),
         "snapshot_hash": snapshot_hash,
     }
 
@@ -139,15 +142,23 @@ def main() -> int:
     parser.add_argument("--base", default="", help="base ref; default detects main/master/origin")
     parser.add_argument("--worktree-only", action="store_true", help="compare against HEAD only")
     parser.add_argument("--check", metavar="MANIFEST", help="verify an existing manifest JSON file")
+    parser.add_argument("--check-commit", metavar="MANIFEST", help="compare new commit with reviewed index")
     args = parser.parse_args()
 
     try:
         root = repo_root()
+        if args.check_commit:
+            before = json.loads(Path(args.check_commit).read_text())
+            tree = git_text(root, ["rev-parse", "HEAD^{tree}"]).strip()
+            parents = git_text(root, ["show", "-s", "--format=%P", "HEAD"]).strip()
+            matches = tree == before["index_tree"] and parents == before["head_sha"]
+            print(json.dumps({"ok": matches, "tree": tree, "expected": before["index_tree"]}))
+            return 0 if matches else 1
         if args.check:
             manifest = json.loads(Path(args.check).read_text(encoding="utf-8"))
             expected_base = str(manifest["base_sha"])
             current = build_manifest(root, str(manifest.get("base_ref", expected_base)), expected_base)
-            matches = current["snapshot_hash"] == manifest.get("snapshot_hash")
+            matches = all(manifest.get(k) == v for k, v in current.items())
             print(
                 json.dumps(
                     {

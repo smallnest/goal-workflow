@@ -114,7 +114,7 @@
 <body>
   <nav class="toc">
     <div class="brand">Goal Workflow</div>
-    <div class="brand-sub">v2.0 · 17 Engineering Skills</div>
+    <div class="brand-sub">v2.0 · 18 Engineering Skills</div>
     <div class="rail-actions">
       <a class="pill-btn" href="quickstart.html">⚡ Quickstart</a>
       <a class="pill-btn" href="index_cn.html">简体中文</a>
@@ -124,8 +124,9 @@
         <li class="toc-group"><a href="#overview">1. Overview &amp; Principles</a></li>
         <li class="toc-group"><a href="#install">2. Installation &amp; Setup</a></li>
         <li class="toc-group"><a href="#workflow">3. End-to-End Pipeline</a></li>
-        <li class="toc-group"><a href="#core-spine">4. Core Delivery Spine (9)</a>
+        <li class="toc-group"><a href="#core-spine">4. Core Delivery Spine (10)</a>
           <ol>
+          <li><a href="#skill-goal">/goal</a></li>
           <li><a href="#skill-goal-workflow-setup">/goal-workflow-setup</a></li>
           <li><a href="#skill-prd">/prd</a></li>
           <li><a href="#skill-spec">/spec</a></li>
@@ -149,10 +150,15 @@
           <li><a href="#skill-refactor">/refactor</a></li>
           </ol>
         </li>
-        <li class="toc-group"><a href="#skill-modes">6. Skill Modes &amp; Flags (7)</a>
+        <li class="toc-group"><a href="#skill-modes">6. Skill Modes &amp; Flags (12)</a>
           <ol>
           <li><a href="#mode-prd-strict">/prd --strict</a></li>
-          <li><a href="#mode-loop-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-prd-lite">/prd --lite</a></li>
+          <li><a href="#mode-spec-lite">/spec --lite</a></li>
+          <li><a href="#mode-loop-it-pr">/loop-it --pr</a></li>
+          <li><a href="#mode-loop-it-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-graph-pr">/graph --pr</a></li>
+          <li><a href="#mode-graph-ship">/graph --ship</a></li>
           <li><a href="#mode-review-adversarial">/review-it --adversarial</a></li>
           <li><a href="#mode-review-strict">/review-it --strict</a></li>
           <li><a href="#mode-smell-audit">/smell --audit</a></li>
@@ -169,7 +175,7 @@
     <div class="wrap">
       <header class="hero">
         <h1>Goal Workflow</h1>
-        <p>17 lean, high-signal skills grounded in a single repo contract — connecting discovery, design rationale, vertical slicing, TDD, independent review, and shipping.</p>
+        <p>18 lean, high-signal skills grounded in a single repo contract — connecting discovery, design rationale, vertical slicing, TDD, independent review, and shipping.</p>
         <p class="hero-cta"><a class="cta-btn" href="quickstart.html">⚡ 5-minute Quickstart · Matt's / pstack migration guide →</a></p>
       </header>
     <section id="overview">
@@ -238,7 +244,7 @@
 
   <!-- Tier 1: Setup -->
   <rect x="308" y="20" width="420" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
-  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup · /goal</text>
   <text x="518" y="67" text-anchor="middle" font-size="12" fill="#6E6A64">One-time setup · writes docs/agents/workflow.md</text>
 
   <line x1="518" y1="84" x2="518" y2="108" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
@@ -325,8 +331,27 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="core-spine">
-      <h2>4. Core Delivery Spine (9)</h2>
+      <h2>4. Core Delivery Spine (10)</h2>
       <p>The primary delivery path from setup through merge. Skip optional steps whenever a task fits cleanly in one context window.</p>
+      <article class="skill-doc" id="skill-goal">
+        <div class="skill-head">
+          <div>
+            <h3><code>/goal</code> — Route a goal with <code>--plan</code>, <code>--execute</code>, <code>--resume</code> or read-only <code>--status</code></h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/goal/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
+        </div>
+        <p>Choose the next skill from user intent, artifacts and checkpoints.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Triggers:</span> <code>/goal</code>, <code>/goal --status</code>, <code>/goal --resume</code></div>
+          <div><span class="meta-k">Inputs & Output:</span> Goal and constraints → one next skill or a progress report</div>
+        </div>
+        <h4>Key Rules</h4>
+        <ul>
+          <li>Plan when intent is unclear. Use <code>--execute</code> for implementation or debugging.</li>
+          <li>Resume the matching runner without restoring delivery permissions.</li>
+        </ul>
+        <pre><code>/goal --plan Add login throttling</code></pre>
+      </article>
       <article class="skill-doc" id="skill-goal-workflow-setup">
         <div class="skill-head">
           <div>
@@ -465,7 +490,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <ul>
           <li>Never breaks or drops hard-dependency cycles/missing edges; soft scheduling hints only order likely file conflicts.</li>
           <li>Runs full integration checks plus one independent <code>/review-it</code> per wave before marking nodes <code>integrated</code>.</li>
-          <li>Preserves failed work on recovery branches, restores the integration tip, and re-layers <code>NEW_WORK:</code> dynamically.</li>
+          <li>Preserves failed work on recovery branches, restores the integration tip, and re-layers <code>new_work</code> dynamically.</li>
         </ul>
         <pre><code>/graph tasks/spec-auth.md</code></pre>
       </article>
@@ -499,15 +524,15 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <p>Stops at the requested delivery stage, reuses existing PR/MR records, verifies review currency and CI, and handles Local repositories without remote-only commands.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/ship-it</code>, <code>commit and merge</code>, <code>创建PR</code>, <code>合入</code>, <code>关闭issue</code></div>
-          <div><span class="meta-k">Inputs & Output:</span> Reviewed feature branch + Issue <code>#N</code> → merged PR/MR + Issue summary + clean default branch</div>
+          <div><span class="meta-k">Inputs & Output:</span> Reviewed candidate → receipts for authorized actions</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Infers the furthest explicitly authorized stage; “create PR” creates/updates the PR and stops.</li>
+          <li>Explicit actions replace defaults. <code>--pr</code> requires a published branch. <code>--comment</code> leaves the Issue open.</li>
           <li>Requires current review identity and green CI; any code change invalidates review before merge.</li>
           <li>Reuses existing PR/MR, never force-pushes, and uses separate Local merge/close behavior.</li>
         </ul>
-        <pre><code>/ship-it #42</code></pre>
+        <pre><code>/ship-it --push --pr #42</code></pre>
       </article>
     </section>
 
@@ -679,7 +704,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="skill-modes">
-      <h2>6. Skill Modes &amp; Flags (7)</h2>
+      <h2>6. Skill Modes &amp; Flags (12)</h2>
       <p>Several core and companion skills keep their default path fast and disclose heavier rigor or flags into on-demand modes and <code>references/</code> files only when requested.</p>
       <article class="skill-doc" id="mode-prd-strict">
         <div class="skill-head">
@@ -701,24 +726,113 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </ul>
         <pre><code>/prd --strict Payment webhook idempotency</code></pre>
       </article>
-      <article class="skill-doc" id="mode-loop-ship">
+      <article class="skill-doc" id="mode-prd-lite">
         <div class="skill-head">
           <div>
-            <h3><code>/loop-it --ship</code> — Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close)</h3>
+            <h3><code>/prd --lite</code> — Goal, boundaries and observable acceptance criteria</h3>
           </div>
-          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
         </div>
-        <p>Default <code>/loop-it</code> stops at a reviewed commit on each issue&#x27;s feature branch (<code>status: &quot;done&quot;</code>). Requesting <code>--ship</code> (or explicitly asking to ship) chains <code>/ship-it</code> per issue (<code>status: &quot;shipped&quot;</code>) and cleans up merged local branches.</p>
+        <p>Skip the full interview and template. Preserve acceptance IDs.</p>
         <div class="meta-grid">
-          <div><span class="meta-k">Base Skill:</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
-          <div><span class="meta-k">When to Use:</span> Only when you explicitly want <code>/loop-it</code> to open PRs/MRs, merge, and close issues sequentially instead of stopping on local branches.</div>
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-prd"><code>/prd</code></a></div>
+          <div><span class="meta-k">When to Use:</span> A small, reversible change with clear acceptance.</div>
         </div>
         <h4>What It Adds</h4>
         <ul>
-          <li>Keeps the default run safe and reversible until shipping is explicitly opted in.</li>
-          <li>Records each shipped PR/MR and commit SHA in <code>.loop-state.json</code> before advancing to the next issue.</li>
+          <li>Strict mode takes precedence. Include the public test seam in a Lite SPEC.</li>
+        </ul>
+        <pre><code>/prd --lite Export filtered rows</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-spec-lite">
+        <div class="skill-head">
+          <div>
+            <h3><code>/spec --lite</code> — Goal, boundaries and observable acceptance criteria</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/spec/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>Skip the full interview and template. Preserve acceptance IDs.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-spec"><code>/spec</code></a></div>
+          <div><span class="meta-k">When to Use:</span> A small, reversible change with clear acceptance.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Strict mode takes precedence. Include the public test seam in a Lite SPEC.</li>
+        </ul>
+        <pre><code>/spec --lite Export filtered rows</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-it-pr">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --pr</code> — Push and open one batch PR/MR</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>By default stop on one integration branch. <code>--pr</code> pushes and opens or reuses one PR/MR. <code>--ship</code> also merges after checks. Local supports merge only.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Once all required work is integrated and reviewed.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Comments, closure and branch deletion need separate permission.</li>
+        </ul>
+        <pre><code>/loop-it --pr</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-it-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --ship</code> — Deliver one reviewed batch through merge</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>By default stop on one integration branch. <code>--pr</code> pushes and opens or reuses one PR/MR. <code>--ship</code> also merges after checks. Local supports merge only.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Once all required work is integrated and reviewed.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Comments, closure and branch deletion need separate permission.</li>
         </ul>
         <pre><code>/loop-it --ship</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-graph-pr">
+        <div class="skill-head">
+          <div>
+            <h3><code>/graph --pr</code> — Push and open one batch PR/MR</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>By default stop on one integration branch. <code>--pr</code> pushes and opens or reuses one PR/MR. <code>--ship</code> also merges after checks. Local supports merge only.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-graph"><code>/graph</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Once all required work is integrated and reviewed.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Comments, closure and branch deletion need separate permission.</li>
+        </ul>
+        <pre><code>/graph --pr</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-graph-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/graph --ship</code> — Deliver one reviewed batch through merge</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <p>By default stop on one integration branch. <code>--pr</code> pushes and opens or reuses one PR/MR. <code>--ship</code> also merges after checks. Local supports merge only.</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">Base Skill:</span> <a href="#skill-graph"><code>/graph</code></a></div>
+          <div><span class="meta-k">When to Use:</span> Once all required work is integrated and reviewed.</div>
+        </div>
+        <h4>What It Adds</h4>
+        <ul>
+          <li>Comments, closure and branch deletion need separate permission.</li>
+        </ul>
+        <pre><code>/graph --ship</code></pre>
       </article>
       <article class="skill-doc" id="mode-review-adversarial">
         <div class="skill-head">
@@ -847,7 +961,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
           <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
           <tbody>
             <tr><td><strong>Philosophy</strong></td><td>Balanced end-to-end pipeline: cohesive spine + out-of-the-box guardrails</td><td>Minimalist Unix-style atomic skills + explicit context pointers</td><td>Strict engineering harness: playbooks + on-demand principle skills</td></tr>
-            <tr><td><strong>Footprint</strong></td><td>17 skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
+            <tr><td><strong>Footprint</strong></td><td>18 skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
             <tr><td><strong>Repo Contract</strong></td><td><code>/goal-workflow-setup</code> writes <code>docs/agents/workflow.md</code> (GitHub/GitLab/Local + check commands)</td><td><code>setup-matt-pocock-skills</code> writes <code>docs/agents/*.md</code> (tracker, triage labels, domain docs)</td><td><code>/setup-pstack</code> writes <code>pstack-models.md</code> for per-role models &amp; effort levels</td></tr>
             <tr><td><strong>Discovery &amp; Spec</strong></td><td><code>/prd</code> (frontier grilling + opt-in <code>--strict</code> EARS/DbC) → <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code> (fog-of-war map) → <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code> (boundaries/types first) + <code>figure-it-out</code> (open-ended lab loop)</td></tr>
             <tr><td><strong>Execution &amp; Concurrency</strong></td><td><code>/implement-it</code> (single) / <code>/loop-it</code> (serial) / <code>/graph</code> (wave worktrees → single integration branch)</td><td><code>implement</code> / <code>implement-spec</code> (worktrees merging into one integration branch)</td><td><code>feature</code> playbook worktree delegation, <code>swarm</code> fan-out, and competing <code>arena</code> bakeoffs</td></tr>

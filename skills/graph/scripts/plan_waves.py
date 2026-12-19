@@ -2,30 +2,26 @@
 """Plan remaining waves from a normalized v2 graph. Never modify the checkpoint."""
 import argparse
 import json
+import subprocess
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
+from state import DONE, nodes_of, verify
+
 
 def plan(state, limit):
-    if state.get('version') != 2 or limit < 1:
-        raise ValueError('expected version 2 and positive concurrency')
-    nodes = state['nodes']
+    if limit < 1:
+        raise ValueError('expected positive concurrency')
+    verify(state, planning=True)
+    nodes = nodes_of(state)
     done = set()
     waiting = {}
     for key, node in nodes.items():
         status = node['status']
-        if status in ('integrated', 'shipped'):
+        if status in DONE:
             done.add(key)
         elif status in ('pending', 'blocked'):
-            deps = node['hard_deps']
-            if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
-                raise ValueError(f'{key}: hard_deps must be a list of string IDs')
-            hints = node.get('soft_order', [])
-            if not isinstance(hints, list) or not all(isinstance(d, str) for d in hints):
-                raise ValueError(f'{key}: soft_order must be a list of string IDs')
-            waiting[key] = set(deps)
-        elif status not in ('failed', 'skipped', 'in_progress', 'approved'):
-            raise ValueError(f'{key}: unknown status {status}')
+            waiting[key] = set(node['hard_deps'])
 
     cycles = []
     graph = waiting.copy()
@@ -45,7 +41,7 @@ def plan(state, limit):
         if not ready:
             break
         preferred = [key for key in ready if ready.isdisjoint(nodes[key].get('soft_order', []))]
-        wave = sorted(preferred or ready)[:limit]
+        wave = (sorted(preferred) + sorted(ready.difference(preferred)))[:limit]
         waves.append(wave)
         done.update(wave)
         for key in wave:
@@ -61,5 +57,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         print(json.dumps(plan(json.loads(args.state.read_text(encoding='utf-8')), args.limit), indent=2))
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
         parser.error(str(error))

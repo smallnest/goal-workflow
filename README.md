@@ -40,6 +40,7 @@ npx skills add smallnest/goal-workflow
 
 | Command | Description |
 |---------|-------------|
+| [`/goal`](./skills/goal/SKILL.md) | Route a goal with `--plan`, `--execute`, `--resume` or read-only `--status` |
 | [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | Versioned, incrementally updatable repo contract for tracker, checks, execution and delivery |
 | [`/prd`](./skills/prd/SKILL.md) | Codebase-grounded frontier grilling + domain sharpening -> PRD (`--strict` EARS/DbC) |
 | [`/spec`](./skills/spec/SKILL.md) | Unslopped technical SPEC + test seams + rejected alternatives & compatibility |
@@ -68,7 +69,12 @@ npx skills add smallnest/goal-workflow
 | Mode | Base Skill | When to Use & What It Adds |
 |------|------------|----------------------------|
 | [`/prd --strict`](./skills/prd/references/formal-spec.md) | [`/prd`](./skills/prd/SKILL.md) | Formal 5-pattern EARS + Design-by-Contract (`Preconditions` / `Postconditions` / `Invariants`) |
-| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close) |
+| [`/prd --lite`](./skills/prd/SKILL.md) | [`/prd`](./skills/prd/SKILL.md) | Goal, boundaries and observable acceptance criteria |
+| [`/spec --lite`](./skills/spec/SKILL.md) | [`/spec`](./skills/spec/SKILL.md) | Goal, boundaries and observable acceptance criteria |
+| [`/loop-it --pr`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | Push and open one batch PR/MR |
+| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | Deliver one reviewed batch through merge |
+| [`/graph --pr`](./skills/graph/SKILL.md) | [`/graph`](./skills/graph/SKILL.md) | Push and open one batch PR/MR |
+| [`/graph --ship`](./skills/graph/SKILL.md) | [`/graph`](./skills/graph/SKILL.md) | Deliver one reviewed batch through merge |
 | [`/review-it --adversarial`](./skills/review-it/SKILL.md) | [`/review-it`](./skills/review-it/SKILL.md) | Adversarial Proof-by-Run using repro scripts and property-based/fuzz probes |
 | [`/review-it --strict`](./skills/review-it/references/formal-gate.md) | [`/review-it`](./skills/review-it/SKILL.md) | Strict formal acceptance gate with bidirectional traceability and risk log |
 | [`/smell --audit`](./skills/smell/references/audit-trajectory.md) | [`/smell`](./skills/smell/SKILL.md) | Trajectory & Say-Do Gap audit: git habits, broken promises, and 6-month churn x coupling risk |
@@ -80,6 +86,7 @@ npx skills add smallnest/goal-workflow
 
 - Regenerate README skill tables and bilingual HTML site from `SKILL.md` frontmatter: `python3 scripts/generate_docs.py`
 - Validate frontmatter, line budgets (`<= 160` lines per `SKILL.md`), reference links, scripts, and doc sync: `python3 scripts/validate.py`
+- Edit helpers in `scripts/workflow/`, sync with `python3 scripts/sync_skill_scripts.py`, then run `python3 evals/run.py` offline (Python 3.11+).
 
 ## Documentation
 

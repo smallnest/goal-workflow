@@ -34,7 +34,7 @@ verification:
 ## Contract Rules
 
 - GitHub native blocker fields are authoritative; mirror them as `Blocked by: #N, #M` in the Issue body for portability.
-- `delivery.auto_merge` and `delivery.auto_close` default to `false`; an explicit user request overrides them for that run.
+- `delivery.auto_merge` and `delivery.auto_close` default to `false`; use these opt-ins only for bare `/ship-it`. Explicit actions replace both defaults. Commenting and deletion require separate permission.
 - Record generated verification skills in `verification.skills` and add a short `## Verification Skills` section under the contract.
 
 ## Tracker Operations (`gh`)
@@ -49,5 +49,5 @@ verification:
   *(If `gh` < v2.94 rejects `--blocked-by`/`--parent`, omit them and write `Blocked by: #X` in the body.)*
 - **Create & inspect PR:**
   `gh pr list --head <branch> --state open` / `gh pr create --title "<title>" --body "<body>"` / `gh pr view --json baseRefName --jq .baseRefName` / `gh pr checks`
-- **Merge PR:** `gh pr merge --squash --delete-branch`
+- **Merge PR:** `gh pr merge --squash`
 - **Comment & close issue:** `gh issue comment <N> --body "<body>"` / `gh issue close <N> --reason completed`

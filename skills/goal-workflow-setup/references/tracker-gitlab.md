@@ -34,7 +34,7 @@ verification:
 ## Contract Rules
 
 - GitLab has no portable native blocker field, so `Blocked by: #N, #M` in each Issue body is authoritative.
-- `delivery.auto_merge` and `delivery.auto_close` default to `false`; an explicit user request overrides them for that run.
+- `delivery.auto_merge` and `delivery.auto_close` default to `false`; use these opt-ins only for bare `/ship-it`. Explicit actions replace both defaults. Commenting and deletion require separate permission.
 - Record generated verification skills in `verification.skills` and add a short `## Verification Skills` section under the contract.
 
 ## Tracker Operations (`glab`)
@@ -49,5 +49,5 @@ For self-hosted instances, export `GITLAB_HOST=<host>` or pass `--hostname <host
   `glab mr list --source-branch <branch> --state opened`
   `glab mr create --title "<title>" --description "<body>" --source-branch <branch> --target-branch <default-branch>`
   `glab mr view --output json`
-- **Merge MR:** `glab mr merge --squash --remove-source-branch --yes`
+- **Merge MR:** `glab mr merge --squash --yes`
 - **Comment & close issue:** `glab issue note <N> --message "<body>"` / `glab issue close <N>`

@@ -16,7 +16,10 @@ Keep `.graph_state`, `graph.html`, and `.graph-worktrees/` out of Git. Update th
     "branch": "feat/oauth-login",
     "base_sha": "1111111",
     "head_sha": "2222222",
-    "reviewed_sha": "2222222"
+    "reviewed_sha": "2222222",
+    "review_verdict": "CLEAN",
+    "independent": true,
+    "checks": "passed"
   },
   "current_wave": 1,
   "waves": [["login/01"]],
@@ -31,6 +34,7 @@ Keep `.graph_state`, `graph.html`, and `.graph-worktrees/` out of Git. Update th
       "worktree": "../.graph-worktrees/node-login-01",
       "base_sha": "1111111",
       "head_sha": "aaaaaaa",
+      "integrated_sha": "2222222",
       "attempts": 1,
       "error_class": null,
       "error": null
@@ -80,3 +84,11 @@ Save `wave_base_sha` and a list of merged node IDs and SHAs after each merge. On
 | Resume mismatch | Compare recorded SHAs with Git refs and worktrees | Report discrepancy; never overwrite state or reset dirty worktrees |
 
 Never force-push. Never remove a failed worktree automatically. Never overwrite invalid JSON.
+
+## Shared v2 validation
+
+Use `nodes` for graph and `issues` for loop. Set `tracker.type` to `local` for namespaced IDs. Record `default_branch`, `integration.branch`, `base_sha`, `head_sha`, `reviewed_sha`, `review_verdict: CLEAN`, `independent: true` and `checks` (passed only after full verification). Use full commit IDs. Upgrade incomplete checkpoints from Git and fresh review before scheduling. Only pending or blocked plans can be previewed before initialization.
+
+Keep an absolute worker `worktree`, `branch`, `base_sha` and `head_sha`. Record phase `prepare`, `implement`, `review`, `integrate` or `verify`. Use a separate worker worktree so integration remains checked out. Before merging persist the approved worker SHA or graph worker result. If the worker tip already reached integration, resume verification without another merge. Preserve unexpected tips and dirty trees. Clear stale approval whenever HEAD changes. For graph approval record the worker head in `reviewed_sha` with `review_verdict: CLEAN` only after integrated review covers it. Record the reviewed integration tip separately.
+
+Completed nodes need `hard_deps`, `head_sha` and `integrated_sha`. For `shipped`, verify `delivery_sha` against the updated local default branch. Squash delivery also needs `squash_source_sha` with the delivered tree. Stop for reconciliation if concurrent target changes prevent this proof. Never mark an open Issue closed solely because its code merged.

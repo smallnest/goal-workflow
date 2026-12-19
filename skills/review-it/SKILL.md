@@ -8,6 +8,10 @@ user-invocable: true
 
 Review code without editing it. The coding context must never approve its own work. Every verdict binds to an exact Git snapshot so code changes after review invalidate the verdict.
 
+## Verification records
+
+Before citing a passing record, run `python3 "$SKILL_DIR/scripts/evidence.py" <record.json> --require <id>` from the tested repository root (`SKILL_DIR` is this skill directory). Repeat `--require` for each expected check from the contract and acceptance criteria. Reject nonzero exits. Report failed or missing observations as unverified and rerun checks when possible. A valid record cannot replace independent review.
+
 ## Step 1: Pin Target & Snapshot
 
 1. Read `docs/agents/workflow.md` (if present), repository standards (`CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`), and the source specification.
@@ -17,7 +21,7 @@ Review code without editing it. The coding context must never approve its own wo
    python3 "$SKILL_DIR/scripts/review_scope.py" --base <base-ref>
    ```
    Pass `--worktree-only` when only uncommitted work is in scope. The helper records committed branch work, staged edits, and unstaged edits as separate layers, and hashes untracked files. Inspect each layer separately with `git diff <base_sha> HEAD`, `git diff --cached HEAD`, and `git diff`. Opposing changes can cancel in a combined diff.
-4. Save the returned JSON to a temporary file outside the repository and pass its path to every reviewer. The manifest records `base_sha`, `head_sha`, `diff_sha256`, `layer_hashes`, `untracked`, and `snapshot_hash`.
+4. Save the returned JSON to a temporary file outside the repository and pass its path to every reviewer. The manifest records `base_sha`, `head_sha`, `diff_sha256`, `layer_hashes`, `index_tree`, `untracked` (type, mode and digest), and `snapshot_hash`.
 5. Resolve referenced sources: linked Issue/PR body, `tasks/prd-*.md`, `tasks/spec-*.md`, `.goal-workflow/issues/`, and matching `tasks/verification/*.json` when its commit matches the snapshot. If the manifest has no diff and no untracked files, report `no reviewable changes` and stop.
 
 ## Step 2: Independent Two-Axis Review

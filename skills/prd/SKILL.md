@@ -1,6 +1,6 @@
 ---
 name: prd
-description: "Generate an unslopped, falsifiable Product Requirements Document (PRD) via codebase-grounded decision-tree grilling, active domain-model sharpening, experience-first pushback, and an E2E test story. Supports optional --strict mode for EARS syntax and Design-by-Contract. Triggers on: /prd, create a prd, write prd, plan this feature, 写PRD, 需求文档, 需求分析."
+description: "Generate an unslopped, falsifiable Product Requirements Document (PRD) via codebase-grounded decision-tree grilling, active domain-model sharpening, experience-first pushback, and an E2E test story. Supports optional --strict mode for EARS syntax and Design-by-Contract. Supports --lite. Triggers on: /prd, create a prd, write prd, plan this feature, 写PRD, 需求文档, 需求分析."
 user-invocable: true
 ---
 
@@ -14,6 +14,12 @@ Turn a feature idea into an unambiguous, testable PRD saved to `tasks/prd-<featu
 2. **Facts are yours; decisions are the user's:** inspect the codebase (read-only search or a fresh read-only subagent for broad scans) before asking anything. Never quiz the user on facts the repo already answers.
 3. **No silent assumptions:** drive the decision frontier to empty, or visibly tag every skipped default `[Assumption]`.
 4. **Candor over sycophancy:** push back when a request treats a symptom, bloats the core loop, contradicts code or `GLOSSARY.md`, or trades user delight for implementation convenience. Recommending *"No"* or *"cut from v1"* is valid.
+
+## Choose depth
+
+Use `--lite` for a scoped request or select it automatically for one reversible change with clear acceptance and no migration, security or cross-service impact. Inspect the repo first. Write only the goal, boundaries and observable acceptance criteria with stable IDs. Preserve source IDs and flag assumptions. Ask only about blocking decisions. Present and save to `tasks/prd-<feature-name>.md` on confirmation, then stop. Skip the full template and interview.
+
+For other requests follow the standard steps below. `--strict` takes precedence over Lite and requires EARS requirements, contract preconditions, postconditions, invariants and traceable tests.
 
 ## Step 1: Ground and frame (before asking anything)
 
@@ -50,7 +56,7 @@ Format each frontier round (or use structured multi-choice prompts when supporte
 Follow [references/prd-template.md](./references/prd-template.md). Omit sections that do not apply (never pad boilerplate) and keep the PRD under 400 lines (split by sub-feature if larger):
 
 1. **User-perspective framing:** state the Problem Statement and Solution from the user or caller's perspective. Keep brittle source file paths, line numbers, and implementation tasks out of the PRD.
-2. **Exhaustive, falsifiable user stories (`US-001`, `US-002`, ...):** assign stable IDs and acceptance IDs (`AC-US-001-1`, ...) once written and never renumber them during review. cover happy paths, roles and permissions, empty and error states, and edge cases; size each story for one focused session:
+2. **Exhaustive, falsifiable user stories (`US-001`, `US-002`, ...):** assign stable IDs and acceptance IDs (`AC-US-001-1`, ...) once written and never renumber them during review. Cover happy paths, roles and permissions, empty and error states, and edge cases; size each story for one focused session:
    - **Description:** `As a <user>, I want <capability>, so that <benefit>.`
    - **Acceptance criteria (`AC-US-001-1`, ...):** every criterion must fail on the base commit and be observable, testable, or tool-verifiable (reject vague prose like *"works well"*). UI stories MUST include browser verification (`Verify in a browser via the project verify-<app> skill or a headless browser run`).
    - **Mandatory final E2E story (`US-NNN`):** covers the full happy path plus at least one critical failure or edge path end-to-end, independent and repeatable.

@@ -14,7 +14,8 @@
 只依赖 Python 标准库；不联网（Prism.js 走 CDN，在浏览器里加载）。
 """
 import argparse
-import hashlib
+from pathlib import Path
+from review_scope import build_manifest, resolve_base
 import json
 import os
 import re
@@ -59,19 +60,6 @@ def repo_root():
     return root or os.getcwd()
 
 
-def detect_base(root, explicit):
-    """决定 diff 基线。默认与主分支的 merge-base（回退 HEAD）。"""
-    if explicit:
-        return explicit
-    # 找主分支
-    for cand in ("origin/main", "main", "origin/master", "master"):
-        if sh(["git", "rev-parse", "--verify", "--quiet", cand], cwd=root).strip():
-            mb = sh(["git", "merge-base", "HEAD", cand], cwd=root).strip()
-            if mb:
-                return mb
-    return "HEAD"
-
-
 def lang_for(path):
     name = os.path.basename(path).lower()
     if name in ("dockerfile", "makefile"):
@@ -80,34 +68,24 @@ def lang_for(path):
     return LANG_MAP.get(ext, "none")
 
 
-def collect_diff(root, base, pathspecs=None, exclude_dir=None):
-    """收集三部分变更并合并：已提交(base..HEAD) + 已暂存 + 未暂存 + 未跟踪。
-
-    返回统一 diff 文本列表；对未跟踪文件用 --no-index 生成新增 diff。
-    pathspecs：可选 git pathspec 列表，仅限定这些路径。
-    """
-    pathspecs = list(pathspecs or [])
-    diffs = []
-    # 已跟踪：base 到工作区（含已/未暂存），一次 diff 覆盖
-    diffs.append(sh(["git", "diff", "--no-color", "-M", base, "--"] + pathspecs, cwd=root))
-    # 未跟踪文件：逐个 --no-index 生成「全新增」diff（跳过输出目录自身）
-    excl_prefix = None
-    if exclude_dir:
-        rel_out = os.path.relpath(os.path.abspath(exclude_dir), os.path.abspath(root)).replace("\\", "/").strip("/")
-        if rel_out and not rel_out.startswith(".."):
-            excl_prefix = rel_out + "/"
-    untracked = sh(["git", "ls-files", "--others", "--exclude-standard", "--"] + pathspecs, cwd=root)
-    for rel in filter(None, (l.strip() for l in untracked.splitlines())):
-        if excl_prefix and (rel == excl_prefix[:-1] or rel.startswith(excl_prefix)):
-            continue
-        d = sh(["git", "diff", "--no-color", "--no-index", "--", os.devnull, rel], cwd=root)
-        if d:
-            diffs.append(d)
-    return "\n".join(d for d in diffs if d.strip())
-
-
-def diff_digest(text):
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def snapshot(root, base, paths, out, patches=None):
+    specs = list(paths)
+    folder = Path(out).resolve()
+    if folder.is_relative_to(root):
+        for name in ('data.json', 'annotations.json', 'report.html'):
+            specs.append(':(exclude,literal)' + str((folder / name).relative_to(root)))
+    scope = build_manifest(Path(root), base, base, specs, patches)
+    if patches is not None:
+        for item in scope['untracked']:
+            path = item['path']
+            result = subprocess.run(['git', '-c', 'core.quotepath=false', 'diff', '--no-color',
+                                     '--no-ext-diff', '--no-textconv', '--no-index', '--', os.devnull, path],
+                                    cwd=root, capture_output=True)
+            if result.returncode not in (0, 1):
+                raise RuntimeError(result.stderr.decode('utf-8', 'replace'))
+            patches.setdefault('untracked', '')
+            patches['untracked'] += result.stdout.decode('utf-8', 'replace')
+    return scope
 
 
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
@@ -204,12 +182,13 @@ def parse_diff(text):
 
 def cmd_scan(args):
     root = repo_root()
-    base = detect_base(root, args.base)
+    _, base = resolve_base(Path(root), args.base, False)
     out = args.out
     os.makedirs(out, exist_ok=True)
 
-    diff_text = collect_diff(root, base, args.path, exclude_dir=out)
-    files = parse_diff(diff_text)
+    patches = {}
+    scope = snapshot(root, base, args.path, out, patches)
+    files = [dict(f, layer=layer) for layer, patch in patches.items() for f in parse_diff(patch)]
 
     base_short = sh(["git", "rev-parse", "--short", base], cwd=root).strip() or base
     base_sha = sh(["git", "rev-parse", base], cwd=root).strip() or base
@@ -224,13 +203,16 @@ def cmd_scan(args):
         "scope": {
             "baseSha": base_sha,
             "headSha": head_sha,
-            "diffHash": diff_digest(diff_text),
+            "diffHash": scope["diff_sha256"],
+            "snapshotHash": scope["snapshot_hash"],
+            "layers": scope["layer_hashes"],
             "pathspecs": list(args.path),
         },
         "generatedAt": args.now or datetime.now().strftime("%Y-%m-%d %H:%M"),
         "files": [
             {
                 "path": f["path"],
+                "layer": f["layer"],
                 "oldPath": f["old_path"],
                 "status": f["status"],
                 "language": f["language"],
@@ -247,7 +229,7 @@ def cmd_scan(args):
 
     # annotations 骨架：不存在或 --reset 时新建；否则智能合并（保留旧注释、补新文件、去已删文件）
     ann_path = os.path.join(out, "annotations.json")
-    current_paths = [f["path"] for f in data["files"]]
+    current_paths = [(f["layer"], f["path"]) for f in data["files"]]
     current_set = set(current_paths)
     added_paths = []
     removed_paths = []
@@ -256,7 +238,7 @@ def cmd_scan(args):
             "title": data["title"],
             "summary": "",
             "files": [
-                {"path": p, "summary": "", "annotations": []}
+                {"layer": p[0], "path": p[1], "summary": "", "annotations": []}
                 for p in current_paths
             ],
         }
@@ -269,14 +251,14 @@ def cmd_scan(args):
         with open(ann_path, encoding="utf-8") as fp:
             existing = json.load(fp)
         by_path = {
-            f.get("path"): f for f in existing.get("files", []) if f.get("path")
+            (f.get("layer"), f.get("path")): f for f in existing.get("files", []) if f.get("path")
         }
         merged_files = []
         for p in current_paths:
             if p in by_path:
                 merged_files.append(by_path[p])
             else:
-                merged_files.append({"path": p, "summary": "", "annotations": []})
+                merged_files.append({"layer": p[0], "path": p[1], "summary": "", "annotations": []})
                 added_paths.append(p)
         removed_paths = [p for p in by_path if p not in current_set]
         merged = {
@@ -354,9 +336,8 @@ def cmd_render(args):
     root = repo_root()
     scope = data.get("scope") or {}
     if scope.get("baseSha"):
-        current_head = sh(["git", "rev-parse", "HEAD"], cwd=root).strip()
-        current_diff = collect_diff(root, scope["baseSha"], scope.get("pathspecs") or [], exclude_dir=out)
-        if current_head != scope.get("headSha") or diff_digest(current_diff) != scope.get("diffHash"):
+        current = snapshot(root, scope["baseSha"], scope.get("pathspecs") or [], out)
+        if current["snapshot_hash"] != scope.get("snapshotHash"):
             warnings.append(
                 "snapshot changed since scan; rerun `python3 understand.py scan` and review new annotations before rendering"
             )
@@ -369,9 +350,9 @@ def cmd_render(args):
             data["title"] = ann["title"]
         if ann.get("summary"):
             data["summary"] = ann["summary"]
-        by_path = {f.get("path"): f for f in ann.get("files", [])}
+        by_path = {(f.get("layer"), f.get("path")): f for f in ann.get("files", [])}
         for f in data["files"]:
-            a = by_path.get(f["path"])
+            a = by_path.get((f.get("layer"), f["path"]))
             if not a:
                 continue
             f["summary"] = a.get("summary", "")

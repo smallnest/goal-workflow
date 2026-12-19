@@ -375,11 +375,11 @@
     <article class="lang-block" data-lang="zh">
       <section class="hero" data-sec="hero">
         <div class="hero-inner">
-          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 17 SKILLS</div>
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 18 SKILLS</div>
           <h1>5 分钟上手 Goal Workflow
             <span class="accent">一条主链，接住你从 Matt's Skills 与 pstack 带来的日常。</span>
           </h1>
-          <p class="lead">Goal Workflow 把需求深挖、设计取舍、垂直切片、TDD 实现、并发编排、独立评审与规范交付串成 17 个精简技能。仓库契约只写一次，不需要模型路由表，GitHub / 自建 GitLab / 本地任务开箱即用。</p>
+          <p class="lead">Goal Workflow 把需求深挖、设计取舍、垂直切片、TDD 实现、并发编排、独立评审与规范交付串成 18 个精简技能。仓库契约只写一次，不需要模型路由表，GitHub / 自建 GitLab / 本地任务开箱即用。</p>
           <div class="install-box">
             <span class="dollar">$</span>
             <code>npx skills add smallnest/goal-workflow</code>
@@ -391,11 +391,11 @@
             <a class="btn ghost" href="#" data-scroll-sec="migrate">查看 Matt's / pstack 迁移对照 ↓</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>17</b><span>精简技能<br>单文件 ≤160 行</span></div>
+            <div class="stat"><b>18</b><span>精简技能<br>单文件 ≤160 行</span></div>
             <div class="stat"><b>1</b><span>仓库契约<br><code>docs/agents/workflow.md</code></span></div>
             <div class="stat"><b>0</b><span>模型路由表<br>专属 Hook</span></div>
             <div class="stat"><b>3</b><span>Tracker 原生支持<br>GitHub · GitLab · Local</span></div>
-            <div class="stat"><b>9 + 8</b><span>核心交付主链<br>工程配套技能</span></div>
+            <div class="stat"><b>10 + 8</b><span>核心交付主链<br>工程配套技能</span></div>
           </div>
         </div>
       </section>
@@ -405,7 +405,7 @@
         <div class="container">
           <div class="sec-head">
             <h2>60 秒按场景选对路径</h2>
-            <p class="sec-lede">不用背 17 个命令。按任务大小选一条路，复制起手式就能开工。每条路径的收尾都是独立评审门禁。</p>
+            <p class="sec-lede">可用 <code>/goal --plan</code> 选择流程，用 <code>/goal --status</code> 查看进度。按任务大小选一条路，复制起手式就能开工。每条路径的收尾都是独立评审门禁。</p>
           </div>
           <figure class="section-figure">
             <img src="quickstart-paths.webp" width="1672" height="941" alt="60 秒按场景选对路径：单任务直出 /implement-it、多卡片串行 /loop-it、多模块并发 /graph、排障与老仓 /debug-it">
@@ -430,7 +430,7 @@
               <ul class="ticks">
                 <li>禁止内部 mock 与照抄实现逻辑的自证断言；先跑出红灯再写最小实现。</li>
                 <li>实现上下文不许自审放行；无法拉起独立评审就明确报 <code>BLOCKED: independent review</code>。</li>
-                <li><code>/ship-it</code> 自动生成带 Evidence 与 Merge Danger 的 PR，并在合入前默认停下等确认。</li>
+                <li><code>/ship-it --push --pr</code> 推送并创建带 Evidence 与 Merge Danger 的 PR。</li>
               </ul>
               <div class="copy-block">
                 <pre><code>/implement-it 42</code></pre>
@@ -447,7 +447,7 @@
               </div>
               <p>适合有真实依赖边的多张 Issue。<code>/loop-it</code> 按 <code>Blocked by</code> 拓扑序逐单推进，每一单的实现与评审都在全新子 Agent 上下文中完成，每步状态落盘 <code>.loop-state.json</code>，中断后可以恢复。</p>
               <ul class="ticks">
-                <li>默认停在每单已评审的功能分支，不擅自推送；显式 <code>/loop-it --ship</code> 才逐单交付。</li>
+                <li><code>/loop-it</code> 和 <code>/graph</code> 默认停在同一条已评审集成分支。<code>--pr</code> 推送并创建或复用一个 PR/MR，<code>--ship</code> 继续合并。评论、关单和删分支分别授权。</li>
                 <li>实现子 Agent 与评审子 Agent 严格隔离，最多 2 轮修复。</li>
                 <li>同时解析 GitHub 原生 <code>blockedBy</code> 与 <code>Blocked by:</code> / <code>Depends on:</code> 文本边。</li>
               </ul>
@@ -467,7 +467,7 @@
               <p>把任务拆成无环依赖图，按 Kahn 算法分层：同波次节点在各自 <code>git worktree</code> 中并发实现；波次屏障处依次合入同一条集成支路并跑全量测试，不再让 N 个并发子 Agent 各自向 <code>main</code> 提 PR 撞车。全波次结束后统一做一次独立 <code>/review-it</code>。</p>
               <ul class="ticks">
                 <li>实时看板 <code>graph.html</code> 显示每个节点状态；<code>scope_hint</code> 自动识别同文件同逻辑冲突并串行化。</li>
-                <li>子 Agent 上报 <code>NEW_WORK:</code> 可动态重排剩余波次；失败节点自动阻塞下游。</li>
+                <li>子 Agent 上报 <code>new_work</code> 可动态重排剩余波次；失败节点自动阻塞下游。</li>
                 <li>默认停在干净的集成分支 <code>feat/&lt;task-slug&gt;</code>，只有明确要求才交付。</li>
               </ul>
               <div class="copy-block">
@@ -506,7 +506,7 @@
       <section class="section" data-sec="show">
         <div class="container">
           <div class="sec-head">
-            <h2>能力秀：17 个技能怎么打穿一条交付线</h2>
+            <h2>能力秀：18 个技能怎么打穿一条交付线</h2>
             <p class="sec-lede">不是互不相干的提示词碎片，而是共享同一份仓库契约的完整引擎：规划、切片、实现、评审、交付、排障、复盘各有明确落点。</p>
           </div>
           <figure class="section-figure wide">
@@ -603,10 +603,10 @@
 final verdict: <span class="t-ok">CLEAN</span>
 提交：feat/issue-42-export-filter  a1b2c3d  feat: export invoice filter (#42)
 
-<span class="t-prompt">&gt; /ship-it #42</span>
+<span class="t-prompt">&gt; /ship-it --push --pr #42</span>
 PR #128 · Evidence: 前 500 → 后 200 · Merge Danger: Two-way / Isolated
-CI <span class="t-ok">✓</span> → <span class="t-warn">默认暂停等待确认合入…</span>
-<span class="t-dim">确认后 squash merge、回写 Issue 总结并切回默认分支</span></code></pre>
+CI <span class="t-ok">✓</span> → <span class="t-warn">PR 保持打开</span>
+<span class="t-dim">合入、评论和关单分别授权</span></code></pre>
               </div>
             </div>
             <div class="tab-panel" data-panel="zh-t2">
@@ -625,7 +625,7 @@ Wave 1 worktrees 并发实现 → 屏障依次合入 feat/billing-v2
   go test ./... <span class="t-ok">✓</span>
 Wave 2
   <span class="t-ok">✓</span> T3 merged    <span class="t-ok">✓</span> T4 merged
-  <span class="t-blue">NEW_WORK: T5 依赖 T4 → 已重排剩余波次</span>
+  <span class="t-blue">new_work T5 依赖 T4 → 已重排剩余波次</span>
   go test ./... <span class="t-ok">✓</span>
 Wave 3
   <span class="t-ok">✓</span> T5 merged    <span class="t-ok">✓</span> T6 merged
@@ -769,7 +769,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
                   <input class="map-check" type="checkbox" data-item="m-pr" data-weight="1" checked>
                   <span>
                     <span class="map-main"><span class="map-src">pr</span><span class="map-arrow">→</span><span class="map-dst">/ship-it</span><span class="badge full">直接对应</span></span>
-                    <span class="map-note">Summary / Evidence / Merge Danger + 合入 + 回写 Issue 总结。</span>
+                    <span class="map-note">Summary / Evidence / Merge Danger。合入和评论分别授权。</span>
                   </span>
                 </label>
                 <label class="map-row">
@@ -931,7 +931,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           <div class="why-grid">
             <div class="why-card">
               <h4><span class="ic">1</span>少维护</h4>
-              <p>17 个技能、每份 SKILL.md ≤160 行，重型模板与形式化规范下沉到 <code>references/</code> 按需加载；不需要模型路由表、多宿主映射或专属 Hooks，换宿主照样用。</p>
+              <p>18 个技能、每份 SKILL.md ≤160 行，重型模板与形式化规范下沉到 <code>references/</code> 按需加载；不需要模型路由表、多宿主映射或专属 Hooks，换宿主照样用。</p>
             </div>
             <div class="why-card">
               <h4><span class="ic">2</span>少撞车</h4>
@@ -950,11 +950,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <table>
               <thead><tr><th>维度</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
               <tbody>
-                <tr><td>主链完整度</td><td class="gw">9 个核心技能 + 8 个配套，一条链从需求到合入</td><td>原子技能自由拼装，端到端靠个人习惯</td><td>Playbook 编排完整但体量与学习成本高</td></tr>
+                <tr><td>主链完整度</td><td class="gw">10 个核心技能 + 8 个配套，一条链从需求到合入</td><td>原子技能自由拼装，端到端靠个人习惯</td><td>Playbook 编排完整但体量与学习成本高</td></tr>
                 <tr><td>仓库契约</td><td class="gw"><code>docs/agents/workflow.md</code>，原生支持 GitHub / 自建 GitLab / Local</td><td><code>docs/agents/*.md</code>（Tracker、Triage、Domain）</td><td><code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
                 <tr><td>并发执行</td><td class="gw"><code>/graph</code> 波次 worktree → 单条集成支路 → 统一评审</td><td><code>implement-spec</code> worktree 合入集成支路</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> 竞跑</td></tr>
                 <tr><td>评审门禁</td><td class="gw">独立双轴 + <code>--adversarial</code> 实证 + <code>--strict</code> 追溯矩阵</td><td>并行双轴审查，偏重人类把关与 TDD 接缝</td><td>非绕过独立评审 + 多模型 <code>interrogate</code></td></tr>
-                <tr><td>维护税</td><td class="gw">0 模型路由 / 0 专属 Hook / 17 个 ≤160 行文件</td><td>极简纯提示词，几乎无脚本</td><td>70+ 技能、22 Playbook、多套宿主映射与 Hook</td></tr>
+                <tr><td>维护税</td><td class="gw">0 模型路由 / 0 专属 Hook / 18 个 ≤160 行文件</td><td>极简纯提示词，几乎无脚本</td><td>70+ 技能、22 Playbook、多套宿主映射与 Hook</td></tr>
               </tbody>
             </table>
           </div>
@@ -991,7 +991,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <div class="step-card">
               <span class="step-num">STEP 03 · 10 分钟</span>
               <h3>拿一张真实卡片试跑</h3>
-              <p>观察它先定接缝、垂直红→绿、跑全量校验、派独立子 Agent 评审；通过后 <code>/ship-it #N</code> 合入（默认暂停等确认）。随后按口诀切换日常命令，一周内完成主链迁移。</p>
+              <p>观察它先定接缝、垂直红→绿、跑全量校验、派独立子 Agent 评审；通过后 <code>/ship-it --push --pr #N</code> 发起 PR。随后按口诀切换日常命令，一周内完成主链迁移。</p>
               <div class="copy-block">
                 <pre><code>/implement-it 42</code></pre>
                 <button class="copy-btn" type="button"><span class="copy-label">复制</span></button>
@@ -1043,7 +1043,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           </div>
           <footer class="site-footer">
             <div class="container" style="padding:0;">
-              <span>5 分钟够上手；完整 17 技能与可选模式见使用指南。</span>
+              <span>5 分钟够上手；完整 18 技能与可选模式见使用指南。</span>
               <span>
                 <a href="index_cn.html">简体中文完整指南</a>
                 <a href="index_cn.html#comparison">完整对比</a>
@@ -1059,11 +1059,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
     <article class="lang-block" data-lang="en" hidden>
       <section class="hero" data-sec="hero">
         <div class="hero-inner">
-          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 17 SKILLS</div>
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 18 SKILLS</div>
           <h1>Goal Workflow in 5 minutes
             <span class="accent">One delivery spine that carries your daily Matt's Skills and pstack work.</span>
           </h1>
-          <p class="lead">Goal Workflow turns discovery, design tradeoffs, vertical slicing, TDD, parallel execution, independent review, and shipping into 17 lean skills. One repo contract, zero model-routing sheets, and first-class GitHub / self-hosted GitLab / local trackers.</p>
+          <p class="lead">Goal Workflow turns discovery, design tradeoffs, vertical slicing, TDD, parallel execution, independent review, and shipping into 18 lean skills. One repo contract, zero model-routing sheets, and first-class GitHub / self-hosted GitLab / local trackers.</p>
           <div class="install-box">
             <span class="dollar">$</span>
             <code>npx skills add smallnest/goal-workflow</code>
@@ -1075,11 +1075,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <a class="btn ghost" href="#" data-scroll-sec="migrate">See the Matt's / pstack migration map ↓</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>17</b><span>lean skills<br>≤160 lines per SKILL.md</span></div>
+            <div class="stat"><b>18</b><span>lean skills<br>≤160 lines per SKILL.md</span></div>
             <div class="stat"><b>1</b><span>repo contract<br><code>docs/agents/workflow.md</code></span></div>
             <div class="stat"><b>0</b><span>model routing sheets<br>or custom hooks</span></div>
             <div class="stat"><b>3</b><span>native trackers<br>GitHub · GitLab · Local</span></div>
-            <div class="stat"><b>9 + 8</b><span>core delivery spine<br>engineering companions</span></div>
+            <div class="stat"><b>10 + 8</b><span>core delivery spine<br>engineering companions</span></div>
           </div>
         </div>
       </section>
@@ -1088,7 +1088,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
         <div class="container">
           <div class="sec-head">
             <h2>Pick your path in 60 seconds</h2>
-            <p class="sec-lede">No need to memorize 17 commands. Choose a path by task size, copy the starter line, and go. Every path ends at an independent review gate.</p>
+            <p class="sec-lede">Use <code>/goal --plan</code> to choose a workflow or <code>/goal --status</code> to inspect progress. Choose a path by task size, copy the starter line, and go. Every path ends at an independent review gate.</p>
           </div>
           <figure class="section-figure">
             <img src="quickstart-paths.webp" width="1672" height="941" alt="Pick a path by scenario: single task /implement-it, coupled backlog /loop-it, parallel modules /graph, bug or legacy repo /debug-it">
@@ -1113,7 +1113,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
               <ul class="ticks">
                 <li>No internal mocks or tautological assertions that mirror implementation logic; watch the test fail first.</li>
                 <li>Implementers never self-approve; without a fresh review context it reports <code>BLOCKED: independent review</code>.</li>
-                <li><code>/ship-it</code> drafts a PR with Evidence and Merge Danger, then pauses for confirmation by default.</li>
+                <li><code>/ship-it --push --pr</code> pushes and opens a PR with Evidence and Merge Danger.</li>
               </ul>
               <div class="copy-block">
                 <pre><code>/implement-it 42</code></pre>
@@ -1130,7 +1130,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
               </div>
               <p>For multiple Issues with real blocking edges. <code>/loop-it</code> walks them in <code>Blocked by</code> topological order; every issue gets a fresh implementer subagent and a separate fresh reviewer subagent, and every transition is checkpointed to <code>.loop-state.json</code> for crash recovery.</p>
               <ul class="ticks">
-                <li>Stops at a reviewed commit on each feature branch by default; opt into shipping with <code>/loop-it --ship</code>.</li>
+                <li>Both <code>/loop-it</code> and <code>/graph</code> stop on one reviewed integration branch. <code>--pr</code> pushes and creates or reuses one PR/MR. <code>--ship</code> also merges. Comments, closure and deletion need separate permission.</li>
                 <li>Implementer and reviewer contexts are strictly isolated, with at most 2 fix rounds.</li>
                 <li>Parses both native GitHub <code>blockedBy</code> links and <code>Blocked by:</code> / <code>Depends on:</code> text edges.</li>
               </ul>
@@ -1150,7 +1150,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
               <p>Turns the task into a DAG and layers it with Kahn's algorithm: independent nodes build concurrently in isolated <code>git worktree</code> checkouts, then merge sequentially into <strong>one shared integration branch</strong> at each wave barrier with full tests. No more N parallel subagents racing PRs into <code>main</code>. One unified independent <code>/review-it</code> runs after the last wave.</p>
               <ul class="ticks">
                 <li>Live <code>graph.html</code> board; <code>scope_hint</code> collisions add soft edges to serialize risky fan-out.</li>
-                <li>Subagents can report <code>NEW_WORK:</code> for dynamic re-planning; failed nodes block dependents automatically.</li>
+                <li>Subagents can report <code>new_work</code> for dynamic re-planning; failed nodes block dependents automatically.</li>
                 <li>Leaves a clean <code>feat/&lt;task-slug&gt;</code> integration branch ready unless you explicitly ask to ship.</li>
               </ul>
               <div class="copy-block">
@@ -1188,7 +1188,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
       <section class="section" data-sec="show">
         <div class="container">
           <div class="sec-head">
-            <h2>Capability tour: how 17 skills cover one delivery line</h2>
+            <h2>Capability tour: how 18 skills cover one delivery line</h2>
             <p class="sec-lede">Not disconnected prompt fragments — one engine sharing a single repo contract, with a clear home for planning, slicing, implementation, review, shipping, debugging, and retrospection.</p>
           </div>
           <figure class="section-figure wide">
@@ -1285,10 +1285,10 @@ Independent review (fresh subagent):
 final verdict: <span class="t-ok">CLEAN</span>
 Committed: feat/issue-42-export-filter  a1b2c3d  feat: export invoice filter (#42)
 
-<span class="t-prompt">&gt; /ship-it #42</span>
+<span class="t-prompt">&gt; /ship-it --push --pr #42</span>
 PR #128 · Evidence: 500 before → 200 after · Merge Danger: Two-way / Isolated
-CI <span class="t-ok">✓</span> → <span class="t-warn">paused for merge confirmation by default…</span>
-<span class="t-dim">Then squash merge, post Issue summary, return to default branch</span></code></pre>
+CI <span class="t-ok">✓</span> → <span class="t-warn">PR remains open</span>
+<span class="t-dim">Authorize merge, comment and closure separately</span></code></pre>
               </div>
             </div>
             <div class="tab-panel" data-panel="en-t2">
@@ -1307,7 +1307,7 @@ Wave 1 worktrees build concurrently → barrier merge into feat/billing-v2
   go test ./... <span class="t-ok">✓</span>
 Wave 2
   <span class="t-ok">✓</span> T3 merged    <span class="t-ok">✓</span> T4 merged
-  <span class="t-blue">NEW_WORK: T5 depends on T4 → remaining waves re-layered</span>
+  <span class="t-blue">new_work T5 depends on T4 → remaining waves re-layered</span>
   go test ./... <span class="t-ok">✓</span>
 Wave 3
   <span class="t-ok">✓</span> T5 merged    <span class="t-ok">✓</span> T6 merged
@@ -1450,7 +1450,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
                   <input class="map-check" type="checkbox" data-item="m-pr" data-weight="1" checked>
                   <span>
                     <span class="map-main"><span class="map-src">pr</span><span class="map-arrow">→</span><span class="map-dst">/ship-it</span><span class="badge full">Direct</span></span>
-                    <span class="map-note">Summary / Evidence / Merge Danger + merge + Issue summary writeback.</span>
+                    <span class="map-note">Summary / Evidence / Merge Danger. Merge and comment require separate permission.</span>
                   </span>
                 </label>
                 <label class="map-row">
@@ -1611,7 +1611,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           <div class="why-grid">
             <div class="why-card">
               <h4><span class="ic">1</span>Less maintenance</h4>
-              <p>17 skills, every SKILL.md ≤160 lines, with heavy templates and formal specs disclosed into <code>references/</code> on demand. No model-routing sheets, host conversion tables, or custom hooks — works across hosts.</p>
+              <p>18 skills, every SKILL.md ≤160 lines, with heavy templates and formal specs disclosed into <code>references/</code> on demand. No model-routing sheets, host conversion tables, or custom hooks — works across hosts.</p>
             </div>
             <div class="why-card">
               <h4><span class="ic">2</span>Fewer races</h4>
@@ -1630,11 +1630,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <table>
               <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
               <tbody>
-                <tr><td>End-to-end spine</td><td class="gw">9 core + 8 companion skills on one chain from idea to merge</td><td>Atomic skills composed by personal habit</td><td>Complete playbooks, heavier footprint and ramp-up</td></tr>
+                <tr><td>End-to-end spine</td><td class="gw">10 core + 8 companion skills on one chain from idea to merge</td><td>Atomic skills composed by personal habit</td><td>Complete playbooks, heavier footprint and ramp-up</td></tr>
                 <tr><td>Repo contract</td><td class="gw"><code>docs/agents/workflow.md</code> with GitHub / self-hosted GitLab / Local support</td><td><code>docs/agents/*.md</code> (tracker, triage, domain)</td><td><code>pstack-models.md</code> for per-role models and effort</td></tr>
                 <tr><td>Parallel execution</td><td class="gw"><code>/graph</code> wave worktrees → single integration branch → unified review</td><td><code>implement-spec</code> worktrees into an integration branch</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> bakeoffs</td></tr>
                 <tr><td>Review gate</td><td class="gw">Independent Two-Axis + <code>--adversarial</code> proof + <code>--strict</code> traceability</td><td>Parallel Two-Axis leaning on human judgment and TDD seams</td><td>Non-bypassable independent review + multi-model <code>interrogate</code></td></tr>
-                <tr><td>Maintenance tax</td><td class="gw">0 model routing / 0 custom hooks / 17 files ≤160 lines</td><td>Lean pure-prompt skills, almost no scripts</td><td>70+ skills, 22 playbooks, host maps and hooks</td></tr>
+                <tr><td>Maintenance tax</td><td class="gw">0 model routing / 0 custom hooks / 18 files ≤160 lines</td><td>Lean pure-prompt skills, almost no scripts</td><td>70+ skills, 22 playbooks, host maps and hooks</td></tr>
               </tbody>
             </table>
           </div>
@@ -1670,7 +1670,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <div class="step-card">
               <span class="step-num">STEP 03 · 10 MIN</span>
               <h3>Trial-run one real ticket</h3>
-              <p>Watch it settle the seam, go red→green vertically, run full checks, and dispatch an independent reviewer subagent; then merge via <code>/ship-it #N</code> (confirmation gate by default). Swap daily commands with the cheat sheet and finish migrating the main chain within a week.</p>
+              <p>Watch it settle the seam, go red→green vertically, run full checks, and dispatch an independent reviewer subagent; then open a PR via <code>/ship-it --push --pr #N</code>. Swap daily commands with the cheat sheet and finish migrating the main chain within a week.</p>
               <div class="copy-block">
                 <pre><code>/implement-it 42</code></pre>
                 <button class="copy-btn" type="button"><span class="copy-label">Copy</span></button>
@@ -1721,7 +1721,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           </div>
           <footer class="site-footer">
             <div class="container" style="padding:0;">
-              <span>Five minutes to get going; see the guide for all 17 skills and optional modes.</span>
+              <span>Five minutes to get going; see the guide for all 18 skills and optional modes.</span>
               <span>
                 <a href="index_en.html">Full English guide</a>
                 <a href="index_en.html#comparison">Full comparison</a>

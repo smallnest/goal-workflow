@@ -255,7 +255,7 @@
   document.getElementById("summary").textContent = DATA.summary || "";
   var totAdd = 0, totDel = 0;
   DATA.files.forEach(function (f) { totAdd += f.additions || 0; totDel += f.deletions || 0; });
-  document.getElementById("c-files").textContent = DATA.files.length + " 个文件";
+  document.getElementById("c-files").textContent = DATA.files.length + " 个分层条目";
   document.getElementById("c-add").textContent = "+" + totAdd;
   document.getElementById("c-del").textContent = "−" + totDel;
 
@@ -301,7 +301,7 @@
       var label = document.createElement("div");
       label.className = "label";
       var stat = '<span class="filestat"><span class="a">+' + (fo.file.additions||0) + '</span> <span class="d">−' + (fo.file.deletions||0) + '</span></span>';
-      label.innerHTML = '<span class="caret" style="visibility:hidden">▾</span><span class="ic">📄</span><span class="name">' + esc(fo.name) + '</span>';
+      label.innerHTML = '<span class="caret" style="visibility:hidden">▾</span><span class="ic">📄</span><span class="name">' + esc(fo.file.layer + ' · ' + fo.name) + '</span>';
       label.appendChild(statBadge(fo.file));
       label.insertAdjacentHTML("beforeend", stat);
       label.addEventListener("click", function () { selectFile(fo.idx); });
@@ -333,7 +333,7 @@
     var name = parts.pop();
     var dir = parts.length ? parts.join("/") + "/" : "";
     filebar.innerHTML = '<span class="status-pill ' + f.status + '">' + statusText(f.status) + '</span>' +
-      '<span class="path"><span class="dir">' + esc(dir) + '</span>' + esc(name) + '</span>' +
+      '<span class="path"><span class="dir">' + esc(f.layer + ' · ' + dir) + '</span>' + esc(name) + '</span>' +
       '<span class="filestat"><span class="a">+' + (f.additions||0) + '</span> <span class="d">−' + (f.deletions||0) + '</span></span>';
   }
 

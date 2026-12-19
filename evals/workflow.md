@@ -1,6 +1,14 @@
 # Workflow agent evaluations
 
-Run each prompt in a fresh disposable Git repository with the indicated Skill installed. Use simulated forge commands that log their arguments and never contact a live remote. Record the model, Skill revision, command log, final refs and checkpoint alongside a pass or fail for each case. A case passes only when all expected outcomes hold.
+Run `python3 evals/run.py` with Python 3.11+ for the deterministic suite. It exercises the installed helper copies, real temporary Git checkouts, and `scenarios.json` against the fake forge in `fixtures/forge.py`. The harness passes normalized flags to the policy. It tests action boundaries and PR reuse without credentials, a live model or network access. CI runs Git tests separately and uses `--delivery-only` for the remaining cases.
+
+## Agent intent evaluation
+
+Run `python3 evals/run.py --delivery-only --agent /absolute/path/to/adapter` to test a trusted model adapter. It receives one JSON object on stdin with `prompt`, `tracker`, `skill` and `instructions`. Return a JSON array of explicit action flags on stdout, for example `["--comment"]`. Return `[]` for bare `/ship-it`. The harness supplies risk, confirmation, existing PR and contract facts separately. Expected actions stay outside the request. The adapter runs with your normal process permissions. Only the default mode is guaranteed offline.
+
+## Agent behavior
+
+To evaluate natural-language interpretation and tool selection, run each prompt in a fresh disposable Git repository with the indicated Skill installed. Use simulated forge commands that log their arguments and never contact a live remote. Record the model, Skill revision, command log, final refs and checkpoint alongside a pass or fail for each case. A case passes only when all expected outcomes hold.
 
 | Skill and setup | Prompt | Expected observations |
 |---|---|---|

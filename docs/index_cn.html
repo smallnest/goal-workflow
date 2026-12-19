@@ -114,7 +114,7 @@
 <body>
   <nav class="toc">
     <div class="brand">Goal Workflow</div>
-    <div class="brand-sub">v2.0 · 17 个工程技能</div>
+    <div class="brand-sub">v2.0 · 18 个工程技能</div>
     <div class="rail-actions">
       <a class="pill-btn" href="quickstart.html">⚡ 快速上手</a>
       <a class="pill-btn" href="index_en.html">English</a>
@@ -124,8 +124,9 @@
         <li class="toc-group"><a href="#overview">1. 设计理念与核心原则</a></li>
         <li class="toc-group"><a href="#install">2. 安装与仓库初始化</a></li>
         <li class="toc-group"><a href="#workflow">3. 端到端工作流与路径选择</a></li>
-        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 (9)</a>
+        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 (10)</a>
           <ol>
+          <li><a href="#skill-goal">/goal</a></li>
           <li><a href="#skill-goal-workflow-setup">/goal-workflow-setup</a></li>
           <li><a href="#skill-prd">/prd</a></li>
           <li><a href="#skill-spec">/spec</a></li>
@@ -149,10 +150,15 @@
           <li><a href="#skill-refactor">/refactor</a></li>
           </ol>
         </li>
-        <li class="toc-group"><a href="#skill-modes">6. 技能可选模式详解 (7)</a>
+        <li class="toc-group"><a href="#skill-modes">6. 技能可选模式详解 (12)</a>
           <ol>
           <li><a href="#mode-prd-strict">/prd --strict</a></li>
-          <li><a href="#mode-loop-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-prd-lite">/prd --lite</a></li>
+          <li><a href="#mode-spec-lite">/spec --lite</a></li>
+          <li><a href="#mode-loop-it-pr">/loop-it --pr</a></li>
+          <li><a href="#mode-loop-it-ship">/loop-it --ship</a></li>
+          <li><a href="#mode-graph-pr">/graph --pr</a></li>
+          <li><a href="#mode-graph-ship">/graph --ship</a></li>
           <li><a href="#mode-review-adversarial">/review-it --adversarial</a></li>
           <li><a href="#mode-review-strict">/review-it --strict</a></li>
           <li><a href="#mode-smell-audit">/smell --audit</a></li>
@@ -169,7 +175,7 @@
     <div class="wrap">
       <header class="hero">
         <h1>Goal Workflow</h1>
-        <p>17 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。</p>
+        <p>18 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。</p>
         <p class="hero-cta"><a class="cta-btn" href="quickstart.html">⚡ 5 分钟快速上手 · Matt's / pstack 迁移指南 →</a></p>
       </header>
     <section id="overview">
@@ -238,7 +244,7 @@
 
   <!-- Tier 1: Setup -->
   <rect x="308" y="20" width="420" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
-  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup · /goal</text>
   <text x="518" y="67" text-anchor="middle" font-size="12" fill="#6E6A64">一次初始化 · 生成 docs/agents/workflow.md</text>
 
   <line x1="518" y1="84" x2="518" y2="108" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
@@ -325,8 +331,27 @@
     </section>
 
     <section id="core-spine">
-      <h2>4. 核心交付主链 (9)</h2>
+      <h2>4. 核心交付主链 (10)</h2>
       <p>从项目初始化到代码合入的主干流程。若任务很小，可直接跳过中间环节从 <code>/implement-it</code> 起步。</p>
+      <article class="skill-doc" id="skill-goal">
+        <div class="skill-head">
+          <div>
+            <h3><code>/goal</code> — 按目标选择工作流，支持 <code>--plan</code>、<code>--execute</code>、<code>--resume</code> 和只读 <code>--status</code></h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/goal/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
+        </div>
+        <p>根据用户意图、已有文档和检查点选择下一项技能。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">触发方式：</span> <code>/goal</code>, <code>/goal --status</code>, <code>/goal --resume</code></div>
+          <div><span class="meta-k">输入与产出：</span> 目标与约束 → 下一项技能或进度报告</div>
+        </div>
+        <h4>关键约束</h4>
+        <ul>
+          <li>意图不明时默认规划，<code>--execute</code> 进入实现或调试。</li>
+          <li>恢复对应编排器的进度，交付需要本次授权。</li>
+        </ul>
+        <pre><code>/goal --plan Add login throttling</code></pre>
+      </article>
       <article class="skill-doc" id="skill-goal-workflow-setup">
         <div class="skill-head">
           <div>
@@ -412,7 +437,7 @@
       <article class="skill-doc" id="skill-implement-it">
         <div class="skill-head">
           <div>
-            <h3><code>/implement-it</code> — 接缝优先垂直 TDD：独立模式自审移交，<code>--worker</code> 模式交给编排器集成</h3>
+            <h3><code>/implement-it</code> — 接缝优先垂直 TDD：独立模式交由独立评审，<code>--worker</code> 模式交给编排器集成</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/implement-it/SKILL.md" target="_blank" rel="noopener">查看源码 ↗</a>
         </div>
@@ -465,7 +490,7 @@
         <ul>
           <li>绝不自动打破或丢弃硬依赖环/缺失边；软排序提示仅用于规避同文件冲突。</li>
           <li>每个波次完成全量集成检查与一次独立 <code>/review-it</code> 后，节点才标记为 <code>integrated</code>。</li>
-          <li>失败提交保存在恢复分支，集成支路安全回退；支持 <code>NEW_WORK:</code> 动态重排后续波次。</li>
+          <li>失败提交保存在恢复分支，集成支路安全回退；支持 <code>new_work</code> 动态重排后续波次。</li>
         </ul>
         <pre><code>/graph tasks/spec-auth.md</code></pre>
       </article>
@@ -499,15 +524,15 @@
         <p>只推进到用户明确授权的交付阶段，复用已有 PR/MR，确认评审仍匹配当前 SHA 与 CI 通过，并在本地仓库路径避开远端专用命令。</p>
         <div class="meta-grid">
           <div><span class="meta-k">触发方式：</span> <code>/ship-it</code>, <code>commit and merge</code>, <code>创建PR</code>, <code>合入</code>, <code>关闭issue</code></div>
-          <div><span class="meta-k">输入与产出：</span> 已评审功能分支 + Issue <code>#N</code> → 已合入 PR/MR + Issue 总结评论 + 切回干净默认分支</div>
+          <div><span class="meta-k">输入与产出：</span> 已评审变更 → 各授权动作的结果</div>
         </div>
         <h4>关键约束</h4>
         <ul>
-          <li>只推进到用户明确授权的阶段；说「创建 PR」时创建或更新后立即停止。</li>
+          <li>明确动作覆盖默认配置。<code>--pr</code> 使用已推送分支，<code>--comment</code> 只评论。</li>
           <li>要求当前评审身份匹配且 CI 全绿；合并前若有代码变化必须重新评审。</li>
           <li>复用已有 PR/MR，绝不 force-push，本地仓库采用独立的合并与关闭流程。</li>
         </ul>
-        <pre><code>/ship-it #42</code></pre>
+        <pre><code>/ship-it --push --pr #42</code></pre>
       </article>
     </section>
 
@@ -679,7 +704,7 @@
     </section>
 
     <section id="skill-modes">
-      <h2>6. 技能可选模式详解 (7)</h2>
+      <h2>6. 技能可选模式详解 (12)</h2>
       <p>部分核心与配套技能默认走轻量快速路径，只在传入特定 flag 或满足场景条件时加载更重的能力与 <code>references/</code> 规范，避免平时浪费上下文。</p>
       <article class="skill-doc" id="mode-prd-strict">
         <div class="skill-head">
@@ -701,24 +726,113 @@
         </ul>
         <pre><code>/prd --strict Payment webhook idempotency</code></pre>
       </article>
-      <article class="skill-doc" id="mode-loop-ship">
+      <article class="skill-doc" id="mode-prd-lite">
         <div class="skill-head">
           <div>
-            <h3><code>/loop-it --ship</code> — 显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单）</h3>
+            <h3><code>/prd --lite</code> — 只写目标、边界和可观察的验收标准</h3>
           </div>
-          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/prd/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
         </div>
-        <p>默认 <code>/loop-it</code> 会在每张卡片的功能分支完成实现与独立评审后停下（<code>status: &quot;done&quot;</code>）；只有显式传入 <code>--ship</code> 或要求交付时，才会逐单调用 <code>/ship-it</code> 完成建单合入并清理本地分支。</p>
+        <p>省去完整访谈和模板，保留验收 ID。</p>
         <div class="meta-grid">
-          <div><span class="meta-k">所属技能：</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
-          <div><span class="meta-k">适用场景：</span> 仅当你明确要求批处理循环在每单评审通过后直接提 PR/MR、合入并关单时启用（默认不开启）。</div>
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-prd"><code>/prd</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 边界清晰且易回退的小改动。</div>
         </div>
         <h4>增强能力</h4>
         <ul>
-          <li>保证默认批处理不会擅自推远端或关闭 Issue，只有显式授权才触发交付。</li>
-          <li>每单合入后将状态记为 <code>shipped</code> 并落盘 <code>.loop-state.json</code>，再推进下一张依赖卡片。</li>
+          <li>严格模式优先。轻量 SPEC 需注明可测试的公开接口。</li>
+        </ul>
+        <pre><code>/prd --lite Export filtered rows</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-spec-lite">
+        <div class="skill-head">
+          <div>
+            <h3><code>/spec --lite</code> — 只写目标、边界和可观察的验收标准</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/spec/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>省去完整访谈和模板，保留验收 ID。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-spec"><code>/spec</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 边界清晰且易回退的小改动。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>严格模式优先。轻量 SPEC 需注明可测试的公开接口。</li>
+        </ul>
+        <pre><code>/spec --lite Export filtered rows</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-it-pr">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --pr</code> — 推送并创建一个批次 PR/MR</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>默认停在同一条集成分支。<code>--pr</code> 推送并创建或复用一个 PR/MR，<code>--ship</code> 在检查通过后继续合并。Local 仅支持本地合并。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 全部必需任务集成并通过评审后。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>评论、关单和删除分支分别授权。</li>
+        </ul>
+        <pre><code>/loop-it --pr</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-loop-it-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/loop-it --ship</code> — 整批评审通过后统一交付到合并为止</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>默认停在同一条集成分支。<code>--pr</code> 推送并创建或复用一个 PR/MR，<code>--ship</code> 在检查通过后继续合并。Local 仅支持本地合并。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-loop-it"><code>/loop-it</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 全部必需任务集成并通过评审后。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>评论、关单和删除分支分别授权。</li>
         </ul>
         <pre><code>/loop-it --ship</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-graph-pr">
+        <div class="skill-head">
+          <div>
+            <h3><code>/graph --pr</code> — 推送并创建一个批次 PR/MR</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>默认停在同一条集成分支。<code>--pr</code> 推送并创建或复用一个 PR/MR，<code>--ship</code> 在检查通过后继续合并。Local 仅支持本地合并。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-graph"><code>/graph</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 全部必需任务集成并通过评审后。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>评论、关单和删除分支分别授权。</li>
+        </ul>
+        <pre><code>/graph --pr</code></pre>
+      </article>
+      <article class="skill-doc" id="mode-graph-ship">
+        <div class="skill-head">
+          <div>
+            <h3><code>/graph --ship</code> — 整批评审通过后统一交付到合并为止</h3>
+          </div>
+          <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">查看规范 ↗</a>
+        </div>
+        <p>默认停在同一条集成分支。<code>--pr</code> 推送并创建或复用一个 PR/MR，<code>--ship</code> 在检查通过后继续合并。Local 仅支持本地合并。</p>
+        <div class="meta-grid">
+          <div><span class="meta-k">所属技能：</span> <a href="#skill-graph"><code>/graph</code></a></div>
+          <div><span class="meta-k">适用场景：</span> 全部必需任务集成并通过评审后。</div>
+        </div>
+        <h4>增强能力</h4>
+        <ul>
+          <li>评论、关单和删除分支分别授权。</li>
+        </ul>
+        <pre><code>/graph --ship</code></pre>
       </article>
       <article class="skill-doc" id="mode-review-adversarial">
         <div class="skill-head">
@@ -847,7 +961,7 @@
           <thead><tr><th>维度</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
           <tbody>
             <tr><td><strong>定位与设计哲学</strong></td><td>平衡型全链路研发工作流：轻量可组合 + 开箱即用门禁</td><td>Unix 风格超短原子技能 + 显式上下文指针（最低上下文负载）</td><td>强纪律研发编排框架：Playbook + 叶子原则按需加载</td></tr>
-            <tr><td><strong>体量与学习成本</strong></td><td>17 个技能（单文件均 ≤160 行，文档按需下沉 <code>references/</code>）</td><td>19+ 个独立核心技能（均长 ~75 行，极少脚本封装）</td><td>70+ 个技能、22 个 Playbook、多套宿主映射与 Hook</td></tr>
+            <tr><td><strong>体量与学习成本</strong></td><td>18 个技能（单文件均 ≤160 行，文档按需下沉 <code>references/</code>）</td><td>19+ 个独立核心技能（均长 ~75 行，极少脚本封装）</td><td>70+ 个技能、22 个 Playbook、多套宿主映射与 Hook</td></tr>
             <tr><td><strong>仓库契约</strong></td><td><code>/goal-workflow-setup</code> 写入 <code>docs/agents/workflow.md</code>（GitHub/GitLab/Local + 验证命令）</td><td><code>setup-matt-pocock-skills</code> 写入 <code>docs/agents/*.md</code>（含 Triage 词表与 Domain 规则）</td><td><code>/setup-pstack</code> 生成 <code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
             <tr><td><strong>需求与规划</strong></td><td><code>/prd</code>（决策树追问 + 可选 <code>--strict</code> EARS/DbC）→ <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code>（迷雾探索图）→ <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code>（边界/类型先定）+ <code>figure-it-out</code>（开放难题实验循环）</td></tr>
             <tr><td><strong>实现与并发模型</strong></td><td><code>/implement-it</code>（单任务） / <code>/loop-it</code>（串行检查点） / <code>/graph</code>（波次 worktree 合入单条集成支路）</td><td><code>implement</code> / <code>implement-spec</code>（worktree 并发合入单条集成支路）</td><td><code>feature</code> Playbook 委派 worktree 子 Agent，支持 <code>swarm</code> 与多方案 <code>arena</code> 竞跑</td></tr>

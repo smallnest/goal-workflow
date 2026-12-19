@@ -21,6 +21,7 @@
     "refactor"
   ],
   "skills": [
+    "./skills/goal",
     "./skills/goal-workflow-setup",
     "./skills/prd",
     "./skills/spec",

@@ -1,12 +1,18 @@
 ---
 name: spec
-description: "Turn a PRD or conversation into a concise, unslopped technical SPEC and design decision doc covering architecture, data shapes, API contracts, public test seams, rejected alternatives, and compatibility costs. Triggers on: /spec, prd-to-spec, to-design, to-spec, technical spec, design doc, 设计文档, 技术方案, 规格说明."
+description: "Turn a PRD or conversation into a concise, unslopped technical SPEC and design decision doc covering architecture, data shapes, API contracts, public test seams, rejected alternatives, and compatibility costs. Supports --lite. Triggers on: /spec, prd-to-spec, to-design, to-spec, technical spec, design doc, 设计文档, 技术方案, 规格说明."
 user-invocable: true
 ---
 
 # spec: Technical Specification and Design Rationale
 
 Bridge the PRD (*what*) and implementation (*how*) with one crisp, concrete artifact covering data shapes, contracts, public test seams, and real architectural trade-offs.
+
+## Choose depth
+
+Use `--lite` for a scoped request or select it automatically for one reversible change with clear acceptance and no migration, security or cross-service impact. Inspect the repo first. Write only the goal, boundaries and observable acceptance criteria with stable IDs. Include the affected interface and one public test seam in the boundary. Preserve source IDs and flag assumptions. Ask only about blocking decisions. Present and save to `tasks/spec-<feature-name>.md` on confirmation, then stop. Skip the full template and interview.
+
+For other requests follow the standard steps below. `--strict` takes precedence over Lite and requires EARS requirements, contract preconditions, postconditions, invariants and traceable tests.
 
 ## Step 1: Ground in reality
 

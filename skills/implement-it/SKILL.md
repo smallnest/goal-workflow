@@ -44,16 +44,12 @@ Run the checks appropriate to the mode and capture exact commands, exit codes, a
 1. Ensure only files belonging to this Issue are changed. Commit them on the scoped branch with a message referencing the Issue; do not push, create a PR/MR, merge, or ship from this skill.
 2. Record the commit SHA and verify `git status --porcelain=v1` is clean.
 3. **Worker mode (`--worker`):** stop here. Do not invoke an independent reviewer; the orchestrator owns review and integration. Return:
-   ```text
-   RESULT: PASS | FAIL
-   BRANCH: <branch>
-   HEAD: <sha>
-   CHANGED: <scoped files>
-   CHECKS: <commands + exit codes + concise output>
-   BASELINE_FAILURES: <none or list>
-   NEW_WORK: <none or new blocker/follow-up nodes>
-   BLOCKER: <none or exact reason>
+   ```json
+   {"version":1,"result":"PASS","branch":"feat/login","head_sha":"<full SHA>",
+    "changed":["login.py"],"checks":[{"command":"pytest","exit_code":0,"observed":"3 passed"}],
+    "baseline_failures":[],"new_work":[],"blocker":null}
    ```
+   Use string lists for paths, baseline failures and follow-up work. Include every command from the assignment and use `git diff --no-renames --name-only <base> HEAD` for paths. Save the record outside the checkout. Validate PASS from the assigned worktree with `python3 "$SKILL_DIR/scripts/handoff.py" <record> --branch <assigned> --base <full-base-sha> --require '<command>'` for all required commands (repeat `--require`). Return `FAIL` with a concrete blocker on error. Preserve failed work.
 4. **Standalone mode:** invoke `/review-it` in a fresh review context on the committed branch diff against its base. You must not self-approve. If subagent dispatch is unavailable, report `BLOCKED: independent review` and leave the commit for human/separate review.
    - Apply accepted findings in a fresh implementation context (or a new pass after clearing the prior review context), commit, re-run affected checks, and re-review. Stop after `review.max_rounds` and report remaining blockers.
    - Only report completion when the independent review is `CLEAN` for the current HEAD and all configured checks are green. Never push or ship unless `/ship-it` is requested separately.

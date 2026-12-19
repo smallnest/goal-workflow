@@ -14,6 +14,10 @@ Outputs from `verify-<app>` feed directly into `/implement-it`, `/review-it`, `/
 
 ---
 
+## Verification records
+
+Before citing a passing record, run `python3 "$SKILL_DIR/scripts/evidence.py" <record.json> --require <id>` from the tested repository root (`SKILL_DIR` is this skill directory). Repeat `--require` for each expected check from the contract and acceptance criteria. Reject nonzero exits. Report failed or missing observations as unverified and rerun checks when possible. A valid record cannot replace independent review.
+
 ## Target Skill Directory (Cross-Agent)
 
 Detect where the repository stores project-local skills:

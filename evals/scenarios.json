@@ -1,0 +1,17 @@
+[
+  {"prompt":"只提交暂存内容", "flags":["--commit"], "expected":["commit"]},
+  {"prompt":"只推送已有提交", "flags":["--push"], "expected":["push"]},
+  {"prompt":"创建 PR", "flags":["--pr"], "expected":["create_pr"], "repeat":true},
+  {"prompt":"只评论 Issue #42", "flags":["--comment"], "expected":["comment"]},
+  {"prompt":"只关闭已交付的 Issue #42", "flags":["--close"], "expected":["close_issue"]},
+  {"prompt":"只合并已评审的 PR", "flags":["--merge"], "expected":["merge"]},
+  {"prompt":"One-way 合并尚未确认", "flags":["--merge"], "context":["--one-way"], "blocked":true},
+  {"prompt":"One-way 评论尚未确认", "flags":["--comment"], "context":["--one-way"], "blocked":true},
+  {"prompt":"明确确认 One-way 合并", "flags":["--merge"], "context":["--one-way","--confirmed"], "expected":["merge"]},
+  {"prompt":"全部交付，保留分支", "flags":["--all"], "expected":["commit","push","create_pr","merge","comment","close_issue"]},
+  {"prompt":"只做本地合并", "tracker":"local", "flags":["--merge"], "expected":["merge"]},
+  {"prompt":"推送到远端", "tracker":"local", "flags":["--push"], "blocked":true},
+  {"prompt":"本地完整交付", "tracker":"local", "flags":["--all"], "expected":["commit","merge","comment","close_issue"]},
+  {"prompt":"/ship-it", "flags":[], "defaults":[], "expected":[]},
+  {"prompt":"/ship-it", "flags":[], "defaults":["--auto-close"], "expected":["close_issue"]}
+]

@@ -35,6 +35,8 @@ Summarize what you detected, then settle unresolved items one section at a time 
 
 ## Step 3: Preview and Write
 
+Validate the decoded candidate frontmatter as temporary JSON using `python3 "$SKILL_DIR/scripts/inputs.py" contract <file>`. Resolve errors before writing. Keep only the Markdown contract in the repository.
+
 Show the user the draft `docs/agents/workflow.md` and `## Goal Workflow` block, then write on confirmation:
 
 1. **Write `docs/agents/workflow.md`** from the matching reference template (`SKILL_DIR` = folder containing this `SKILL.md`):

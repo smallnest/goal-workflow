@@ -19,10 +19,10 @@
     <ellipse cx="90" cy="640" rx="240" ry="190" fill="url(#blob-sage)"/>
   </g>
   <rect x="0.5" y="0.5" width="1199" height="719" rx="24" fill="none" stroke="#ECE6DE"/>
-  <text x="36" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A948B">GOAL WORKFLOW · v2.0 PIPELINE</text>
+  <text x="36" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A948B">GOAL WORKFLOW · v2.0 PIPELINE · /goal</text>
   <rect x="1002" y="18" width="164" height="24" rx="12" fill="#F3F1EA" stroke="#E4DED5"/>
   <circle cx="1017" cy="30" r="3" fill="#D97757"/>
-  <text x="1027" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#6E6A64">9 核心主链 · 8 配套</text>
+  <text x="1027" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11" font-weight="600" fill="#6E6A64">10 核心主链 · 8 配套</text>
   <line x1="99" y1="106" x2="99" y2="637" stroke="#E4DED5" stroke-width="1.5" stroke-dasharray="3 6"/>
   <g filter="url(#card-shadow)"><rect x="376" y="64" width="592" height="84" rx="14" fill="url(#g-setup)" stroke="#D97757" stroke-width="1.8"/></g>
   <circle cx="422" cy="106.0" r="21" fill="#F7DDCC"/>

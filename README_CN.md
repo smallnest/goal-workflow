@@ -40,11 +40,12 @@ npx skills add smallnest/goal-workflow
 
 | 命令 | 说明 |
 |------|------|
+| [`/goal`](./skills/goal/SKILL.md) | 按目标选择工作流，支持 `--plan`、`--execute`、`--resume` 和只读 `--status` |
 | [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | 版本化、可增量更新的仓库契约：平台、校验命令、执行与交付策略 |
 | [`/prd`](./skills/prd/SKILL.md) | 仓库取证 + 决策树分轮拷问 + 领域建模生成 PRD（可选 `--strict` EARS/DbC） |
 | [`/spec`](./skills/spec/SKILL.md) | 去 AI 废话的技术 SPEC 与设计取舍（含测试接缝、备选方案及兼容性代价） |
 | [`/to-issues`](./skills/to-issues/SKILL.md) | 垂直切片 Issue：硬依赖、软排序提示、稳定 ID 与幂等发布 |
-| [`/implement-it`](./skills/implement-it/SKILL.md) | 接缝优先垂直 TDD：独立模式自审移交，`--worker` 模式交给编排器集成 |
+| [`/implement-it`](./skills/implement-it/SKILL.md) | 接缝优先垂直 TDD：独立模式交由独立评审，`--worker` 模式交给编排器集成 |
 | [`/loop-it`](./skills/loop-it/SKILL.md) | 单条功能集成分支上的可恢复串行 DAG 执行器 |
 | [`/graph`](./skills/graph/SKILL.md) | 波次并发执行：硬/软依赖、集成验证与评审、回滚恢复 |
 | [`/review-it`](./skills/review-it/SKILL.md) | 绑定 Git 快照的独立双轴评审（覆盖暂存、未暂存与未跟踪文件） |
@@ -68,7 +69,12 @@ npx skills add smallnest/goal-workflow
 | 模式 / 参数 | 所属技能 | 适用场景与增强能力 |
 |-------------|----------|--------------------|
 | [`/prd --strict`](./skills/prd/references/formal-spec.md) | [`/prd`](./skills/prd/SKILL.md) | 形式化 5 种 EARS 句式 + 契约式设计（前置 / 后置 / 不变式） |
-| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | 显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单） |
+| [`/prd --lite`](./skills/prd/SKILL.md) | [`/prd`](./skills/prd/SKILL.md) | 只写目标、边界和可观察的验收标准 |
+| [`/spec --lite`](./skills/spec/SKILL.md) | [`/spec`](./skills/spec/SKILL.md) | 只写目标、边界和可观察的验收标准 |
+| [`/loop-it --pr`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | 推送并创建一个批次 PR/MR |
+| [`/loop-it --ship`](./skills/loop-it/SKILL.md) | [`/loop-it`](./skills/loop-it/SKILL.md) | 整批评审通过后统一交付到合并为止 |
+| [`/graph --pr`](./skills/graph/SKILL.md) | [`/graph`](./skills/graph/SKILL.md) | 推送并创建一个批次 PR/MR |
+| [`/graph --ship`](./skills/graph/SKILL.md) | [`/graph`](./skills/graph/SKILL.md) | 整批评审通过后统一交付到合并为止 |
 | [`/review-it --adversarial`](./skills/review-it/SKILL.md) | [`/review-it`](./skills/review-it/SKILL.md) | 实证对抗审查：用复现脚本与性质/模糊测试探针直接击穿实现 |
 | [`/review-it --strict`](./skills/review-it/references/formal-gate.md) | [`/review-it`](./skills/review-it/SKILL.md) | 严格形式化验收门禁：双向追溯矩阵、证据等级与遗留风险台账 |
 | [`/smell --audit`](./skills/smell/references/audit-trajectory.md) | [`/smell`](./skills/smell/SKILL.md) | 演化轨迹与言行落差审计：Git 惯性坏习惯、说做不符与 6 个月腐化推演 |
@@ -80,6 +86,7 @@ npx skills add smallnest/goal-workflow
 
 - 从 `SKILL.md` frontmatter 重新生成 README 技能表与双语网站：`python3 scripts/generate_docs.py`
 - 校验 frontmatter、行数上限（单 `SKILL.md` `<= 160` 行）、引用路径、脚本与文档同步：`python3 scripts/validate.py`
+- 使用 Python 3.11+。修改 `scripts/workflow/` 后运行 `python3 scripts/sync_skill_scripts.py` 同步独立技能，再运行 `python3 evals/run.py` 离线评测。
 
 ## 文档网站
 

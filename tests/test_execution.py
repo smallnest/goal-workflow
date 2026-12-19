@@ -16,7 +16,7 @@ class WaveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'graph.json'
             path.write_text(json.dumps({'version': 2, 'nodes': nodes}))
-            return json.loads(subprocess.check_output([sys.executable, PLAN, path, '--limit', '2']))
+            return json.loads(subprocess.check_output([sys.executable, PLAN, path, '--limit', '2'], stderr=subprocess.PIPE))
 
     def test_cycle_and_missing_dependency_leave_unrelated_work_ready(self):
         deps = {'a': ['b'], 'b': ['a'], 'c': ['missing'], 'd': ['c'], 'ok': []}
@@ -25,14 +25,9 @@ class WaveTests(unittest.TestCase):
         self.assertEqual(set(result['cycles'][0]), {'a', 'b'})
         self.assertEqual(result['blocked'], {k: v for k, v in deps.items() if k != 'ok'})
 
-    def test_resume_preserves_namespaces_and_blocks_failed_wave(self):
-        nodes = {'login/01': {'status': 'integrated'}, 'cart/01': {'status': 'failed'},
-                 'login/02': {'status': 'pending', 'hard_deps': ['login/01']},
-                 'cart/02': {'status': 'pending', 'hard_deps': ['cart/01']},
-                 'working': {'status': 'in_progress'}}
-        result = self.plan(nodes)
-        self.assertEqual(result['waves'], [['login/02']])
-        self.assertEqual(result['blocked'], {'cart/02': ['cart/01']})
+    def test_unverified_resume_cannot_schedule(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.plan({'a': {'status': 'integrated'}})
 
     def test_soft_cycle_cannot_block_and_concurrency_is_bounded(self):
         nodes = {k: {'status': 'pending', 'hard_deps': [], 'soft_order': [v]}
@@ -53,8 +48,8 @@ class BranchTests(unittest.TestCase):
             git(repo, 'add', 'provider')
             git(repo, 'commit', '-qm', 'A')
             tip = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
-            state = {'version': 2, 'integration': {'branch': 'feat/login', 'head_sha': base},
-                     'issues': {'a': {'status': 'integrated', 'integrated_sha': tip},
+            state = {'version': 2, 'integration': {'branch': 'feat/login', 'base_sha': base, 'head_sha': base},
+                     'issues': {'a': {'status': 'integrated', 'integrated_sha': tip, 'hard_deps': [], 'head_sha': tip},
                                 'b': {'status': 'pending', 'hard_deps': ['a']}}}
             path = Path(td) / 'state.json'
 
@@ -67,7 +62,8 @@ class BranchTests(unittest.TestCase):
             git(repo, 'checkout', '-q', 'feat/login')
             git(repo, 'merge', '--ff-only', 'issue-a')
             self.assertIn('tip changed', check().stderr)
-            state['integration']['head_sha'] = tip
+            state['integration'].update(head_sha=tip, reviewed_sha=tip, checks='passed',
+                                        review_verdict='CLEAN', independent=True)
             result = check()
             self.assertEqual(result.returncode, 0, result.stderr)
             git(repo, 'checkout', '-qb', 'issue-b', result.stdout.strip())

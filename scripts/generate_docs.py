@@ -21,6 +21,21 @@ GITHUB_BLOB_BASE = "https://github.com/smallnest/goal-workflow/blob/master/skill
 # Per-skill bilingual documentation specification.
 # Every canonical skill in .claude-plugin/plugin.json must appear here.
 SKILL_DOCS: dict[str, dict[str, object]] = {
+    "goal": {
+        "cat": "core",
+        "en_short": "Route a goal with `--plan`, `--execute`, `--resume` or read-only `--status`",
+        "cn_short": "按目标选择工作流，支持 `--plan`、`--execute`、`--resume` 和只读 `--status`",
+        "en_purpose": "Choose the next skill from user intent, artifacts and checkpoints.",
+        "cn_purpose": "根据用户意图、已有文档和检查点选择下一项技能。",
+        "triggers": "`/goal`, `/goal --status`, `/goal --resume`",
+        "en_io": "Goal and constraints → one next skill or a progress report",
+        "cn_io": "目标与约束 → 下一项技能或进度报告",
+        "en_rules": ["Plan when intent is unclear. Use `--execute` for implementation or debugging.",
+                     "Resume the matching runner without restoring delivery permissions."],
+        "cn_rules": ["意图不明时默认规划，`--execute` 进入实现或调试。",
+                     "恢复对应编排器的进度，交付需要本次授权。"],
+        "example": "/goal --plan Add login throttling",
+    },
     "goal-workflow-setup": {
         "cat": "core",
         "en_short": "Versioned, incrementally updatable repo contract for tracker, checks, execution and delivery",
@@ -112,7 +127,7 @@ SKILL_DOCS: dict[str, dict[str, object]] = {
     "implement-it": {
         "cat": "core",
         "en_short": "Seam-first vertical TDD in standalone mode or coordinator-driven `--worker` mode",
-        "cn_short": "接缝优先垂直 TDD：独立模式自审移交，`--worker` 模式交给编排器集成",
+        "cn_short": "接缝优先垂直 TDD：独立模式交由独立评审，`--worker` 模式交给编排器集成",
         "en_purpose": "Executes one Issue with baseline capture, vertical TDD, structured evidence, and scoped commits. Standalone mode requires independent review; `--worker` stops after verified commit and returns a machine-readable handoff.",
         "cn_purpose": "完成单个 Issue：记录基线、垂直 TDD、结构化证据与限定范围提交。独立模式必须独立评审；`--worker` 模式在验证并提交后返回机器可读交接结果，由编排器统一评审集成。",
         "triggers": "`/implement-it`, `implement-it`, `implement issue`, `实现issue`",
@@ -163,12 +178,12 @@ SKILL_DOCS: dict[str, dict[str, object]] = {
         "en_rules": [
             "Never breaks or drops hard-dependency cycles/missing edges; soft scheduling hints only order likely file conflicts.",
             "Runs full integration checks plus one independent `/review-it` per wave before marking nodes `integrated`.",
-            "Preserves failed work on recovery branches, restores the integration tip, and re-layers `NEW_WORK:` dynamically.",
+            "Preserves failed work on recovery branches, restores the integration tip, and re-layers `new_work` dynamically.",
         ],
         "cn_rules": [
             "绝不自动打破或丢弃硬依赖环/缺失边；软排序提示仅用于规避同文件冲突。",
             "每个波次完成全量集成检查与一次独立 `/review-it` 后，节点才标记为 `integrated`。",
-            "失败提交保存在恢复分支，集成支路安全回退；支持 `NEW_WORK:` 动态重排后续波次。",
+            "失败提交保存在恢复分支，集成支路安全回退；支持 `new_work` 动态重排后续波次。",
         ],
         "example": "/graph tasks/spec-auth.md",
     },
@@ -200,19 +215,19 @@ SKILL_DOCS: dict[str, dict[str, object]] = {
         "en_purpose": "Stops at the requested delivery stage, reuses existing PR/MR records, verifies review currency and CI, and handles Local repositories without remote-only commands.",
         "cn_purpose": "只推进到用户明确授权的交付阶段，复用已有 PR/MR，确认评审仍匹配当前 SHA 与 CI 通过，并在本地仓库路径避开远端专用命令。",
         "triggers": "`/ship-it`, `commit and merge`, `创建PR`, `合入`, `关闭issue`",
-        "en_io": "Reviewed feature branch + Issue `#N` → merged PR/MR + Issue summary + clean default branch",
-        "cn_io": "已评审功能分支 + Issue `#N` → 已合入 PR/MR + Issue 总结评论 + 切回干净默认分支",
+        "en_io": "Reviewed candidate → receipts for authorized actions",
+        "cn_io": "已评审变更 → 各授权动作的结果",
         "en_rules": [
-            "Infers the furthest explicitly authorized stage; “create PR” creates/updates the PR and stops.",
+            "Explicit actions replace defaults. `--pr` requires a published branch. `--comment` leaves the Issue open.",
             "Requires current review identity and green CI; any code change invalidates review before merge.",
             "Reuses existing PR/MR, never force-pushes, and uses separate Local merge/close behavior.",
         ],
         "cn_rules": [
-            "只推进到用户明确授权的阶段；说「创建 PR」时创建或更新后立即停止。",
+            "明确动作覆盖默认配置。`--pr` 使用已推送分支，`--comment` 只评论。",
             "要求当前评审身份匹配且 CI 全绿；合并前若有代码变化必须重新评审。",
             "复用已有 PR/MR，绝不 force-push，本地仓库采用独立的合并与关闭流程。",
         ],
-        "example": "/ship-it #42",
+        "example": "/ship-it --push --pr #42",
     },
     "debug-it": {
         "cat": "companion",
@@ -412,27 +427,36 @@ SKILL_MODES: list[dict[str, object]] = [
         ],
         "example": "/prd --strict Payment webhook idempotency",
     },
-    {
-        "id": "loop-ship",
-        "command": "/loop-it --ship",
-        "base": "loop-it",
-        "ref_path": "skills/loop-it/SKILL.md",
-        "en_short": "Opt-in shipping after each reviewed issue (PR/MR + CI + squash merge + close)",
-        "cn_short": "显式开启每张卡片评审通过后的自动交付（提 PR/MR、CI、合入与关单）",
-        "en_when": "Only when you explicitly want `/loop-it` to open PRs/MRs, merge, and close issues sequentially instead of stopping on local branches.",
-        "cn_when": "仅当你明确要求批处理循环在每单评审通过后直接提 PR/MR、合入并关单时启用（默认不开启）。",
-        "en_purpose": "Default `/loop-it` stops at a reviewed commit on each issue's feature branch (`status: \"done\"`). Requesting `--ship` (or explicitly asking to ship) chains `/ship-it` per issue (`status: \"shipped\"`) and cleans up merged local branches.",
-        "cn_purpose": "默认 `/loop-it` 会在每张卡片的功能分支完成实现与独立评审后停下（`status: \"done\"`）；只有显式传入 `--ship` 或要求交付时，才会逐单调用 `/ship-it` 完成建单合入并清理本地分支。",
-        "en_bullets": [
-            "Keeps the default run safe and reversible until shipping is explicitly opted in.",
-            "Records each shipped PR/MR and commit SHA in `.loop-state.json` before advancing to the next issue.",
-        ],
-        "cn_bullets": [
-            "保证默认批处理不会擅自推远端或关闭 Issue，只有显式授权才触发交付。",
-            "每单合入后将状态记为 `shipped` 并落盘 `.loop-state.json`，再推进下一张依赖卡片。",
-        ],
-        "example": "/loop-it --ship",
-    },
+    *[
+        {
+            "id": f"{base}-lite", "command": f"/{base} --lite", "base": base,
+            "ref_path": f"skills/{base}/SKILL.md",
+            "en_short": "Goal, boundaries and observable acceptance criteria",
+            "cn_short": "只写目标、边界和可观察的验收标准",
+            "en_when": "A small, reversible change with clear acceptance.",
+            "cn_when": "边界清晰且易回退的小改动。",
+            "en_purpose": "Skip the full interview and template. Preserve acceptance IDs.",
+            "cn_purpose": "省去完整访谈和模板，保留验收 ID。",
+            "en_bullets": ["Strict mode takes precedence. Include the public test seam in a Lite SPEC."],
+            "cn_bullets": ["严格模式优先。轻量 SPEC 需注明可测试的公开接口。"],
+            "example": f"/{base} --lite Export filtered rows",
+        } for base in ("prd", "spec")
+    ],
+    *[
+        {
+            "id": f"{base}-{flag}", "command": f"/{base} --{flag}", "base": base,
+            "ref_path": f"skills/{base}/SKILL.md",
+            "en_short": "Push and open one batch PR/MR" if flag == "pr" else "Deliver one reviewed batch through merge",
+            "cn_short": "推送并创建一个批次 PR/MR" if flag == "pr" else "整批评审通过后统一交付到合并为止",
+            "en_when": "Once all required work is integrated and reviewed.",
+            "cn_when": "全部必需任务集成并通过评审后。",
+            "en_purpose": "By default stop on one integration branch. `--pr` pushes and opens or reuses one PR/MR. `--ship` also merges after checks. Local supports merge only.",
+            "cn_purpose": "默认停在同一条集成分支。`--pr` 推送并创建或复用一个 PR/MR，`--ship` 在检查通过后继续合并。Local 仅支持本地合并。",
+            "en_bullets": ["Comments, closure and branch deletion need separate permission."],
+            "cn_bullets": ["评论、关单和删除分支分别授权。"],
+            "example": f"/{base} --{flag}",
+        } for base in ("loop-it", "graph") for flag in ("pr", "ship")
+    ],
     {
         "id": "review-adversarial",
         "command": "/review-it --adversarial",
@@ -736,7 +760,7 @@ def _workflow_svg(is_cn: bool, standalone: bool = False) -> str:
 
   <!-- Tier 1: Setup -->
   <rect x="308" y="20" width="420" height="64" rx="10" fill="#F3F1EA" stroke="#D97757" stroke-width="1.6"/>
-  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup</text>
+  <text x="518" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/goal-workflow-setup · /goal</text>
   <text x="518" y="67" text-anchor="middle" font-size="12" fill="#6E6A64">{html.escape(t['setup_sub'])}</text>
 
   <line x1="518" y1="84" x2="518" y2="108" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
@@ -885,10 +909,12 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
         if is_cn
         else "Goal Workflow Guide — AI Software Engineering Workflow"
     )
+    quickstart = ("⚡ 5 分钟快速上手 · Matt's / pstack 迁移指南 →" if is_cn
+                  else "⚡ 5-minute Quickstart · Matt's / pstack migration guide →")
     subtitle = (
-        "17 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。"
+        f"{len(skills)} 个精简高信噪比技能：以仓库契约为唯一事实源，串联需求深挖、设计取舍、垂直切片、TDD 实现、独立双轴评审与规范交付。"
         if is_cn
-        else "17 lean, high-signal skills grounded in a single repo contract — connecting discovery, design rationale, vertical slicing, TDD, independent review, and shipping."
+        else f"{len(skills)} lean, high-signal skills grounded in a single repo contract — connecting discovery, design rationale, vertical slicing, TDD, independent review, and shipping."
     )
     switch_href = "index_en.html" if is_cn else "index_cn.html"
     switch_label = "English" if is_cn else "简体中文"
@@ -915,12 +941,12 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
         toc_sections = f"""        <li class="toc-group"><a href="#overview">1. 设计理念与核心原则</a></li>
         <li class="toc-group"><a href="#install">2. 安装与仓库初始化</a></li>
         <li class="toc-group"><a href="#workflow">3. 端到端工作流与路径选择</a></li>
-        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 (9)</a>
+        <li class="toc-group"><a href="#core-spine">4. 核心交付主链 ({len(core)})</a>
           <ol>
 {toc_core_links}
           </ol>
         </li>
-        <li class="toc-group"><a href="#companions">5. 工程配套技能 (8)</a>
+        <li class="toc-group"><a href="#companions">5. 工程配套技能 ({len(comp)})</a>
           <ol>
 {toc_comp_links}
           </ol>
@@ -999,13 +1025,13 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
     </section>
 
     <section id="core-spine">
-      <h2>4. 核心交付主链 (9)</h2>
+      <h2>4. 核心交付主链 ({len(core)})</h2>
       <p>从项目初始化到代码合入的主干流程。若任务很小，可直接跳过中间环节从 <code>/implement-it</code> 起步。</p>
 {core_blocks}
     </section>
 
     <section id="companions">
-      <h2>5. 工程配套技能 (8)</h2>
+      <h2>5. 工程配套技能 ({len(comp)})</h2>
       <p>围绕排障、端到端验证、复盘防呆、走查审阅与坏味道重构的独立工具，按需随时调用。</p>
 {comp_blocks}
     </section>
@@ -1046,7 +1072,7 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
           <thead><tr><th>维度</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
           <tbody>
             <tr><td><strong>定位与设计哲学</strong></td><td>平衡型全链路研发工作流：轻量可组合 + 开箱即用门禁</td><td>Unix 风格超短原子技能 + 显式上下文指针（最低上下文负载）</td><td>强纪律研发编排框架：Playbook + 叶子原则按需加载</td></tr>
-            <tr><td><strong>体量与学习成本</strong></td><td>17 个技能（单文件均 ≤160 行，文档按需下沉 <code>references/</code>）</td><td>19+ 个独立核心技能（均长 ~75 行，极少脚本封装）</td><td>70+ 个技能、22 个 Playbook、多套宿主映射与 Hook</td></tr>
+            <tr><td><strong>体量与学习成本</strong></td><td>{len(skills)} 个技能（单文件均 ≤160 行，文档按需下沉 <code>references/</code>）</td><td>19+ 个独立核心技能（均长 ~75 行，极少脚本封装）</td><td>70+ 个技能、22 个 Playbook、多套宿主映射与 Hook</td></tr>
             <tr><td><strong>仓库契约</strong></td><td><code>/goal-workflow-setup</code> 写入 <code>docs/agents/workflow.md</code>（GitHub/GitLab/Local + 验证命令）</td><td><code>setup-matt-pocock-skills</code> 写入 <code>docs/agents/*.md</code>（含 Triage 词表与 Domain 规则）</td><td><code>/setup-pstack</code> 生成 <code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
             <tr><td><strong>需求与规划</strong></td><td><code>/prd</code>（决策树追问 + 可选 <code>--strict</code> EARS/DbC）→ <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code>（迷雾探索图）→ <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code>（边界/类型先定）+ <code>figure-it-out</code>（开放难题实验循环）</td></tr>
             <tr><td><strong>实现与并发模型</strong></td><td><code>/implement-it</code>（单任务） / <code>/loop-it</code>（串行检查点） / <code>/graph</code>（波次 worktree 合入单条集成支路）</td><td><code>implement</code> / <code>implement-spec</code>（worktree 并发合入单条集成支路）</td><td><code>feature</code> Playbook 委派 worktree 子 Agent，支持 <code>swarm</code> 与多方案 <code>arena</code> 竞跑</td></tr>
@@ -1097,12 +1123,12 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
         toc_sections = f"""        <li class="toc-group"><a href="#overview">1. Overview &amp; Principles</a></li>
         <li class="toc-group"><a href="#install">2. Installation &amp; Setup</a></li>
         <li class="toc-group"><a href="#workflow">3. End-to-End Pipeline</a></li>
-        <li class="toc-group"><a href="#core-spine">4. Core Delivery Spine (9)</a>
+        <li class="toc-group"><a href="#core-spine">4. Core Delivery Spine ({len(core)})</a>
           <ol>
 {toc_core_links}
           </ol>
         </li>
-        <li class="toc-group"><a href="#companions">5. Engineering Companions (8)</a>
+        <li class="toc-group"><a href="#companions">5. Engineering Companions ({len(comp)})</a>
           <ol>
 {toc_comp_links}
           </ol>
@@ -1181,13 +1207,13 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
     </section>
 
     <section id="core-spine">
-      <h2>4. Core Delivery Spine (9)</h2>
+      <h2>4. Core Delivery Spine ({len(core)})</h2>
       <p>The primary delivery path from setup through merge. Skip optional steps whenever a task fits cleanly in one context window.</p>
 {core_blocks}
     </section>
 
     <section id="companions">
-      <h2>5. Engineering Companions (8)</h2>
+      <h2>5. Engineering Companions ({len(comp)})</h2>
       <p>On-demand skills for root-cause debugging, end-to-end verification harnesses, retrospectives, code walkthroughs, and structural cleanup.</p>
 {comp_blocks}
     </section>
@@ -1228,7 +1254,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
           <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
           <tbody>
             <tr><td><strong>Philosophy</strong></td><td>Balanced end-to-end pipeline: cohesive spine + out-of-the-box guardrails</td><td>Minimalist Unix-style atomic skills + explicit context pointers</td><td>Strict engineering harness: playbooks + on-demand principle skills</td></tr>
-            <tr><td><strong>Footprint</strong></td><td>17 skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
+            <tr><td><strong>Footprint</strong></td><td>{len(skills)} skills (every <code>SKILL.md</code> ≤160 lines; deep refs in <code>references/</code>)</td><td>19+ lean core skills (~75 lines avg, almost no helper scripts)</td><td>70+ skills, 22 playbooks, 12 runtime tool maps &amp; hooks</td></tr>
             <tr><td><strong>Repo Contract</strong></td><td><code>/goal-workflow-setup</code> writes <code>docs/agents/workflow.md</code> (GitHub/GitLab/Local + check commands)</td><td><code>setup-matt-pocock-skills</code> writes <code>docs/agents/*.md</code> (tracker, triage labels, domain docs)</td><td><code>/setup-pstack</code> writes <code>pstack-models.md</code> for per-role models &amp; effort levels</td></tr>
             <tr><td><strong>Discovery &amp; Spec</strong></td><td><code>/prd</code> (frontier grilling + opt-in <code>--strict</code> EARS/DbC) → <code>/spec</code> → <code>/to-issues</code></td><td><code>wayfinder</code> (fog-of-war map) → <code>grilling</code> → <code>domain-modeling</code> → <code>to-spec</code> → <code>to-tickets</code></td><td><code>architect</code> (boundaries/types first) + <code>figure-it-out</code> (open-ended lab loop)</td></tr>
             <tr><td><strong>Execution &amp; Concurrency</strong></td><td><code>/implement-it</code> (single) / <code>/loop-it</code> (serial) / <code>/graph</code> (wave worktrees → single integration branch)</td><td><code>implement</code> / <code>implement-spec</code> (worktrees merging into one integration branch)</td><td><code>feature</code> playbook worktree delegation, <code>swarm</code> fan-out, and competing <code>arena</code> bakeoffs</td></tr>
@@ -1400,7 +1426,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
 <body>
   <nav class="toc">
     <div class="brand">Goal Workflow</div>
-    <div class="brand-sub">{'v2.0 · 17 个工程技能' if is_cn else 'v2.0 · 17 Engineering Skills'}</div>
+    <div class="brand-sub">v2.0 · {len(skills)} {'个工程技能' if is_cn else 'Engineering Skills'}</div>
     <div class="rail-actions">
       <a class="pill-btn" href="quickstart.html">{'⚡ 快速上手' if is_cn else '⚡ Quickstart'}</a>
       <a class="pill-btn" href="{switch_href}">{switch_label}</a>
@@ -1415,7 +1441,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <header class="hero">
         <h1>Goal Workflow</h1>
         <p>{html.escape(subtitle)}</p>
-        <p class="hero-cta"><a class="cta-btn" href="quickstart.html">{'⚡ 5 分钟快速上手 · Matt\'s / pstack 迁移指南 →' if is_cn else '⚡ 5-minute Quickstart · Matt\'s / pstack migration guide →'}</a></p>
+        <p class="hero-cta"><a class="cta-btn" href="quickstart.html">{quickstart}</a></p>
       </header>
 {body_sections}
       <footer>{footer_text}</footer>
@@ -1452,8 +1478,8 @@ def _quickstart_flow_svg(is_cn: bool) -> str:
     """Render the polished 5-tier delivery pipeline diagram for quickstart.html."""
     if is_cn:
         t = {
-            "meta": "GOAL WORKFLOW · v2.0 PIPELINE",
-            "legend": "9 核心主链 · 8 配套",
+            "meta": "GOAL WORKFLOW · v2.0 PIPELINE · /goal",
+            "legend": "10 核心主链 · 8 配套",
             "setup_sub": "一次初始化 · 生成 docs/agents/workflow.md",
             "setup_tag": "每仓库一次",
             "rail1": "初始化",
@@ -1479,8 +1505,8 @@ def _quickstart_flow_svg(is_cn: bool) -> str:
         setup_tag_w, spec_tag_w = 86, 40
     else:
         t = {
-            "meta": "GOAL WORKFLOW · v2.0 PIPELINE",
-            "legend": "9 core + 8 companions",
+            "meta": "GOAL WORKFLOW · v2.0 PIPELINE · /goal",
+            "legend": "10 core + 8 companions",
             "setup_sub": "One-time setup · writes docs/agents/workflow.md",
             "setup_tag": "once per repo",
             "rail1": "Setup",
