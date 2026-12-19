@@ -92,3 +92,4 @@ Once the user approves the proposed edits:
    - If a rule is already listed with no automated enforcement and the mistake recurred, promote it up the ladder (Level 1–4) in the same change.
    - **Prune before adding:** whenever updating `CLAUDE.md`, `AGENTS.md`, or a local skill, delete stale environment caches and no-op rules first so instructions stay compact.
    - **Sync contract:** if you added or wired a build/lint/typecheck/test command, update `docs/agents/workflow.md` to match.
+4. **Close the loop:** publish a short outcome report listing each accepted change, the exact test/repro proving a new guardrail fails before and passes after the fix, and any deferred item with an owner/trigger. For repeated mechanical mistakes, do not stop at adding prose when a higher-level check is feasible.

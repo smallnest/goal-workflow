@@ -1,45 +1,76 @@
 ---
 name: ship-it
-description: "Commit scoped changes, push branch, create PR/MR (Summary, Evidence, Merge Danger, Closes #N), verify checks, merge, post concise Issue summary, and close Issue across GitHub (gh), GitLab (glab, incl. self-hosted), or Local tracker. Triggers on: /ship-it, ship-it, 提交代码, commit and merge, 创建PR, 合入, 关闭issue."
+description: "Stage-gated delivery after review: commit, push, create/update PR or MR, verify CI, merge, summarize, and close Issues as explicitly requested. Supports GitHub, GitLab, and Local. Triggers on: /ship-it, ship-it, 提交代码, 创建PR, 合入, 关闭issue."
 user-invocable: true
 ---
 
-# ship-it — Ship, Merge, and Close
+# ship-it — Stage-Gated Delivery
 
-Standard closeout once implementation and `/review-it` are clean.
+Complete only the delivery stages the user actually requested. Treat remote operations, merges, Issue comments, and closure as separate stages.
 
-## Step 1: Detect Contract & Forge
+## Step 1: Determine the Authorized Endpoint
 
-Read `docs/agents/workflow.md` for `tracker` (`github` / `gitlab` / `local`), `host`, and `default_branch`. If absent, inspect `git remote get-url origin` (`github.com` → `gh`; `gitlab*` → `glab`; ask if ambiguous) and confirm CLI auth (`gh auth status` / `glab auth status`).
+Read `docs/agents/workflow.md` for tracker, host, default branch, and `delivery.auto_merge` / `delivery.auto_close`. If the contract is absent, inspect `git remote get-url origin` (`github.com` → `gh`; `gitlab*` → `glab`) and confirm CLI auth (`gh auth status` / `glab auth status`) only when a remote stage is authorized.
 
-Exact CLI commands and full examples: see [references/forge-commands.md](./references/forge-commands.md).
+| Request or flag | Authorized endpoint |
+|---|---|
+| `--commit`, 提交代码 | Scoped commit on feature branch |
+| `--push`, 推送到远程 | Commit if needed, push branch |
+| `--pr`, 创建 PR/MR | Commit/push if needed, create or update PR/MR, stop before merge |
+| `--merge`, 合并这个 PR/MR | Merge after checks, stop before Issue summary/close unless requested |
+| `--close`, 关闭 Issue | Post summary and close/update Issues after merge/delivery |
+| `--all`, “完成交付并关闭 Issue” | Run all applicable stages through merge and close |
 
-## Step 2: Commit & Push Scoped Changes
+For bare `/ship-it`, report readiness and use only configured delivery permissions. With both defaults false, stop before writes. `--close` alone requires existing delivery evidence and skips commit, push, PR creation, and merge. For natural language, infer the furthest explicitly authorized stage. “创建 PR” stops at PR creation. Explicit merge/close instructions override the conservative `delivery.auto_merge: false` / `auto_close: false` defaults for that run; configuration never expands a narrower request. Local tracker never uses push, pull, or PR/MR commands.
 
-1. Inspect `git status` and `git diff --stat HEAD`. Stage **only** files belonging to this Issue (`git add <paths>`).
-2. Ensure you are on a feature branch (`feat/issue-<N>-<slug>` or `fix/issue-<N>-<slug>`), never pushing directly to `<default_branch>`.
-3. Commit referencing the Issue (`<brief summary> (#<N>)`) and push (`git push -u origin <branch>`).
+## Step 2: Preconditions & Idempotency
 
-## Step 3: Create PR / MR
+1. Inspect `git status`, current branch, `git diff --stat`, and, only for authorized remote stages, existing PR/MR state (`gh pr list --head <branch> --state open` or `glab mr list --source-branch <branch> --state opened`).
+2. Require a current independent review verdict for the exact code being shipped. Use review identity from the active session, `loop-it`/`graph` state, or a review artifact. If it is unavailable or worktree/`HEAD` changed after review, run `/review-it` again or stop with `BLOCKED: stale review`.
+3. Require all configured checks to be green. Never push or merge from `<default_branch>`; commit work belongs on a scoped feature branch.
+4. Reuse an existing PR/MR for the branch instead of creating duplicates. Update its body/description when needed.
 
-Draft a concise PR/MR body (skip empty optional sections rather than padding):
-- **`## Summary`**: 2–4 crisp bullets or smallest visual (file tree, call tree, pseudocode, or Mermaid) — no fluff. Include `Closes #<N>`.
-- **`## Evidence`** *(for behavior changes / bug fixes)*: **Before** (failing test/error/screenshot) → **After** (passing output/screenshot).
-- **`## Merge Danger`** *(for non-trivial changes)*: **Door** (`Two-way` reversible vs `One-way` migration/breaking API) + **Blast Radius** (`Isolated` / `Module` / `Cross-service` / `Public API`).
-- **`## Test plan`**: real checks verified.
+## Step 3: Commit & Push
 
-## Step 4: Verify Checks & Merge
+1. Skip commit when already clean. Stop if unrelated changes are staged. Stage only files belonging to the Issue/feature (`git add <paths>`). Do not sweep unrelated dirty files into the commit.
+2. Commit with a concise message referencing the Issue, for example `<summary> (#42)`. If the user only requested commit, stop here. Before any further stage, rerun checks and independent review on the resulting commit if its SHA or snapshot changed.
+3. Push with `git push -u origin <branch>` when push is authorized. Never force-push.
 
-1. Check CI status (`gh pr checks` / `glab mr view` pipeline). On failure, inspect logs, fix locally, push, and re-verify. On conflict, rebase onto `origin/<default_branch>` and retest.
-2. **Confirmation gate:** unless the user explicitly requested end-to-end auto-merge in the current command (e.g., *"commit and merge"* or `/loop-it --ship`), show the PR/MR URL, CI status, and `Merge Danger` assessment and wait for confirmation before merging or posting public Issue comments (always pause for confirmation on `One-way` changes).
-3. Merge with squash and branch cleanup (`gh pr merge --squash --delete-branch` or `glab mr merge --squash --remove-source-branch --yes`).
-   *(For `local` tracker: merge/fast-forward to `<default_branch>` locally.)*
+## Step 4: Create or Update PR/MR
 
-## Step 5: Post Issue Summary & Clean Up
+Use the configured forge and [references/forge-commands.md](./references/forge-commands.md). Draft the body with:
 
-1. Post one concise summary comment on the Issue (always, even if `Closes #<N>` auto-closed it):
-   - **Core changes** (3–5 bullets)
-   - **Design Decisions** / **Deviations** / **Tradeoffs** / **Open Questions** (`None` where inapplicable)
-   - PR/MR `#<id>` + commit SHA
-2. If the Issue did not auto-close (or for `local` tracker, mark `## Status: done` in the `.md` file), close it explicitly.
-3. Return cleanly to `<default_branch>` (`git checkout <default_branch> && git pull`).
+- **Summary:** 2–4 crisp bullets and `Refs #<N>`. Use `Closes #<N>` only for explicitly authorized closure.
+- **Evidence:** exact verification/review results for the current SHA, linking `tasks/verification/*.json` or command output when available.
+- **Merge Danger** for non-trivial changes: Door (`Two-way` vs `One-way`) and Blast Radius (`Isolated` / `Module` / `Cross-service` / `Public API`).
+- **Test plan:** commands actually executed.
+
+Omit empty optional sections. If the user asked only for a PR/MR, return its URL and stop.
+
+## Step 5: Verify CI & Merge
+
+1. Wait for checks (`gh pr checks` / `glab mr view`). On failure, inspect logs, fix in a fresh implementation context, commit, update review if code changed, and push. Never merge red checks.
+2. **Confirmation gate:** unless the current command explicitly requests that exact downstream action, stop after reporting the PR/MR URL, CI status, and Merge Danger. Always pause for explicit confirmation before merging or publicly commenting on a `One-way` change.
+3. Merge only when authorized by the requested endpoint (`--merge`, `--all`, or explicit merge/ship language), review is current for the latest SHA, and CI passes:
+   - GitHub: `gh pr merge --squash --delete-branch` (or the repository's configured strategy).
+   - GitLab: `glab mr merge --squash --remove-source-branch --yes`.
+4. If merge is not requested, report the green PR/MR URL and leave it open.
+
+## Step 6: Summarize & Close
+
+Only when closure or public summary is explicitly requested or authorized by `delivery.auto_close`:
+
+1. Check for an existing summary for the same delivery SHA. Reuse it or post one concise summary per Issue with core changes, design decisions, deviations/tradeoffs, open questions, PR/MR ID, and merge/commit SHA.
+2. Confirm delivery and passing checks before closing. Close each Issue that is not already closed, or set the Local Issue frontmatter to `status: shipped` and fill `## Summary`.
+3. Finish with the default branch updated only for remote/local workflows that actually merged: switch back and pull only when a remote exists and pull is applicable.
+
+## Local Tracker Delivery (`tracker.type: local`)
+
+- `--commit`: commit on the feature branch and stop.
+- `--push` / `--pr`: report not applicable for Local; do not run remote commands.
+- `--merge` / `--all`: verify `HEAD` matches the latest review, switch to `<default_branch>`, merge the feature branch locally, rerun configured checks, and report the merge SHA.
+- `--close` / `--all`: set each completed Issue's `status` to `shipped` and fill `## Summary`. Never invent remote PR links or run `git pull` when no remote exists.
+
+## Delivery Report
+
+Report the exact completed stages, branch, commit/merge SHA, PR/MR URL if any, check results, review identity, and every Issue left open/blocked. Stop at the authorized endpoint rather than continuing opportunistically.

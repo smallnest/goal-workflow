@@ -4,7 +4,7 @@ Load this reference only when `--strict` is requested, for safety-critical/finan
 
 ## 1. EARS (Easy Approach to Requirements Syntax)
 
-Every functional requirement (`FR-N`) must use one fixed sentence pattern instead of freeform prose:
+Every functional requirement (`FR-001`, `FR-002`, ...) must use one fixed sentence pattern instead of freeform prose:
 
 | Type | Chinese template | English canonical form (STE) |
 |---|---|---|
@@ -25,7 +25,7 @@ Attach exactly three checkable clauses to each `FR-N`:
 Reject vague clauses like "valid input" or "handled properly" — if you cannot write an assertion for a clause, rewrite it.
 
 ```markdown
-### FR-1: Reject duplicate priority update on archived task
+### FR-001: Reject duplicate priority update on archived task
 - **Pattern:** Unwanted behavior (不满足型)
 - **Statement:** IF the target task status is `archived`, the system shall reject priority updates with `409 Conflict`.
 - **Preconditions:** Caller holds edit permission on `task_id`; `task.status == 'archived'`.

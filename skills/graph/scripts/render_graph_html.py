@@ -17,6 +17,8 @@ from datetime import datetime
 STATUS = {
     "pending":     ("Pending",     "#8C8579", "#EFECE3"),
     "in_progress": ("In Progress", "#CC785C", "#F7E9E2"),
+    "approved":    ("Approved",    "#6B5CA5", "#ECE8F7"),
+    "integrated":  ("Integrated",  "#2B6CB0", "#E6F0FA"),
     "merged":      ("Merged",      "#2B6CB0", "#E6F0FA"),
     "shipped":     ("Shipped",     "#3D7A5A", "#DFEEE4"),
     "failed":      ("Failed",      "#B54A3E", "#F6DEDA"),
@@ -32,7 +34,7 @@ def esc(s):
 def node_card(nid, n):
     st = n.get("status", "pending")
     label, fg, bg = STATUS.get(st, STATUS["pending"])
-    deps = n.get("deps") or []
+    deps = n.get("hard_deps", n.get("deps", []))
     deps_str = ", ".join(f"#{d}" for d in deps) if deps else "no deps"
     meta = []
     if n.get("pr"):
@@ -59,15 +61,18 @@ def node_card(nid, n):
 def mermaid(state):
     lines = ["graph LR"]
     nodes = state.get("nodes", {})
+    keys = {nid: f"n{i}" for i, nid in enumerate(nodes)}
     for nid, n in nodes.items():
-        t = n.get("title", "")
-        lines.append(f'  n{nid}["#{nid} {t}"]')
+        label = f"#{nid} {n.get('title', '')}"
+        label = " ".join(label.splitlines()).replace('"', '#quot;')
+        lines.append(f'  {keys[nid]}["{label}"]')
     for nid, n in nodes.items():
-        for d in (n.get("deps") or []):
-            lines.append(f"  n{d} --> n{nid}")
+        for dep in n.get("hard_deps", n.get("deps", [])):
+            if str(dep) in keys:
+                lines.append(f"  {keys[str(dep)]} --> {keys[nid]}")
     # color by status
     for st, (_, fg, bg) in STATUS.items():
-        ids = [f"n{nid}" for nid, n in nodes.items() if n.get("status") == st]
+        ids = [keys[nid] for nid, n in nodes.items() if n.get("status") == st]
         if ids:
             lines.append(f"  classDef {st} fill:{bg},stroke:{fg},color:#33312B;")
             lines.append(f"  class {','.join(ids)} {st};")
@@ -80,7 +85,7 @@ def render(state):
     counts = {k: 0 for k in STATUS}
     for n in nodes.values():
         counts[n.get("status", "pending")] = counts.get(n.get("status", "pending"), 0) + 1
-    completed = counts.get("merged", 0) + counts.get("shipped", 0)
+    completed = counts.get("integrated", 0) + counts.get("merged", 0) + counts.get("shipped", 0)
     pct = int(completed / total * 100) if total else 0
     waves = state.get("waves", [])
     cur = state.get("current_wave", 0)
@@ -102,7 +107,10 @@ def render(state):
       </section>"""
 
     stat = lambda k: f'<b style="color:{STATUS[k][1]}">{counts.get(k,0)}</b> {STATUS[k][0].lower()}'
-    stats = " · ".join(stat(k) for k in ["merged", "shipped", "in_progress", "failed", "blocked", "skipped", "pending"])
+    stats = " · ".join(
+        stat(k)
+        for k in ["integrated", "approved", "shipped", "in_progress", "failed", "blocked", "skipped", "pending"]
+    )
 
     return f"""<!doctype html>
 <html lang="en">

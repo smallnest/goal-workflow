@@ -28,16 +28,18 @@ Ask only about real engineering forks not settled by the PRD or codebase (maximu
 
 Follow [references/spec-template.md](./references/spec-template.md) and omit sections that do not apply (for example, pure additive features need one line for Compatibility). Enforce these rules:
 
+- **Preserve traceability:** carry PRD `US-*`, `FR-*`, and `AC-*` IDs forward, or assign stable `REQ-*` IDs when starting from conversation. Never renumber them during review.
 - **Encode constraints in shapes, not prose:** specify entities, state machines, schemas, and error taxonomy so illegal states are unrepresentable; delete prose that merely restates types or the PRD.
 - **No speculative layers:** reject extra one-caller wrappers, future-proofing hooks, or defensive guards on trusted internal paths.
 - **Keep brittle file paths and code out:** paths rot fast. Exception: inline a short snippet only when it encodes a state machine, reducer, schema, or type shape more precisely than prose.
 - **Make Rationale honest:** list at least one plausible rejected alternative with its concrete cost or mechanism (no strawmen); omit Rationale for trivial CRUD.
 - **Own Compatibility and migration:** if breaking, state the blast radius, migration steps, and rollout order upfront.
-- **No `TBD` or `TODO`:** resolve each item or move it to `Open Questions`.
+- **Separate facts from assumptions:** cite observed repository behavior for technical claims; mark unverified constraints `[Assumption]`.
+- **No `TBD` or `TODO`:** resolve each item or move it to `Open Questions` with an owner and impact.
 
 ## Step 4: Unslop audit, review, and save
 
 1. Before presenting, run an explicit unslop pass against [references/unslop-guide.md](./references/unslop-guide.md) and the **Pre-Review Unslop Gate** in [references/spec-template.md](./references/spec-template.md). Delete generic filler, PRD restatements, AI vocabulary, synonym drift, and unnamed actors.
-2. Present the draft focusing on chosen **test seams**, **rejected alternatives**, and **compatibility risks**.
+2. Present the draft focusing on chosen **test seams**, **rejected alternatives**, **compatibility risks**, and **unresolved assumptions**.
 3. Save on confirmation to `tasks/spec-<feature-name>.md` (or publish to the configured issue tracker if requested).
 4. Suggest the next step: `/to-issues tasks/spec-<feature-name>.md` (or `/implement-it tasks/spec-<feature-name>.md` if the whole spec fits one session).

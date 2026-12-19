@@ -28,16 +28,17 @@ Quote concrete code or behavioral pain points from the repo rather than adjectiv
 | ... | ... | ... | ... |
 
 ## 6. Compatibility and transition
-- Breaking change? (`No (additive)` or exact blast radius, migration steps, and rollout order).
+- Breaking change? (`No (additive)` or exact blast radius, migration steps, rollout order, and compatibility plan).
 
 ## 7. Test seams and verification strategy
 - **Agreed seams:** `<public boundary>` catches `<X>`, misses `<Y>`.
-- **Acceptance mapping:** map each `US-*` and `FR-*` to behavioral tests at those seams (plus E2E story).
+- **Requirement trace:** map every `US-*`, `FR-*`, and `AC-*` ID to a behavioral test or explicit manual proof at those seams. Call out any requirement deliberately left unverified.
+- **Evidence record:** note whether verification will update `tasks/verification/<slug>.json` or another reproducible artifact.
 - **Invariants (if applicable):** list algebraic or state invariants worth property-based testing (for example, round-trip, idempotency, conservation, or valid state transitions); omit for plain CRUD.
 
 ## 8. Implementation slices and open questions
 - Suggested vertical slice order (prefactoring first, if any).
-- Unresolved questions and explicit assumptions.
+- Unresolved questions with decision owner and impact, plus every `[Assumption]` and its validation plan.
 ```
 
 ## Pre-Review Unslop Gate

@@ -15,3 +15,5 @@ jobs:
           python-version: "3.11"
       - name: Run repository validator
         run: python3 scripts/validate.py
+      - name: Run workflow script tests
+        run: python3 -m unittest discover -s tests -v

@@ -19,8 +19,8 @@ python3 "$SKILL_DIR/understand.py" scan
 ```
 
 - Defaults to merge-base against main/master (pass `--base <ref>` to narrow, `--out <dir>` to override `.understand/`, `--reset` to discard prior annotations).
-- Covers committed (`base..HEAD`), staged, unstaged, and untracked files. Re-running `scan` merges new/removed files into `.understand/annotations.json` while preserving existing annotations.
-- Read the printed JSON (`paths`, line counts, `.understand/data.json`, `.understand/annotations.json`). If empty, tell the user there are no changes and stop.
+- Covers committed (`base..HEAD`), staged, unstaged, and untracked files. The printed JSON records `scope.baseSha`, `scope.headSha`, and `scope.diffHash`. Re-running `scan` increments the snapshot while merging new/removed files into `.understand/annotations.json` and preserving existing annotations.
+- Read the printed JSON (`paths`, line counts, scope identity, `.understand/data.json`, `.understand/annotations.json`). If empty, tell the user there are no changes and stop.
 
 ## Step 2: Read Diffs & Fill `.understand/annotations.json`
 
@@ -63,6 +63,6 @@ python3 "$SKILL_DIR/understand.py" render
 open .understand/report.html   # Linux: xdg-open
 ```
 
-If `render` outputs non-empty `warnings` (an annotation's `side`/`start`/`end` missed the diff hunks), fix those line numbers in `.understand/annotations.json` and re-run `render` so click-to-scroll anchors work.
+If `render` reports `snapshot changed since scan`, run `scan` again, review newly added or removed files, and update annotations before rendering. If it reports annotation anchor warnings, fix those `side`/`start`/`end` values in `.understand/annotations.json` and re-run `render` so click-to-scroll anchors work.
 
 Remind the user that `.understand/` is a generated artifact (already safe to keep in `.gitignore` or clean up) and summarize the core changes and notable risks.

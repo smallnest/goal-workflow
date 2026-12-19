@@ -40,28 +40,28 @@ npx skills add smallnest/goal-workflow
 
 | Command | Description |
 |---------|-------------|
-| [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | One-time repo setup: tracker, default branch, build/test/lint commands |
+| [`/goal-workflow-setup`](./skills/goal-workflow-setup/SKILL.md) | Versioned, incrementally updatable repo contract for tracker, checks, execution and delivery |
 | [`/prd`](./skills/prd/SKILL.md) | Codebase-grounded frontier grilling + domain sharpening -> PRD (`--strict` EARS/DbC) |
 | [`/spec`](./skills/spec/SKILL.md) | Unslopped technical SPEC + test seams + rejected alternatives & compatibility |
-| [`/to-issues`](./skills/to-issues/SKILL.md) | Vertically-sliced tracer-bullet Issues with blocking edges |
-| [`/implement-it`](./skills/implement-it/SKILL.md) | Single-issue seam-first vertical TDD implementation + review handoff |
-| [`/loop-it`](./skills/loop-it/SKILL.md) | Checkpointed sequential runner delegating each issue to fresh subagents |
-| [`/graph`](./skills/graph/SKILL.md) | Parallel DAG wave runner merging into one integration branch |
-| [`/review-it`](./skills/review-it/SKILL.md) | Independent Two-Axis review (Standards vs Spec) + optional Adversarial / `--strict` |
-| [`/ship-it`](./skills/ship-it/SKILL.md) | Commit, push, PR/MR (Evidence & Merge Danger), merge, and close Issue |
+| [`/to-issues`](./skills/to-issues/SKILL.md) | Vertical Issues with hard blockers, soft ordering hints, stable IDs, and deduplicated publishing |
+| [`/implement-it`](./skills/implement-it/SKILL.md) | Seam-first vertical TDD in standalone mode or coordinator-driven `--worker` mode |
+| [`/loop-it`](./skills/loop-it/SKILL.md) | Checkpointed serial DAG runner on one feature integration branch |
+| [`/graph`](./skills/graph/SKILL.md) | Parallel wave runner with hard/soft edges, integrated wave review, rollback and resume |
+| [`/review-it`](./skills/review-it/SKILL.md) | Snapshot-bound independent two-axis review with exact staged/unstaged/untracked scope |
+| [`/ship-it`](./skills/ship-it/SKILL.md) | Stage-gated delivery: commit, push, PR/MR, merge, close only as explicitly authorized |
 
 ### Engineering Companions
 
 | Command | Description |
 |---------|-------------|
 | [`/debug-it`](./skills/debug-it/SKILL.md) | Red-capable loop -> minimise -> falsifiable hypotheses -> root-cause fix |
-| [`/verify-it`](./skills/verify-it/SKILL.md) | Generate & maintain project-local `verify-<app>` end-to-end verification skill |
+| [`/verify-it`](./skills/verify-it/SKILL.md) | Generate/maintain `verify-<app>` and write machine-readable evidence records |
 | [`/retro-it`](./skills/retro-it/SKILL.md) | Post-session retrospective encoding guardrails at highest leverage level |
-| [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 walkthrough (plain opening, provenance-labeled proof, HTML) |
-| [`/understand`](./skills/understand/SKILL.md) | Turn fresh changes into an interactive diff + explanation webpage |
-| [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Reverse-engineer a grounded SPEC from an existing codebase |
+| [`/walkthrough`](./skills/walkthrough/SKILL.md) | Phase-2 walkthrough with plain opening and acceptance evidence index |
+| [`/understand`](./skills/understand/SKILL.md) | Interactive diff review webpage with scope hashes and stale-snapshot detection |
+| [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Evidence-labeled reverse SPEC with incremental updates and defect separation |
 | [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, complexity & optional `--audit` trajectory |
-| [`/refactor`](./skills/refactor/SKILL.md) | Small-step Fowler refactoring with characterization tests & counter-pressures |
+| [`/refactor`](./skills/refactor/SKILL.md) | Small-step refactoring with baseline behavior contract and before/after proof |
 
 ### Optional Skill Modes
 

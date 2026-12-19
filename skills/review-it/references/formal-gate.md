@@ -1,10 +1,10 @@
 # Strict Formal Acceptance Gate (`--strict`)
 
-Load this reference when `--strict` is passed or when reviewing high-risk / safety-critical changes requiring full auditability.
+Load this reference when `--strict` is passed or when reviewing high-risk / safety-critical changes requiring full auditability. Bind the matrix to the snapshot manifest (`base_sha`, `head_sha`, `snapshot_hash`); any post-review change invalidates the gate.
 
 ## 1. Bidirectional Traceability Matrix
 
-Map every item across `Requirement ↔ Code ↔ Verification`:
+Map every stable requirement and acceptance ID (`US-*`, `FR-*`, `AC-*`, `REQ-*`) across `Requirement ↔ Code ↔ Verification`:
 - **Forward trace:** every requirement in scope maps to code in the diff (`unimplemented requirement` if missing) and to a real test or proof (`unverified requirement` if missing).
 - **Backward trace:** every changed file/function traces back to a requirement or explicit rationale (`orphan change` if none) and has test/proof coverage (`untested behavior` if missing).
 

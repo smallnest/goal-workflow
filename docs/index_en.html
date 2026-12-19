@@ -258,7 +258,7 @@
 
   <rect x="680" y="112" width="220" height="66" rx="10" fill="#FFFFFF" stroke="#D8D2C8" stroke-width="1.4"/>
   <text x="790" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/to-issues</text>
-  <text x="790" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">Vertical slices + edges</text>
+  <text x="790" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">Vertical slices + hard/soft edges</text>
 
   <line x1="518" y1="178" x2="518" y2="202" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
 
@@ -272,27 +272,27 @@
 
   <rect x="400" y="206" width="236" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
   <text x="518" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/loop-it</text>
-  <text x="518" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">Serial checkpointed</text>
+  <text x="518" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">Serial -&gt; integration</text>
 
   <rect x="644" y="227" width="28" height="24" rx="12" fill="#F3F1EA" stroke="#E0DBD3"/>
   <text x="658" y="243" text-anchor="middle" font-size="11" font-weight="600" fill="#7C7770">OR</text>
 
   <rect x="680" y="206" width="220" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
   <text x="790" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/graph</text>
-  <text x="790" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">Parallel -&gt; integration</text>
+  <text x="790" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">Parallel -&gt; wave review</text>
 
   <line x1="518" y1="272" x2="518" y2="296" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
 
   <!-- Tier 4: Review & Ship -->
   <rect x="176" y="300" width="310" height="66" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
   <text x="331" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/review-it</text>
-  <text x="331" y="348" text-anchor="middle" font-size="12" fill="#2F6F4E">Independent Two-Axis + Adversarial</text>
+  <text x="331" y="348" text-anchor="middle" font-size="12" fill="#2F6F4E">Snapshot-bound two-axis review</text>
 
   <line x1="486" y1="333" x2="545" y2="333" stroke="#8A847C" stroke-width="1.5" marker-end="url(#wf-arr)"/>
 
   <rect x="550" y="300" width="310" height="66" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
   <text x="705" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/ship-it</text>
-  <text x="705" y="348" text-anchor="middle" font-size="12" fill="#2B6CB0">Evidence + Merge Danger</text>
+  <text x="705" y="348" text-anchor="middle" font-size="12" fill="#2B6CB0">Stage-gated delivery</text>
 
   <line x1="518" y1="366" x2="518" y2="393" stroke="#8A847C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#wf-arr)"/>
 
@@ -330,20 +330,20 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-goal-workflow-setup">
         <div class="skill-head">
           <div>
-            <h3><code>/goal-workflow-setup</code> — One-time repo setup: tracker, default branch, build/test/lint commands</h3>
+            <h3><code>/goal-workflow-setup</code> — Versioned, incrementally updatable repo contract for tracker, checks, execution and delivery</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/goal-workflow-setup/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Eliminates repeated setup questions across every downstream skill by creating one single-source repository contract (<code>docs/agents/workflow.md</code>) and a compact pointer inside <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</p>
+        <p>Creates or updates one versioned repository contract (<code>docs/agents/workflow.md</code>) with structured frontmatter for tracker, checks, domain docs, execution/review limits, delivery defaults, and verification skills.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/goal-workflow-setup</code>, <code>setup goal-workflow</code>, <code>初始化工作流</code>, <code>配置工作流</code></div>
           <div><span class="meta-k">Inputs & Output:</span> Reads git remote, default branch, build manifests, <code>GLOSSARY.md</code>, <code>docs/adr/</code> → writes <code>docs/agents/workflow.md</code> + <code>## Goal Workflow</code> pointer</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Probes the repository first; asks only for genuinely unsettled choices (tracker, verification commands, monorepo layout).</li>
-          <li>Supports GitHub (<code>gh</code>), GitLab (<code>glab</code>, including self-hosted), and Local markdown (<code>.goal-workflow/issues/</code>).</li>
-          <li>Edits whichever of <code>CLAUDE.md</code> or <code>AGENTS.md</code> already exists — never creates both.</li>
+          <li>Probes the repository first and updates existing version-1 contracts incrementally while preserving custom sections; refuses unsafe version downgrades.</li>
+          <li>Stores machine-readable defaults in YAML frontmatter with <code>auto_merge</code> and <code>auto_close</code> false by default.</li>
+          <li>Supports GitHub (<code>gh</code>), GitLab (<code>glab</code>, including self-hosted), and namespaced Local markdown Issues.</li>
         </ul>
         <pre><code>/goal-workflow-setup</code></pre>
       </article>
@@ -363,6 +363,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <ul>
           <li>Settles codebase facts itself, frames the problem upfront, and pushes back candidly against scope bloat or code/glossary contradictions.</li>
           <li>Grills unresolved decisions by dependency frontier in rounds (with <code>references/grilling-guide.md</code>) until empty, sharpening domain terms and state models inline.</li>
+          <li>Assigns stable <code>US-*</code>, <code>FR-*</code>, and <code>AC-*</code> IDs, requires measurable goals, explicit Non-Goals, and surfaced assumptions.</li>
           <li>Authors from <code>references/prd-template.md</code>, runs a <code>references/unslop-guide.md</code> pass to cut vanity goals and AI filler, and supports <code>--strict</code> EARS + DbC.</li>
         </ul>
         <pre><code>/prd Add task priority filtering   # or: /prd --strict Payment idempotency</code></pre>
@@ -382,6 +383,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <h4>Key Rules</h4>
         <ul>
           <li>Sketches two shapes for real design forks, proposes 1–2 highest public test seams (catches/misses), and waits for confirmation.</li>
+          <li>Preserves PRD/requirement IDs for traceability and separates observed facts from assumptions.</li>
           <li>Encodes rules in types, schemas, and state tables rather than restating PRD prose; rejects speculative wrappers and strawman rationale.</li>
           <li>Runs a mandatory <code>references/unslop-guide.md</code> pass before review to strip AI filler, synonym drift, and <code>TBD</code>s.</li>
         </ul>
@@ -390,7 +392,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-to-issues">
         <div class="skill-head">
           <div>
-            <h3><code>/to-issues</code> — Vertically-sliced tracer-bullet Issues with blocking edges</h3>
+            <h3><code>/to-issues</code> — Vertical Issues with hard blockers, soft ordering hints, stable IDs, and deduplicated publishing</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/to-issues/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -402,19 +404,19 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <h4>Key Rules</h4>
         <ul>
           <li>Rejects horizontal layer slices (all DB / all API / all UI); every Issue must pass the demo test.</li>
-          <li>Surfaces prefactoring groundwork first; uses expand → migrate → contract for wide mechanical refactors.</li>
-          <li>Quizzes the user on granularity, demo paths, and blocking edges before publishing blockers-first.</li>
+          <li>Separates hard <code>Blocked by</code> prerequisites from <code>Soft order</code> hints; cycles must be resolved before publishing.</li>
+          <li>Normalizes GitHub/GitLab/Local fields, deduplicates on update, and uses namespaced Local IDs such as <code>login/01</code>.</li>
         </ul>
         <pre><code>/to-issues tasks/spec-priority-system.md</code></pre>
       </article>
       <article class="skill-doc" id="skill-implement-it">
         <div class="skill-head">
           <div>
-            <h3><code>/implement-it</code> — Single-issue seam-first vertical TDD implementation + review handoff</h3>
+            <h3><code>/implement-it</code> — Seam-first vertical TDD in standalone mode or coordinator-driven <code>--worker</code> mode</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/implement-it/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Executes one Issue or focused SPEC cleanly: settles data shapes and test seams first, builds in red→green vertical TDD slices, verifies full checks, and hands off to an independent <code>/review-it</code> context.</p>
+        <p>Executes one Issue with baseline capture, vertical TDD, structured evidence, and scoped commits. Standalone mode requires independent review; <code>--worker</code> stops after verified commit and returns a machine-readable handoff.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/implement-it</code>, <code>implement-it</code>, <code>implement issue</code>, <code>实现issue</code></div>
           <div><span class="meta-k">Inputs & Output:</span> Issue ID/file or SPEC + <code>docs/agents/workflow.md</code> → tested commits on feature branch</div>
@@ -422,88 +424,88 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <h4>Key Rules</h4>
         <ul>
           <li>Rejects internal-mocking tests and tautological assertions that mirror implementation logic.</li>
-          <li>Never self-approves: requires a fresh review subagent (reports <code>BLOCKED: independent review</code> if spawning is unavailable).</li>
-          <li>Commits scoped files only; never pushes or closes Issues unless <code>/ship-it</code> is requested.</li>
+          <li>Separates pre-existing failures from regressions and never reports success without command output.</li>
+          <li>Standalone never self-approves; worker mode has no review/ship authority and returns PASS/FAIL plus evidence.</li>
         </ul>
         <pre><code>/implement-it 42   # or: /implement-it .goal-workflow/issues/priority/01-schema.md</code></pre>
       </article>
       <article class="skill-doc" id="skill-loop-it">
         <div class="skill-head">
           <div>
-            <h3><code>/loop-it</code> — Checkpointed sequential runner delegating each issue to fresh subagents</h3>
+            <h3><code>/loop-it</code> — Checkpointed serial DAG runner on one feature integration branch</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/loop-it/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Drives an entire backlog of open Issues sequentially in topological order with <code>.loop-state.json</code> crash recovery, isolating implementation and review in separate fresh subagents per Issue.</p>
+        <p>Runs open Issues sequentially in hard-dependency order. Each branch starts from the reviewed feature integration tip, workers and reviewers stay isolated, and <code>.loop-state.json</code> binds commits to checkpoints for safe resume.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/loop-it</code>, <code>loop issues</code>, <code>批量实现</code>, <code>恢复循环</code></div>
-          <div><span class="meta-k">Inputs & Output:</span> Open Issues (GitHub / GitLab / Local) → feature branches + <code>.loop-state.json</code></div>
+          <div><span class="meta-k">Inputs & Output:</span> Open Issues (GitHub / GitLab / Local) → reviewed commits on one integration branch + <code>.loop-state.json</code></div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Parses both native GitHub <code>blockedBy</code> links and <code>Blocked by:</code> / <code>Depends on:</code> / <code>Dependencies:</code> text.</li>
-          <li>Implementer subagent and reviewer subagent are always distinct fresh contexts.</li>
-          <li>Ship is opt-in: defaults to <code>done</code> on feature branches unless the user explicitly asked to ship.</li>
+          <li>Hard dependency cycles and missing blockers stay blocked; soft ordering hints never block correctness.</li>
+          <li>Every dependent branch is cut from the current integration tip, so prerequisite code is actually visible.</li>
+          <li>Bind approval to <code>reviewed_sha</code>; rollback failed integration cleanly and preserve the Issue branch for recovery.</li>
         </ul>
         <pre><code>/loop-it   # or: /loop-it --ship (if user explicitly asks to ship)</code></pre>
       </article>
       <article class="skill-doc" id="skill-graph">
         <div class="skill-head">
           <div>
-            <h3><code>/graph</code> — Parallel DAG wave runner merging into one integration branch</h3>
+            <h3><code>/graph</code> — Parallel wave runner with hard/soft edges, integrated wave review, rollback and resume</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/graph/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Turns independent tasks/Issues into a layered DAG, executes each wave concurrently in isolated <code>git worktree</code>s, merges passing nodes sequentially into ONE integration branch at each wave barrier, and runs one unified independent <code>/review-it</code>.</p>
+        <p>Builds a hard-dependency DAG, executes ready nodes concurrently in isolated worktrees, merges passing branches into one integration branch at each wave barrier, then runs full checks and one unified independent review before unblocking dependents.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/graph</code>, <code>task graph</code>, <code>parallel implement</code>, <code>并发实现</code>, <code>任务图</code></div>
           <div><span class="meta-k">Inputs & Output:</span> PRD / SPEC / Issues → <code>.graph_state</code> + live <code>graph.html</code> + unified <code>feat/&lt;task-slug&gt;</code> branch</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Serializes nodes that touch the same non-wiring logic (<code>scope_hint</code> collision check) before fan-out.</li>
-          <li>Eliminates multi-PR merge races by merging into one integration branch instead of having N workers ship straight to <code>main</code>.</li>
-          <li>Supports dynamic re-planning when a node emits <code>NEW_WORK:</code>, and blocks dependents of failed nodes.</li>
+          <li>Never breaks or drops hard-dependency cycles/missing edges; soft scheduling hints only order likely file conflicts.</li>
+          <li>Runs full integration checks plus one independent <code>/review-it</code> per wave before marking nodes <code>integrated</code>.</li>
+          <li>Preserves failed work on recovery branches, restores the integration tip, and re-layers <code>NEW_WORK:</code> dynamically.</li>
         </ul>
         <pre><code>/graph tasks/spec-auth.md</code></pre>
       </article>
       <article class="skill-doc" id="skill-review-it">
         <div class="skill-head">
           <div>
-            <h3><code>/review-it</code> — Independent Two-Axis review (Standards vs Spec) + optional Adversarial / <code>--strict</code></h3>
+            <h3><code>/review-it</code> — Snapshot-bound independent two-axis review with exact staged/unstaged/untracked scope</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/review-it/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Acts as the non-bypassable quality gate: dispatches parallel fresh subagents for Standards and Spec review alongside tests/linters, plus optional Adversarial Proof-by-Run (<code>--adversarial</code>) and strict formal traceability (<code>--strict</code>).</p>
+        <p>Pins the review target with a deterministic snapshot manifest, reruns verification, and dispatches fresh read-only Standards and Spec reviewers. Any later code change invalidates the verdict.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/review-it</code>, <code>code review</code>, <code>autoreview</code>, <code>--adversarial</code>, <code>--strict</code></div>
-          <div><span class="meta-k">Inputs & Output:</span> Dirty tree or <code>&lt;base&gt;...HEAD</code> diff + Standards + Spec → <code>## Standards</code> &amp; <code>## Spec</code> + <code>CLEAN</code> / <code>BLOCKED</code></div>
+          <div><span class="meta-k">Inputs & Output:</span> Snapshot manifest + Standards + Spec → severity-ranked separate axes + <code>CLEAN</code> / <code>BLOCKED</code> bound to SHA</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Never lets the code-writing context self-approve (<code>BLOCKED: independent review</code> if subagents are unavailable).</li>
-          <li>Never merges or reranks Standards vs Spec so clean style cannot mask missing functionality.</li>
-          <li><code>--adversarial</code> re-runs every claimed repro and drops all unproven speculation.</li>
+          <li>Covers committed, staged, unstaged, and untracked changes via <code>review_scope.py</code>; never relies on bare <code>git diff</code>.</li>
+          <li>Re-checks the snapshot manifest before sign-off and invalidates prior approval on any change.</li>
+          <li>Uses BLOCKER/MAJOR/MINOR findings with repro evidence, keeps the two axes separate, and forbids reviewer edits.</li>
         </ul>
         <pre><code>/review-it   # or: /review-it --adversarial   /review-it --strict</code></pre>
       </article>
       <article class="skill-doc" id="skill-ship-it">
         <div class="skill-head">
           <div>
-            <h3><code>/ship-it</code> — Commit, push, PR/MR (Evidence &amp; Merge Danger), merge, and close Issue</h3>
+            <h3><code>/ship-it</code> — Stage-gated delivery: commit, push, PR/MR, merge, close only as explicitly authorized</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/ship-it/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
-        <p>Completes delivery after <code>/review-it</code> passes: stages scoped files, pushes branch, opens PR/MR with Before/After Evidence and Merge Danger, verifies CI, squash-merges, and posts a structured summary on the Issue.</p>
+        <p>Stops at the requested delivery stage, reuses existing PR/MR records, verifies review currency and CI, and handles Local repositories without remote-only commands.</p>
         <div class="meta-grid">
           <div><span class="meta-k">Triggers:</span> <code>/ship-it</code>, <code>commit and merge</code>, <code>创建PR</code>, <code>合入</code>, <code>关闭issue</code></div>
           <div><span class="meta-k">Inputs & Output:</span> Reviewed feature branch + Issue <code>#N</code> → merged PR/MR + Issue summary + clean default branch</div>
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Adapts automatically to GitHub (<code>gh</code>), GitLab / self-hosted (<code>glab</code>), or Local markdown via <code>docs/agents/workflow.md</code>.</li>
-          <li>Omits empty optional sections instead of padding boilerplate on trivial/doc PRs.</li>
-          <li>Always posts Design Decisions / Deviations / Tradeoffs / Open Questions on the Issue before closing.</li>
+          <li>Infers the furthest explicitly authorized stage; “create PR” creates/updates the PR and stops.</li>
+          <li>Requires current review identity and green CI; any code change invalidates review before merge.</li>
+          <li>Reuses existing PR/MR, never force-pushes, and uses separate Local merge/close behavior.</li>
         </ul>
         <pre><code>/ship-it #42</code></pre>
       </article>
@@ -529,13 +531,14 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
           <li>No code edits or theory-chasing before a deterministic red-capable command runs.</li>
           <li>Tags all temporary probes <code>[DEBUG-&lt;4hex&gt;]</code> and verifies zero remain before closing; redacts all secrets first.</li>
           <li>Performance branch isolates the actual limiter (CPU/I/O/lock/harness) before optimizing.</li>
+          <li>Completion report includes minimal repro, confirmed root-cause evidence, regression proof, and residual gaps.</li>
         </ul>
         <pre><code>/debug-it Checkout returns 500 when discount equals subtotal</code></pre>
       </article>
       <article class="skill-doc" id="skill-verify-it">
         <div class="skill-head">
           <div>
-            <h3><code>/verify-it</code> — Generate &amp; maintain project-local <code>verify-&lt;app&gt;</code> end-to-end verification skill</h3>
+            <h3><code>/verify-it</code> — Generate/maintain <code>verify-&lt;app&gt;</code> and write machine-readable evidence records</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/verify-it/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -547,8 +550,8 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <h4>Key Rules</h4>
         <ul>
           <li>Self-Proof Gate: never finishes without actually running Launch → Doctor → Drive → Cleanup on at least one feature.</li>
+          <li>Writes <code>tasks/verification/&lt;slug&gt;.json</code> with commit identity, exact commands, outcomes, artifacts, and unverified cases.</li>
           <li>Mode B separates doc drift, harness gap, and product gap — never edits product code during maintenance.</li>
-          <li>Never weakens a test journey to fake a pass when prerequisites are missing.</li>
         </ul>
         <pre><code>/verify-it   # generate or audit verify-&lt;app&gt;</code></pre>
       </article>
@@ -569,13 +572,14 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
           <li>Requires a mistake to recur twice (or be a high-cost failure mode) before promoting it.</li>
           <li>Proves every new lint/CI check against a real reproduction of the past mistake.</li>
           <li>Prunes stale caches and no-op rules before adding new ones; keeps <code>docs/agents/workflow.md</code> synced.</li>
+          <li>Closes with an outcome report naming each accepted change, its failing-then-passing proof, and deferred follow-ups.</li>
         </ul>
         <pre><code>/retro-it</code></pre>
       </article>
       <article class="skill-doc" id="skill-walkthrough">
         <div class="skill-head">
           <div>
-            <h3><code>/walkthrough</code> — Phase-2 walkthrough (plain opening, provenance-labeled proof, HTML)</h3>
+            <h3><code>/walkthrough</code> — Phase-2 walkthrough with plain opening and acceptance evidence index</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/walkthrough/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -587,7 +591,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         <h4>Key Rules</h4>
         <ul>
           <li>Plain-language opening forbids code identifiers — explains user-visible before/after first.</li>
-          <li>Traces any pre-existing test failures by commit hash rather than waving them off as &#x27;unrelated&#x27;.</li>
+          <li>Maps every in-scope acceptance criterion to a command/artifact and provenance label; stale evidence must be rerun.</li>
           <li>Bundled <code>scripts/md2html.py</code> renders with zero third-party dependencies (and enhances via Python <code>markdown</code> if installed).</li>
         </ul>
         <pre><code>/walkthrough priority-system</code></pre>
@@ -595,7 +599,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-understand">
         <div class="skill-head">
           <div>
-            <h3><code>/understand</code> — Turn fresh changes into an interactive diff + explanation webpage</h3>
+            <h3><code>/understand</code> — Interactive diff review webpage with scope hashes and stale-snapshot detection</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/understand/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -606,8 +610,8 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Excludes <code>.understand/</code> from untracked diffs automatically and merges annotations cleanly on re-scan (<code>--reset</code> to clear).</li>
-          <li>Validates <code>side</code>/<code>start</code>/<code>end</code> against real hunk line numbers during <code>render</code> and reports mismatches as <code>warnings</code>.</li>
+          <li>Records <code>baseSha</code>, <code>headSha</code>, and <code>diffHash</code>; re-running <code>scan</code> merges annotations incrementally.</li>
+          <li><code>render</code> warns when the snapshot changed since <code>scan</code> and validates every line anchor against real hunks.</li>
           <li>Marks inferred requirements explicitly (<code>inferred: true</code>) when no PRD/Issue reference exists.</li>
         </ul>
         <pre><code>/understand   # or narrow scope: python3 understand.py scan --base HEAD~1</code></pre>
@@ -615,7 +619,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-code-to-spec">
         <div class="skill-head">
           <div>
-            <h3><code>/code-to-spec</code> — Reverse-engineer a grounded SPEC from an existing codebase</h3>
+            <h3><code>/code-to-spec</code> — Evidence-labeled reverse SPEC with incremental updates and defect separation</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/code-to-spec/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -626,9 +630,9 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Verifies every claim against actual implementation; lists ambiguities under <code>Known Gaps &amp; Assumptions</code>.</li>
+          <li>Labels claims Observed/Inferred/Unknown and records analyzed commit, baseline, and worktree state.</li>
           <li>Describes contracts and boundaries rather than pasting source implementations.</li>
-          <li>Adapts scan strategy for &gt;1,000-file repos by tracing from entry points.</li>
+          <li>Flags suspicious current behavior as a possible defect rather than codifying it as intended design.</li>
         </ul>
         <pre><code>/code-to-spec</code></pre>
       </article>
@@ -646,7 +650,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Applies the Deletion Test for shallow pass-through wrappers and deduplicates overlapping principles into one primary finding.</li>
+          <li>Applies the Deletion Test, deduplicates root causes, and prioritizes by impact/frequency/evidence/remediation cost.</li>
           <li>Separates unmeasured Big-O heuristics under <code>Candidates Requiring Measurement</code> (excluded from severity totals).</li>
           <li><code>--audit</code> loads <code>references/audit-trajectory.md</code> to audit git habits, say-do gaps, and 6-month churn x coupling risk with strict <code>file:line</code> + <code>commit SHA</code> evidence.</li>
         </ul>
@@ -655,7 +659,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
       <article class="skill-doc" id="skill-refactor">
         <div class="skill-head">
           <div>
-            <h3><code>/refactor</code> — Small-step Fowler refactoring with characterization tests &amp; counter-pressures</h3>
+            <h3><code>/refactor</code> — Small-step refactoring with baseline behavior contract and before/after proof</h3>
           </div>
           <a class="src-link" href="https://github.com/smallnest/goal-workflow/blob/master/skills/refactor/SKILL.md" target="_blank" rel="noopener">View SKILL.md ↗</a>
         </div>
@@ -666,9 +670,9 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
         </div>
         <h4>Key Rules</h4>
         <ul>
-          <li>Refuses mixing behavior changes with refactoring in the same commit.</li>
-          <li>Records one Decision Card (primary smell, evidence, lens, counter-pressures, baseline) before editing.</li>
-          <li>Deletes stale comments and single-use speculative seams once structure is clear.</li>
+          <li>Refuses behavior changes; any observable difference stops the refactor and moves to <code>implement-it</code>.</li>
+          <li>Captures the behavior contract before editing and compares baseline vs post-step evidence.</li>
+          <li>Checks counter-pressures against speculative abstractions and preserves errors/ordering/cleanup semantics.</li>
         </ul>
         <pre><code>/refactor src/orders/pricing.ts</code></pre>
       </article>

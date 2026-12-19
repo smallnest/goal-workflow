@@ -1,15 +1,41 @@
 # Goal Workflow Contract (GitLab)
 
-## Repository Contract
+```yaml
+---
+version: 1
+repository:
+  default_branch: main
+tracker:
+  type: gitlab
+  host: gitlab.com
+  issues_dir: null
+checks:
+  build: "none"
+  typecheck: "none"
+  lint: "none"
+  test: "<command>"
+domain:
+  glossary: GLOSSARY.md
+  adr: docs/adr/
+execution:
+  concurrency: 3
+  max_retries: 2
+review:
+  independent: true
+  max_rounds: 2
+delivery:
+  auto_merge: false
+  auto_close: false
+verification:
+  skills: []
+---
+```
 
-- **Tracker:** `gitlab` (`glab` CLI)
-- **GitLab host:** `<gitlab.com or self-hosted hostname>`
-- **Default branch:** `<main|master>`
-- **Build:** `<command or none>`
-- **Typecheck:** `<command or none>`
-- **Lint:** `<command or none>`
-- **Test:** `<command>`
-- **Domain docs:** `GLOSSARY.md`, `docs/adr/` (if present)
+## Contract Rules
+
+- GitLab has no portable native blocker field, so `Blocked by: #N, #M` in each Issue body is authoritative.
+- `delivery.auto_merge` and `delivery.auto_close` default to `false`; an explicit user request overrides them for that run.
+- Record generated verification skills in `verification.skills` and add a short `## Verification Skills` section under the contract.
 
 ## Tracker Operations (`glab`)
 
@@ -20,6 +46,7 @@ For self-hosted instances, export `GITLAB_HOST=<host>` or pass `--hostname <host
 - **View issue:** `glab issue view <N> --comments`
 - **Create issue:** `glab issue create --title "<title>" --description "<body>"` *(record `Blocked by: #X` in body)*
 - **Create & inspect MR:**
+  `glab mr list --source-branch <branch> --state opened`
   `glab mr create --title "<title>" --description "<body>" --source-branch <branch> --target-branch <default-branch>`
   `glab mr view --output json`
 - **Merge MR:** `glab mr merge --squash --remove-source-branch --yes`

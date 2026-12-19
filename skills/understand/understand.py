@@ -14,6 +14,7 @@
 只依赖 Python 标准库；不联网（Prism.js 走 CDN，在浏览器里加载）。
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -103,6 +104,10 @@ def collect_diff(root, base, pathspecs=None, exclude_dir=None):
         if d:
             diffs.append(d)
     return "\n".join(d for d in diffs if d.strip())
+
+
+def diff_digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
@@ -207,6 +212,8 @@ def cmd_scan(args):
     files = parse_diff(diff_text)
 
     base_short = sh(["git", "rev-parse", "--short", base], cwd=root).strip() or base
+    base_sha = sh(["git", "rev-parse", base], cwd=root).strip() or base
+    head_sha = sh(["git", "rev-parse", "HEAD"], cwd=root).strip()
     branch = sh(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=root).strip()
 
     data = {
@@ -214,6 +221,12 @@ def cmd_scan(args):
         "summary": "",
         "base": base_short,
         "branch": branch,
+        "scope": {
+            "baseSha": base_sha,
+            "headSha": head_sha,
+            "diffHash": diff_digest(diff_text),
+            "pathspecs": list(args.path),
+        },
         "generatedAt": args.now or datetime.now().strftime("%Y-%m-%d %H:%M"),
         "files": [
             {
@@ -280,6 +293,7 @@ def cmd_scan(args):
         "ok": True,
         "root": root,
         "base": base_short,
+        "scope": data["scope"],
         "files": len(data["files"]),
         "additions": sum(f["additions"] for f in data["files"]),
         "deletions": sum(f["deletions"] for f in data["files"]),
@@ -336,8 +350,18 @@ def cmd_render(args):
     with open(data_path, encoding="utf-8") as fp:
         data = json.load(fp)
 
-    ann_path = os.path.join(out, "annotations.json")
     warnings = []
+    root = repo_root()
+    scope = data.get("scope") or {}
+    if scope.get("baseSha"):
+        current_head = sh(["git", "rev-parse", "HEAD"], cwd=root).strip()
+        current_diff = collect_diff(root, scope["baseSha"], scope.get("pathspecs") or [], exclude_dir=out)
+        if current_head != scope.get("headSha") or diff_digest(current_diff) != scope.get("diffHash"):
+            warnings.append(
+                "snapshot changed since scan; rerun `python3 understand.py scan` and review new annotations before rendering"
+            )
+
+    ann_path = os.path.join(out, "annotations.json")
     if os.path.exists(ann_path):
         with open(ann_path, encoding="utf-8") as fp:
             ann = json.load(fp)

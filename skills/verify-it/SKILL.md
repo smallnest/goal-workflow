@@ -10,7 +10,7 @@ Every serious project needs a repeatable, scripted way for an agent to drive the
 - **Mode A (Generate):** When the repo has no `verify-*` skill yet, interview the codebase and generate a tested, project-local `verify-<app>` skill plus a `features/` map.
 - **Mode B (Maintain):** When a `verify-*` skill already exists (or the user asks to audit/update it), verify every feature file against source and drive every feature live to eliminate drift.
 
-Outputs from `verify-<app>` feed directly into `/walkthrough` and `/ship-it` as verifiable evidence.
+Outputs from `verify-<app>` feed directly into `/implement-it`, `/review-it`, `/walkthrough`, and `/ship-it` as verifiable evidence. Record every run in `tasks/verification/<slug>.json` using [references/evidence-format.md](./references/evidence-format.md) so later skills can consume exact commands, outcomes, commit identity, and artifact paths.
 
 ---
 
@@ -72,7 +72,8 @@ A generated verification skill that was never executed is a draft, not a deliver
 2. Verify proof artifacts **still exist** at the named output path after cleanup.
 3. Clean up on failed iterations too so broken attempts never strand processes or ports.
 4. If verified in a stand-in environment (e.g., local container vs. remote VM), explicitly list every setup step the stand-in covered that remains unverified on the real target.
-5. **Register in contract:** if `docs/agents/workflow.md` exists, record the generated `<skill-dir>/SKILL.md` path under `Verify:` so `/prd`, `/implement-it`, and `/walkthrough` discover it automatically.
+5. **Register in contract:** if `docs/agents/workflow.md` exists, add the generated `<skill-dir>/SKILL.md` path to `verification.skills: []` so downstream skills can discover it.
+6. **Write evidence record:** create `tasks/verification/<slug>.json` in the documented format with the tested `head_sha`, worktree state, each check's status/exit code/observed result, and surviving artifact paths. Keep failed or blocked runs as records too.
 
 ---
 
@@ -98,7 +99,8 @@ Only edit files inside the verification skill's own directory (`SKILL.md`, `feat
    - Clean up residue from failed drives as well as passing ones.
    - Re-drive any harness fix live before finishing.
    - Mark unreachable features `verified-unreachable` only with the exact missing prerequisite and attempted command/route.
-5. **Report Outcome:** Declare exactly one status:
+5. **Write evidence record:** write `tasks/verification/<slug>.json` with the tested commit/worktree, every feature result, exact commands, observed results, and proof artifact paths. Mark skipped/unreachable checks explicitly under `checks` or `unverified`; never omit them to inflate coverage.
+6. **Report Outcome:** Declare exactly one status:
    - **`clean`** — all mapped features verified from source and live run; no edits needed.
    - **`changed`** — verified corrections applied to the skill/map/helpers (re-read changed files and confirm live proof).
    - **`blocked`** — coverage or proof could not complete; state the exact blocker.

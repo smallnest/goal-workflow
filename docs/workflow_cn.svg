@@ -45,7 +45,7 @@
 
   <rect x="680" y="112" width="220" height="66" rx="10" fill="#FFFFFF" stroke="#D8D2C8" stroke-width="1.4"/>
   <text x="790" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/to-issues</text>
-  <text x="790" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">垂直切片 + 依赖边</text>
+  <text x="790" y="160" text-anchor="middle" font-size="12" fill="#6E6A64">垂直切片 + 硬/软依赖</text>
 
   <line x1="518" y1="178" x2="518" y2="202" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
 
@@ -59,27 +59,27 @@
 
   <rect x="400" y="206" width="236" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
   <text x="518" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/loop-it</text>
-  <text x="518" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">串行批处理</text>
+  <text x="518" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">串行 → 集成支路</text>
 
   <rect x="644" y="227" width="28" height="24" rx="12" fill="#F3F1EA" stroke="#E0DBD3"/>
   <text x="658" y="243" text-anchor="middle" font-size="11" font-weight="600" fill="#7C7770">或</text>
 
   <rect x="680" y="206" width="220" height="66" rx="10" fill="#FDF5F1" stroke="#D97757" stroke-width="1.5"/>
   <text x="790" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/graph</text>
-  <text x="790" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">并发 → 集成支路</text>
+  <text x="790" y="254" text-anchor="middle" font-size="12" fill="#6E6A64">并发 → 波次评审</text>
 
   <line x1="518" y1="272" x2="518" y2="296" stroke="#8A847C" stroke-width="1.6" marker-end="url(#wf-arr)"/>
 
   <!-- Tier 4: Review & Ship -->
   <rect x="176" y="300" width="310" height="66" rx="10" fill="#EEF5F0" stroke="#3D7A5A" stroke-width="1.5"/>
   <text x="331" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/review-it</text>
-  <text x="331" y="348" text-anchor="middle" font-size="12" fill="#2F6F4E">独立双轴 + 可选对抗实证</text>
+  <text x="331" y="348" text-anchor="middle" font-size="12" fill="#2F6F4E">快照绑定独立双轴评审</text>
 
   <line x1="486" y1="333" x2="545" y2="333" stroke="#8A847C" stroke-width="1.5" marker-end="url(#wf-arr)"/>
 
   <rect x="550" y="300" width="310" height="66" rx="10" fill="#EEF3FA" stroke="#2B6CB0" stroke-width="1.5"/>
   <text x="705" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1E1D">/ship-it</text>
-  <text x="705" y="348" text-anchor="middle" font-size="12" fill="#2B6CB0">轻量证据 + 风险评估</text>
+  <text x="705" y="348" text-anchor="middle" font-size="12" fill="#2B6CB0">分阶段授权交付</text>
 
   <line x1="518" y1="366" x2="518" y2="393" stroke="#8A847C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#wf-arr)"/>
 

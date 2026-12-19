@@ -1,6 +1,6 @@
 ---
 name: smell
-description: "Detect architectural anti-patterns, shallow modules, coupling/cohesion smells, complexity hotspots, observability gaps, and optional MISRA-inspired safety violations, validated against real callers and workload. Supports optional --audit mode for git trajectory habits, say-do gap, and compounding churn x coupling risk. Triggers on: /smell, code smell, architecture smell, find anti-patterns, --audit, repo audit, 架构坏味道, 代码坏味道, 复杂度分析, 演化审计, 演进风险."
+description: "Detect architectural anti-patterns, shallow modules, coupling/cohesion smells, complexity hotspots, observability gaps, and optional MISRA-inspired safety violations, validated against real callers and workload. Supports optional `--audit` mode for git trajectory habits, say-do gap, and compounding churn x coupling risk. Triggers on: /smell, code smell, architecture smell, find anti-patterns, --audit, repo audit, 架构坏味道, 代码坏味道, 复杂度分析, 演化审计, 演进风险."
 user-invocable: true
 ---
 
@@ -33,6 +33,7 @@ Observability rules & opt-in MISRA safety rules (hard prohibitions on safety-cri
    - `Critical`: correctness, reliability, security, data consistency, or measured system impact.
    - `Warning`: repeated change cost or clear runtime/maintenance friction.
    - `Suggestion`: local low-impact improvement with evidence.
+4. Prioritize by expected benefit: combine user/business impact, likely frequency, evidence confidence, and remediation cost. Drop findings with no concrete change or operating benefit; do not recommend mechanical cleanup merely because a catalog label matches. Each confirmed finding must state **why now** and the smallest verifiable improvement.
 
 ## Optional `--audit` Mode (Trajectory, Say-Do Gap & Compounding Risk)
 
@@ -43,4 +44,4 @@ When `--audit` (or trajectory/say-do/decay audit) is requested, load [references
 
 ## Step 4: Save Report
 
-Save to `tasks/smell-report-<YYYY-MM-DD-HHmm>.md` covering: Executive Summary, Architectural Style vs. Reality, Findings by Severity (with `file:line`, Evidence strength `Measured|Observed|Inferred`, Confidence, Smallest Recommendation, Verification), Candidates Requiring Measurement, Deepening Opportunities, and Prioritized Roadmap. When `--audit` runs, append the 3 trajectory sections and route structural fixes to `/refactor` and recurring habit guardrails to `/retro-it`. Present a concise summary to the user.
+Save to `tasks/smell-report-<YYYY-MM-DD-HHmm>.md` covering: Executive Summary, Architectural Style vs. Reality, Findings by Severity/Priority (with `file:line`, Impact/Frequency, Evidence strength `Measured|Observed|Inferred`, Confidence, Smallest Recommendation, Why Now, Verification), Candidates Requiring Measurement, Deepening Opportunities, and an effort-aware Prioritized Roadmap. When `--audit` runs, append the 3 trajectory sections and route structural fixes to `/refactor` and recurring habit guardrails to `/retro-it`. Present a concise summary to the user.

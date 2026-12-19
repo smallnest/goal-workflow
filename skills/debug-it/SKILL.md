@@ -136,7 +136,19 @@ Execution sequence:
 Before reporting done, verify every item from real command output (never "it compiles"):
 - [ ] Original Phase 1 repro passes (paste redacted before/after command & output).
 - [ ] Regression test passes (or missing seam is explicitly documented).
+- [ ] A ranked falsifiable hypothesis was confirmed by direct observation before changing production code.
 - [ ] Zero leftover `[DEBUG-...]` probes (`git grep '\[DEBUG-'` returns nothing).
 - [ ] Throwaway harnesses/files deleted (or moved to a clearly marked scratch/debug location if requested).
 - [ ] Commit/PR summary states the confirmed root cause (the hypothesis that proved true) so future debuggers learn.
 - [ ] **Closeout:** for non-trivial code fixes, run `/review-it`; if this belongs to a recurring bug class, run `/retro-it` to lock in structural prevention.
+
+## Required Completion Report
+
+Report these fields using observed command output:
+
+1. **Symptom & minimal repro:** exact command/fixture, expected vs actual, and red result.
+2. **Root-cause evidence:** the confirmed falsifiable hypothesis and the observation that proved it.
+3. **Fix & regression:** what changed at the root cause, the new regression test, and its green result.
+4. **Residual risk / missing seam:** any untested path, missing harness, or follow-up review.
+
+Do not claim a root cause from correlation alone. If the feedback loop or regression seam is impossible, report the gap explicitly instead of inventing proof.

@@ -27,9 +27,9 @@ Cover happy paths, roles and permissions, empty/loading/error states, and edge c
 ### US-001: <Short action title>
 - **Story:** As a <role>, I want <capability>, so that <benefit>.
 - **Acceptance criteria:**
-  - [ ] <Falsifiable criterion that fails on the current base commit and can be verified by observation, test, or tool>
-  - [ ] <Failure or edge behavior with explicit observable outcome>
-  - [ ] *(UI stories only)* Verify in a browser via the project `verify-<app>` skill or a headless browser run.
+  - [ ] `AC-US-001-1`: <Falsifiable criterion that fails on the current base commit and can be verified by observation, test, or tool>
+  - [ ] `AC-US-001-2`: <Failure or edge behavior with explicit observable outcome>
+  - [ ] `AC-US-001-3`: *(UI stories only)* Verify in a browser via the project `verify-<app>` skill or a headless browser run.
 
 <!-- Good vs. Bad AC check:
   Bad:  "Priority filter works well and handles errors properly."
@@ -45,8 +45,8 @@ Cover happy paths, roles and permissions, empty/loading/error states, and edge c
 
 ## 5. Functional requirements
 Atomic, testable statements (one behavior per FR, without repeating stories verbatim):
-- **FR-1:** ...
-- **FR-2:** ...
+- **FR-001:** ...
+- **FR-002:** ...
 
 *(If `--strict`, safety-critical, or user requests EARS/DbC: load `references/formal-spec.md` and write every FR in one of the 5 EARS patterns with Preconditions, Postconditions, and Invariants.)*
 

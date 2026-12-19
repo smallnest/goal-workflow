@@ -50,13 +50,13 @@ Format each frontier round (or use structured multi-choice prompts when supporte
 Follow [references/prd-template.md](./references/prd-template.md). Omit sections that do not apply (never pad boilerplate) and keep the PRD under 400 lines (split by sub-feature if larger):
 
 1. **User-perspective framing:** state the Problem Statement and Solution from the user or caller's perspective. Keep brittle source file paths, line numbers, and implementation tasks out of the PRD.
-2. **Exhaustive, falsifiable user stories (`US-001`, `US-002`, ...):** cover happy paths, roles and permissions, empty and error states, and edge cases; size each story for one focused session:
+2. **Exhaustive, falsifiable user stories (`US-001`, `US-002`, ...):** assign stable IDs and acceptance IDs (`AC-US-001-1`, ...) once written and never renumber them during review. cover happy paths, roles and permissions, empty and error states, and edge cases; size each story for one focused session:
    - **Description:** `As a <user>, I want <capability>, so that <benefit>.`
-   - **Acceptance criteria:** every criterion must fail on the base commit and be observable, testable, or tool-verifiable (reject vague prose like *"works well"*). UI stories MUST include browser verification (`Verify in a browser via the project verify-<app> skill or a headless browser run`).
+   - **Acceptance criteria (`AC-US-001-1`, ...):** every criterion must fail on the base commit and be observable, testable, or tool-verifiable (reject vague prose like *"works well"*). UI stories MUST include browser verification (`Verify in a browser via the project verify-<app> skill or a headless browser run`).
    - **Mandatory final E2E story (`US-NNN`):** covers the full happy path plus at least one critical failure or edge path end-to-end, independent and repeatable.
-3. **Atomic functional requirements (`FR-1`, `FR-2`, ...):** one verifiable behavior per FR, without repeating user stories verbatim.
+3. **Atomic functional requirements (`FR-001`, `FR-002`, ...):** one verifiable behavior per FR, without repeating user stories verbatim.
    - **Strict/Formal mode (`--strict`, safety-critical, or user requests EARS/DbC):** read [references/formal-spec.md](./references/formal-spec.md) and write every FR using one of the 5 EARS patterns with a Preconditions, Postconditions, and Invariants contract.
-4. **Explicit boundaries and zero `TBD`s:** record settled grilling decisions (with rationale), compatibility constraints, concrete **Non-Goals**, and surface any `[Assumption]`s or unresolved items in **Open Questions**.
+4. **Explicit boundaries and zero `TBD`s:** state 3 to 5 measurable **Goals and Success Metrics**, record settled grilling decisions (with rationale), compatibility constraints, concrete **Non-Goals**, and surface every `[Assumption]` or unresolved item in **Open Questions**.
 
 ## Step 4: Unslop audit, review, and route
 

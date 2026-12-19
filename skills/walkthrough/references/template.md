@@ -52,6 +52,12 @@
 |---|---|---|---|---|
 | 1 | <demo step> | <clicks / inputs> | <what happened> | ✅ / ❌ |
 
+### Acceptance Evidence Index
+
+| Requirement / AC | Check or demo | Evidence (`已实测` / `代码推断` / `未验证`) | Artifact / output |
+|---|---|---|---|
+| `<FR-001 / AC-01>` | `<exact command or journey>` | `<provenance + result>` | `<path, command output, screenshot>` |
+
 ## Visual Proof
 
 ![<caption >](data:image/png;base64,<base64>)
@@ -67,7 +73,7 @@
 - **What to apply:** `<migration/flag/config>` — **How:** `<manual vs automatic>` — **If order is wrong:** `<exact blast radius>`
 
 ### Draft PR
-<Summary / Evidence / Merge Danger / Test plan / Closes #N>
+<Summary / Evidence / Merge Danger / Test plan / Refs #N>
 
 ### Merge checklist
 - [ ] Build, lint, and tests pass (evidence above)
