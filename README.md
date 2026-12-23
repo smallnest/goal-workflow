@@ -63,6 +63,7 @@ npx skills add smallnest/goal-workflow
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | Evidence-labeled reverse SPEC with incremental updates and defect separation |
 | [`/smell`](./skills/smell/SKILL.md) | Context-validated architecture smells, complexity & optional `--audit` trajectory |
 | [`/refactor`](./skills/refactor/SKILL.md) | Small-step refactoring with baseline behavior contract and before/after proof |
+| [`/superman`](./skills/superman/SKILL.md) | Superman mode: five extreme engineering mandates |
 
 ### Optional Skill Modes
 
@@ -81,6 +82,16 @@ npx skills add smallnest/goal-workflow
 | [`/verify-it (Mode A / Mode B)`](./skills/verify-it/SKILL.md) | [`/verify-it`](./skills/verify-it/SKILL.md) | Mode A (Generate `verify-<app>`) vs. Mode B (Maintain & audit live against source) |
 | [`/understand --base / --out / --reset`](./skills/understand/SKILL.md) | [`/understand`](./skills/understand/SKILL.md) | Override diff base (`--base`), output directory (`--out`), or discard cached annotations (`--reset`) |
 <!-- SKILLS:END -->
+
+## Superman Mode (`/superman`)
+
+Superman mode packages five extreme engineering mandates into one on-demand skill. Invoke `/superman` for focused overhaul sprints or deliberate above-baseline polish; the skill itself contains only these five rules:
+
+1. Improve the performance of project-related code by 100x.
+2. Delete half the code while keeping every feature.
+3. Find all potential edge cases and logic flaws.
+4. Assume unlimited time and re-examine the entire technical approach of the project.
+5. Re-polish the project to the standard of a top engineer.
 
 ## Engineering Guardrails
 

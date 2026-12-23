@@ -38,6 +38,7 @@
     "./skills/understand",
     "./skills/code-to-spec",
     "./skills/smell",
-    "./skills/refactor"
+    "./skills/refactor",
+    "./skills/superman"
   ]
 }

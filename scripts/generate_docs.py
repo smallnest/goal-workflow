@@ -401,6 +401,31 @@ SKILL_DOCS: dict[str, dict[str, object]] = {
         ],
         "example": "/refactor src/orders/pricing.ts",
     },
+    "superman": {
+        "cat": "companion",
+        "en_short": "Superman mode: five extreme engineering mandates",
+        "cn_short": "超人模式：5 条极限工程指令",
+        "en_purpose": "Superman mode packages five extreme engineering mandates into one on-demand skill: 100x performance, delete half the code with no feature loss, find every edge case and logic flaw, re-examine the whole architecture with unlimited time, and re-polish the project to top-engineer standards. Use it for focused overhaul sprints or deliberate above-baseline polish; the skill contains only these five rules.",
+        "cn_purpose": "超人模式把 5 条极限工程指令打包成一个按需调用的技能：性能提升 100 倍、删掉一半代码同时保留全部功能、找出所有边界条件与逻辑漏洞、假设无限时间重新审视整个技术方案、以顶级工程师标准重新打磨项目。适合集中攻坚或刻意做一次超越日常标准的全面打磨；技能本身只包含这 5 条规则。",
+        "triggers": "`/superman`, `superman`, `超人模式`, `超人`",
+        "en_io": "Target codebase → extreme optimization, deletion, audit, redesign, and polish",
+        "cn_io": "目标代码库 → 极限优化、删减、审计、重审与打磨",
+        "en_rules": [
+            "Push performance by 100x on project-related code.",
+            "Cut the code in half while keeping every feature.",
+            "Surface all potential edge cases and logic flaws.",
+            "Re-examine the whole technical approach assuming unlimited time.",
+            "Re-polish the project to the standard of a top engineer.",
+        ],
+        "cn_rules": [
+            "把本项目相关代码的性能提升 100 倍。",
+            "删掉一半代码，同时保留所有功能。",
+            "找出所有潜在的边界条件和逻辑漏洞。",
+            "假设你有无限时间，重新审视本项目整个技术方案。",
+            "以顶级工程师的标准，把本项目相关项目重新打磨一遍。",
+        ],
+        "example": "/superman",
+    },
 }
 
 SKILL_MODES: list[dict[str, object]] = [
@@ -703,7 +728,7 @@ def _workflow_svg(is_cn: bool, standalone: bool = False) -> str:
             "ship_sub": "分阶段授权交付",
             "comp_hdr": "按需调用，不绑死主链（随时介入排障、验证、复盘与重构）",
             "comp_r1": "日常配套： /debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough",
-            "comp_r2": "审阅与重构： /understand  ·  /code-to-spec  ·  /smell  ·  /refactor",
+            "comp_r2": "审阅与重构： /understand  ·  /code-to-spec  ·  /smell  ·  /refactor  ·  /superman",
         }
     else:
         t = {
@@ -724,7 +749,7 @@ def _workflow_svg(is_cn: bool, standalone: bool = False) -> str:
             "ship_sub": "Stage-gated delivery",
             "comp_hdr": "On-demand companions (never block the core delivery chain)",
             "comp_r1": "Daily: /debug-it  ·  /verify-it  ·  /retro-it  ·  /walkthrough",
-            "comp_r2": "Insight & health: /understand  ·  /code-to-spec  ·  /smell  ·  /refactor",
+            "comp_r2": "Insight & health: /understand  ·  /code-to-spec  ·  /smell  ·  /refactor  ·  /superman",
         }
 
     size_attrs = ' width="920" height="520"' if standalone else ""
@@ -1032,7 +1057,7 @@ def render_html_doc(skills: list[str], fm_map: dict[str, dict[str, str]], lang: 
 
     <section id="companions">
       <h2>5. 工程配套技能 ({len(comp)})</h2>
-      <p>围绕排障、端到端验证、复盘防呆、走查审阅与坏味道重构的独立工具，按需随时调用。</p>
+      <p>围绕排障、端到端验证、复盘防呆、走查审阅、坏味道重构与超人模式极限打磨的独立工具，按需随时调用。</p>
 {comp_blocks}
     </section>
 
@@ -1214,7 +1239,7 @@ Companions (on-demand): /debug-it · /verify-it · /retro-it · /walkthrough · 
 
     <section id="companions">
       <h2>5. Engineering Companions ({len(comp)})</h2>
-      <p>On-demand skills for root-cause debugging, end-to-end verification harnesses, retrospectives, code walkthroughs, and structural cleanup.</p>
+      <p>On-demand skills for root-cause debugging, end-to-end verification harnesses, retrospectives, code walkthroughs, structural cleanup, and Superman-mode extreme overhaul.</p>
 {comp_blocks}
     </section>
 
@@ -1479,7 +1504,7 @@ def _quickstart_flow_svg(is_cn: bool) -> str:
     if is_cn:
         t = {
             "meta": "GOAL WORKFLOW · v2.0 PIPELINE · /goal",
-            "legend": "10 核心主链 · 8 配套",
+            "legend": f"10 核心主链 · {sum(1 for d in SKILL_DOCS.values() if d['cat'] == 'companion')} 配套",
             "setup_sub": "一次初始化 · 生成 docs/agents/workflow.md",
             "setup_tag": "每仓库一次",
             "rail1": "初始化",
@@ -1506,7 +1531,7 @@ def _quickstart_flow_svg(is_cn: bool) -> str:
     else:
         t = {
             "meta": "GOAL WORKFLOW · v2.0 PIPELINE · /goal",
-            "legend": "10 core + 8 companions",
+            "legend": f"10 core + {sum(1 for d in SKILL_DOCS.values() if d['cat'] == 'companion')} companions",
             "setup_sub": "One-time setup · writes docs/agents/workflow.md",
             "setup_tag": "once per repo",
             "rail1": "Setup",
@@ -1685,11 +1710,11 @@ def _quickstart_flow_svg(is_cn: bool) -> str:
   <line x1="968" y1="596" x2="968" y2="678" stroke="#DCD5CA" stroke-width="1.2" stroke-dasharray="4 4"/>
   <text x="204" y="637" font-family="{font}" font-size="12" font-weight="600" fill="#8A847C">{html.escape(t["row1_label"])}</text>
   <text x="204" y="671" font-family="{font}" font-size="12" font-weight="600" fill="#8A847C">{html.escape(t["row2_label"])}</text>
-  <text x="1068" y="640" text-anchor="middle" font-family="{font}" font-size="32" font-weight="700" fill="#D97757">8</text>
+  <text x="1068" y="640" text-anchor="middle" font-family="{font}" font-size="32" font-weight="700" fill="#D97757">{sum(1 for d in SKILL_DOCS.values() if d['cat'] == 'companion')}</text>
   <text x="1068" y="662" text-anchor="middle" font-family="{font}" font-size="11" font-weight="600" fill="#8A847C">{html.escape(t["comp_stat_label"])}</text>''')
 
     row1 = [("/debug-it", 122), ("/verify-it", 114), ("/retro-it", 108), ("/walkthrough", 146)]
-    row2 = [("/understand", 136), ("/code-to-spec", 152), ("/smell", 100), ("/refactor", 122)]
+    row2 = [("/understand", 120), ("/code-to-spec", 136), ("/smell", 88), ("/refactor", 104), ("/superman", 104)]
     cx = 328
     for cmd, w in row1:
         sc.append("  " + chip(cx, 633, w, cmd))

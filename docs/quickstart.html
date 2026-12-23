@@ -375,11 +375,11 @@
     <article class="lang-block" data-lang="zh">
       <section class="hero" data-sec="hero">
         <div class="hero-inner">
-          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 18 SKILLS</div>
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 19 SKILLS</div>
           <h1>5 分钟上手 Goal Workflow
             <span class="accent">一条主链，接住你从 Matt's Skills 与 pstack 带来的日常。</span>
           </h1>
-          <p class="lead">Goal Workflow 把需求深挖、设计取舍、垂直切片、TDD 实现、并发编排、独立评审与规范交付串成 18 个精简技能。仓库契约只写一次，不需要模型路由表，GitHub / 自建 GitLab / 本地任务开箱即用。</p>
+          <p class="lead">Goal Workflow 把需求深挖、设计取舍、垂直切片、TDD 实现、并发编排、独立评审与规范交付串成 19 个精简技能。仓库契约只写一次，不需要模型路由表，GitHub / 自建 GitLab / 本地任务开箱即用。</p>
           <div class="install-box">
             <span class="dollar">$</span>
             <code>npx skills add smallnest/goal-workflow</code>
@@ -391,11 +391,11 @@
             <a class="btn ghost" href="#" data-scroll-sec="migrate">查看 Matt's / pstack 迁移对照 ↓</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>18</b><span>精简技能<br>单文件 ≤160 行</span></div>
+            <div class="stat"><b>19</b><span>精简技能<br>单文件 ≤160 行</span></div>
             <div class="stat"><b>1</b><span>仓库契约<br><code>docs/agents/workflow.md</code></span></div>
             <div class="stat"><b>0</b><span>模型路由表<br>专属 Hook</span></div>
             <div class="stat"><b>3</b><span>Tracker 原生支持<br>GitHub · GitLab · Local</span></div>
-            <div class="stat"><b>10 + 8</b><span>核心交付主链<br>工程配套技能</span></div>
+            <div class="stat"><b>10 + 9</b><span>核心交付主链<br>工程配套技能</span></div>
           </div>
         </div>
       </section>
@@ -506,7 +506,7 @@
       <section class="section" data-sec="show">
         <div class="container">
           <div class="sec-head">
-            <h2>能力秀：18 个技能怎么打穿一条交付线</h2>
+            <h2>能力秀：19 个技能怎么打穿一条交付线</h2>
             <p class="sec-lede">不是互不相干的提示词碎片，而是共享同一份仓库契约的完整引擎：规划、切片、实现、评审、交付、排障、复盘各有明确落点。</p>
           </div>
           <figure class="section-figure wide">
@@ -567,6 +567,12 @@
               <h3>长期演进与防复发工具</h3>
               <p><code>--audit</code> 结合 git 历史查重复退化习惯、言行落差与高变更×高耦合风险；<code>/refactor</code> 先补特征测试再小步提交，拒绝过度抽象；<code>/retro-it</code> 把重复失误固化到架构/类型/Lint/CI 最高杠杆层；<code>/code-to-spec</code> 逆向提炼老仓真实规格。</p>
               <span class="replaces">对应：<b>retro</b> · <b>pstack reflect / 坏味道审计</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/superman</span></div>
+              <h3>超人模式：5 条极限工程指令</h3>
+              <p><code>/superman</code> 只包含 5 条极限要求：性能提升 100 倍、删掉一半代码同时保留全部功能、找出所有边界条件与逻辑漏洞、假设无限时间重审技术方案、以顶级工程师标准重新打磨项目。适合集中攻坚或刻意做一次超越日常标准的全面打磨。</p>
+              <span class="replaces">触发：<b>/superman</b> · <b>superman</b> · <b>超人模式</b> · <b>超人</b></span>
             </div>
           </div>
 
@@ -931,7 +937,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           <div class="why-grid">
             <div class="why-card">
               <h4><span class="ic">1</span>少维护</h4>
-              <p>18 个技能、每份 SKILL.md ≤160 行，重型模板与形式化规范下沉到 <code>references/</code> 按需加载；不需要模型路由表、多宿主映射或专属 Hooks，换宿主照样用。</p>
+              <p>19 个技能、每份 SKILL.md ≤160 行，重型模板与形式化规范下沉到 <code>references/</code> 按需加载；不需要模型路由表、多宿主映射或专属 Hooks，换宿主照样用。</p>
             </div>
             <div class="why-card">
               <h4><span class="ic">2</span>少撞车</h4>
@@ -954,7 +960,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
                 <tr><td>仓库契约</td><td class="gw"><code>docs/agents/workflow.md</code>，原生支持 GitHub / 自建 GitLab / Local</td><td><code>docs/agents/*.md</code>（Tracker、Triage、Domain）</td><td><code>pstack-models.md</code>，聚焦各角色模型与推理强度</td></tr>
                 <tr><td>并发执行</td><td class="gw"><code>/graph</code> 波次 worktree → 单条集成支路 → 统一评审</td><td><code>implement-spec</code> worktree 合入集成支路</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> 竞跑</td></tr>
                 <tr><td>评审门禁</td><td class="gw">独立双轴 + <code>--adversarial</code> 实证 + <code>--strict</code> 追溯矩阵</td><td>并行双轴审查，偏重人类把关与 TDD 接缝</td><td>非绕过独立评审 + 多模型 <code>interrogate</code></td></tr>
-                <tr><td>维护税</td><td class="gw">0 模型路由 / 0 专属 Hook / 18 个 ≤160 行文件</td><td>极简纯提示词，几乎无脚本</td><td>70+ 技能、22 Playbook、多套宿主映射与 Hook</td></tr>
+                <tr><td>维护税</td><td class="gw">0 模型路由 / 0 专属 Hook / 19 个 ≤160 行文件</td><td>极简纯提示词，几乎无脚本</td><td>70+ 技能、22 Playbook、多套宿主映射与 Hook</td></tr>
               </tbody>
             </table>
           </div>
@@ -1043,7 +1049,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           </div>
           <footer class="site-footer">
             <div class="container" style="padding:0;">
-              <span>5 分钟够上手；完整 18 技能与可选模式见使用指南。</span>
+              <span>5 分钟够上手；完整 19 技能与可选模式见使用指南。</span>
               <span>
                 <a href="index_cn.html">简体中文完整指南</a>
                 <a href="index_cn.html#comparison">完整对比</a>
@@ -1059,11 +1065,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
     <article class="lang-block" data-lang="en" hidden>
       <section class="hero" data-sec="hero">
         <div class="hero-inner">
-          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 18 SKILLS</div>
+          <div class="eyebrow">QUICKSTART · GOAL WORKFLOW v2.0 · 19 SKILLS</div>
           <h1>Goal Workflow in 5 minutes
             <span class="accent">One delivery spine that carries your daily Matt's Skills and pstack work.</span>
           </h1>
-          <p class="lead">Goal Workflow turns discovery, design tradeoffs, vertical slicing, TDD, parallel execution, independent review, and shipping into 18 lean skills. One repo contract, zero model-routing sheets, and first-class GitHub / self-hosted GitLab / local trackers.</p>
+          <p class="lead">Goal Workflow turns discovery, design tradeoffs, vertical slicing, TDD, parallel execution, independent review, and shipping into 19 lean skills. One repo contract, zero model-routing sheets, and first-class GitHub / self-hosted GitLab / local trackers.</p>
           <div class="install-box">
             <span class="dollar">$</span>
             <code>npx skills add smallnest/goal-workflow</code>
@@ -1075,11 +1081,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <a class="btn ghost" href="#" data-scroll-sec="migrate">See the Matt's / pstack migration map ↓</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>18</b><span>lean skills<br>≤160 lines per SKILL.md</span></div>
+            <div class="stat"><b>19</b><span>lean skills<br>≤160 lines per SKILL.md</span></div>
             <div class="stat"><b>1</b><span>repo contract<br><code>docs/agents/workflow.md</code></span></div>
             <div class="stat"><b>0</b><span>model routing sheets<br>or custom hooks</span></div>
             <div class="stat"><b>3</b><span>native trackers<br>GitHub · GitLab · Local</span></div>
-            <div class="stat"><b>10 + 8</b><span>core delivery spine<br>engineering companions</span></div>
+            <div class="stat"><b>10 + 9</b><span>core delivery spine<br>engineering companions</span></div>
           </div>
         </div>
       </section>
@@ -1188,7 +1194,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
       <section class="section" data-sec="show">
         <div class="container">
           <div class="sec-head">
-            <h2>Capability tour: how 18 skills cover one delivery line</h2>
+            <h2>Capability tour: how 19 skills cover one delivery line</h2>
             <p class="sec-lede">Not disconnected prompt fragments — one engine sharing a single repo contract, with a clear home for planning, slicing, implementation, review, shipping, debugging, and retrospection.</p>
           </div>
           <figure class="section-figure wide">
@@ -1249,6 +1255,12 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
               <h3>Long-term evolution and mistake prevention</h3>
               <p><code>--audit</code> mines git history for repeated degradation habits, say-do gaps, and churn × coupling risk; <code>/refactor</code> writes characterization tests first and commits in small verified steps; <code>/retro-it</code> encodes recurring mistakes at the highest leverage level (architecture/types/lint/CI); <code>/code-to-spec</code> reverse-engineers an honest SPEC from legacy code.</p>
               <span class="replaces">Replaces: <b>retro</b> · <b>pstack reflect / smell audit</b></span>
+            </div>
+            <div class="feature-card">
+              <div class="cmds"><span class="cmd-chip">/superman</span></div>
+              <h3>Superman mode: five extreme engineering mandates</h3>
+              <p><code>/superman</code> contains only five extreme rules: 100x performance, delete half the code while keeping every feature, find all edge cases and logic flaws, re-examine the whole technical approach with unlimited time, and re-polish the project to top-engineer standards. Use it for focused overhaul sprints or above-baseline polish.</p>
+              <span class="replaces">Triggers: <b>/superman</b> · <b>superman</b> · <b>超人模式</b> · <b>超人</b></span>
             </div>
           </div>
 
@@ -1611,7 +1623,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           <div class="why-grid">
             <div class="why-card">
               <h4><span class="ic">1</span>Less maintenance</h4>
-              <p>18 skills, every SKILL.md ≤160 lines, with heavy templates and formal specs disclosed into <code>references/</code> on demand. No model-routing sheets, host conversion tables, or custom hooks — works across hosts.</p>
+              <p>19 skills, every SKILL.md ≤160 lines, with heavy templates and formal specs disclosed into <code>references/</code> on demand. No model-routing sheets, host conversion tables, or custom hooks — works across hosts.</p>
             </div>
             <div class="why-card">
               <h4><span class="ic">2</span>Fewer races</h4>
@@ -1630,11 +1642,11 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
             <table>
               <thead><tr><th>Dimension</th><th>Goal Workflow v2.0</th><th>Matt's Skills</th><th>pstack</th></tr></thead>
               <tbody>
-                <tr><td>End-to-end spine</td><td class="gw">10 core + 8 companion skills on one chain from idea to merge</td><td>Atomic skills composed by personal habit</td><td>Complete playbooks, heavier footprint and ramp-up</td></tr>
+                <tr><td>End-to-end spine</td><td class="gw">10 core + 9 companion skills on one chain from idea to merge</td><td>Atomic skills composed by personal habit</td><td>Complete playbooks, heavier footprint and ramp-up</td></tr>
                 <tr><td>Repo contract</td><td class="gw"><code>docs/agents/workflow.md</code> with GitHub / self-hosted GitLab / Local support</td><td><code>docs/agents/*.md</code> (tracker, triage, domain)</td><td><code>pstack-models.md</code> for per-role models and effort</td></tr>
                 <tr><td>Parallel execution</td><td class="gw"><code>/graph</code> wave worktrees → single integration branch → unified review</td><td><code>implement-spec</code> worktrees into an integration branch</td><td><code>feature</code> / <code>swarm</code> / <code>arena</code> bakeoffs</td></tr>
                 <tr><td>Review gate</td><td class="gw">Independent Two-Axis + <code>--adversarial</code> proof + <code>--strict</code> traceability</td><td>Parallel Two-Axis leaning on human judgment and TDD seams</td><td>Non-bypassable independent review + multi-model <code>interrogate</code></td></tr>
-                <tr><td>Maintenance tax</td><td class="gw">0 model routing / 0 custom hooks / 18 files ≤160 lines</td><td>Lean pure-prompt skills, almost no scripts</td><td>70+ skills, 22 playbooks, host maps and hooks</td></tr>
+                <tr><td>Maintenance tax</td><td class="gw">0 model routing / 0 custom hooks / 19 files ≤160 lines</td><td>Lean pure-prompt skills, almost no scripts</td><td>70+ skills, 22 playbooks, host maps and hooks</td></tr>
               </tbody>
             </table>
           </div>
@@ -1721,7 +1733,7 @@ final verdict: <span class="t-ok">CLEAN</span></code></pre>
           </div>
           <footer class="site-footer">
             <div class="container" style="padding:0;">
-              <span>Five minutes to get going; see the guide for all 18 skills and optional modes.</span>
+              <span>Five minutes to get going; see the guide for all 19 skills and optional modes.</span>
               <span>
                 <a href="index_en.html">Full English guide</a>
                 <a href="index_en.html#comparison">Full comparison</a>

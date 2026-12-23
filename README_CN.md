@@ -63,6 +63,7 @@ npx skills add smallnest/goal-workflow
 | [`/code-to-spec`](./skills/code-to-spec/SKILL.md) | 带证据标签、增量更新与缺陷隔离的逆向规格文档 |
 | [`/smell`](./skills/smell/SKILL.md) | 上下文校验的架构坏味道、复杂度与可选 `--audit` 演化审计 |
 | [`/refactor`](./skills/refactor/SKILL.md) | 小步重构：基线行为契约 + 前后对照验证 |
+| [`/superman`](./skills/superman/SKILL.md) | 超人模式：5 条极限工程指令 |
 
 ### 技能可选模式
 
@@ -81,6 +82,16 @@ npx skills add smallnest/goal-workflow
 | [`/verify-it (Mode A / Mode B)`](./skills/verify-it/SKILL.md) | [`/verify-it`](./skills/verify-it/SKILL.md) | 双模式切换：Mode A（首次生成 `verify-<app>`）与 Mode B（实测巡检防漂移） |
 | [`/understand --base / --out / --reset`](./skills/understand/SKILL.md) | [`/understand`](./skills/understand/SKILL.md) | 自定义对比基准（`--base`）、产物目录（`--out`）或重置缓存标注（`--reset`） |
 <!-- SKILLS:END -->
+
+## 超人模式（`/superman`）
+
+超人模式把 5 条极限工程指令打包成一个按需调用的技能。调用 `/superman` 即可发起集中攻坚或刻意做一次超越日常标准的全面打磨；技能本身只包含这 5 条规则：
+
+1. 把本项目相关代码的性能提升 100 倍。
+2. 删掉一半代码，同时保留所有功能。
+3. 找出所有潜在的边界条件和逻辑漏洞。
+4. 假设你有无限时间，重新审视本项目整个技术方案。
+5. 以顶级工程师的标准，把本项目相关项目重新打磨一遍。
 
 ## 仓库自检
 
